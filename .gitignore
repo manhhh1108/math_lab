@@ -1,0 +1,24 @@
+# Reference repositories (read-only study, never committed)
+_refs/
+
+# Dependencies & build outputs
+node_modules/
+dist/
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Logs & coverage
+*.log
+coverage/
