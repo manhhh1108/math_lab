@@ -1,0 +1,82 @@
+# Môi trường phát triển đầy đủ của MathLab VN.
+#
+#   docker compose up -d db redis     # chỉ hạ tầng, chạy FE/BE trên máy (nhanh nhất)
+#   docker compose --profile full up  # chạy trọn gói cả backend và frontend
+#
+# Xem README mục 4 để biết lệnh build/test từng phần.
+
+name: mathlab
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mathlab-db
+    environment:
+      POSTGRES_DB: ${MATHLAB_DB_NAME:-mathlab}
+      POSTGRES_USER: ${MATHLAB_DB_USER:-mathlab}
+      POSTGRES_PASSWORD: ${MATHLAB_DB_PASSWORD:-mathlab}
+      # Sắp xếp theo tiếng Việt cho đúng thứ tự danh sách học sinh.
+      LANG: vi_VN.utf8
+    ports:
+      - "${MATHLAB_DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${MATHLAB_DB_USER:-mathlab} -d ${MATHLAB_DB_NAME:-mathlab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: mathlab-redis
+    # Cache-aside và rate limiting (ADR-0004 §2.3): mất cache không mất dữ liệu,
+    # nên không cần bật persistence.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${MATHLAB_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: mathlab-backend
+    environment:
+      MATHLAB_DB_URL: jdbc:postgresql://db:5432/${MATHLAB_DB_NAME:-mathlab}
+      MATHLAB_DB_USER: ${MATHLAB_DB_USER:-mathlab}
+      MATHLAB_DB_PASSWORD: ${MATHLAB_DB_PASSWORD:-mathlab}
+      MATHLAB_REDIS_HOST: redis
+    ports:
+      - "${MATHLAB_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mathlab-frontend
+    ports:
+      - "${MATHLAB_WEB_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:

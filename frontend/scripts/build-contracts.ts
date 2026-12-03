@@ -1,0 +1,133 @@
+/**
+ * Sinh JSON Schema trong `/contracts` từ định nghĩa Zod (ADR-0001 §2.2).
+ *
+ * Chiều chuẩn hoá: **Zod (frontend) → /contracts → Backend validator**. Backend
+ * Spring Boot đọc đúng các file này bằng `com.networknt:json-schema-validator`
+ * để chặn mọi `ExperimentSpec` sai cấu trúc trước khi ghi vào cột `JSONB`.
+ *
+ * Dùng:
+ *   npm run contracts:build   # ghi đè file trong /contracts
+ *   npm run contracts:check   # chỉ kiểm tra đồng bộ, dùng cho GitHub Actions CI
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as z from 'zod'
+import { AnswerPayloadSchema } from '../src/contracts/answer-payload.ts'
+import { SCHEMA_VERSION } from '../src/contracts/common.ts'
+import { ExperimentSpecSchema } from '../src/contracts/experiment-spec.ts'
+import { LINEAR_FUNCTION_SPEC } from '../src/contracts/fixtures.ts'
+
+const CONTRACTS_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'contracts',
+)
+
+const BASE_URI = 'https://mathlab.vn/contracts'
+
+interface ContractTarget {
+  fileName: string
+  schema: z.ZodType
+  title: string
+  description: string
+}
+
+const TARGETS: ContractTarget[] = [
+  {
+    fileName: 'experiment-spec.schema.json',
+    schema: ExperimentSpecSchema,
+    title: 'ExperimentSpec',
+    description:
+      'Mô tả khai báo một bài thí nghiệm toán học của MathLab VN. Backend lưu nguyên văn vào cột spec JSONB của bảng experiment_versions.',
+  },
+  {
+    fileName: 'answer-payload.schema.json',
+    schema: AnswerPayloadSchema,
+    title: 'AnswerPayload',
+    description:
+      'Bài làm học sinh gửi lên khi nộp, gồm dự đoán gốc, dấu vết thao tác ở bước thử nghiệm và các câu trả lời.',
+  },
+]
+
+function render(target: ContractTarget): string {
+  const jsonSchema = z.toJSONSchema(target.schema, {
+    target: 'draft-2020-12',
+    // `spec` được kiểm tra sau khi Zod đã điền giá trị mặc định, nên schema
+    // xuất ra phải mô tả dạng *output*: các trường có default là bắt buộc.
+    io: 'output',
+    // Ràng buộc liên trường (superRefine) không biểu diễn được bằng JSON
+    // Schema; chúng được cài lại trong tầng Service của Backend.
+    unrepresentable: 'any',
+  })
+
+  const document = {
+    $id: `${BASE_URI}/${target.fileName}`,
+    title: target.title,
+    description: `${target.description} (schemaVersion ${SCHEMA_VERSION})`,
+    ...jsonSchema,
+  }
+
+  return `${JSON.stringify(document, null, 2)}\n`
+}
+
+/**
+ * Bài mẫu đã qua `parse()` (đã điền đủ giá trị mặc định) được xuất ra
+ * `/contracts/examples`. Test của Backend nạp đúng file này, nên nếu hợp đồng
+ * hai bên lệch nhau thì test Java gãy ngay — chứ không chờ tới lúc chạy thật.
+ */
+const EXAMPLES: { fileName: string; value: unknown }[] = [
+  {
+    fileName: 'linear-function-spec.json',
+    value: ExperimentSpecSchema.parse(LINEAR_FUNCTION_SPEC),
+  },
+]
+
+async function main(): Promise<void> {
+  const checkOnly = process.argv.includes('--check')
+  await mkdir(join(CONTRACTS_DIR, 'examples'), { recursive: true })
+
+  const drifted: string[] = []
+
+  const outputs: { path: string; label: string; content: string }[] = [
+    ...TARGETS.map((target) => ({
+      path: join(CONTRACTS_DIR, target.fileName),
+      label: target.fileName,
+      content: render(target),
+    })),
+    ...EXAMPLES.map((example) => ({
+      path: join(CONTRACTS_DIR, 'examples', example.fileName),
+      label: `examples/${example.fileName}`,
+      content: `${JSON.stringify(example.value, null, 2)}\n`,
+    })),
+  ]
+
+  for (const output of outputs) {
+    if (checkOnly) {
+      const current = await readFile(output.path, 'utf8').catch(() => null)
+      if (current !== output.content) {
+        drifted.push(output.label)
+      }
+      continue
+    }
+
+    await writeFile(output.path, output.content, 'utf8')
+    console.log(`✓ contracts/${output.label}`)
+  }
+
+  if (drifted.length > 0) {
+    console.error(
+      `✗ /contracts đã lệch với schema Zod: ${drifted.join(', ')}.\n` +
+        '  Chạy `npm run contracts:build` trong /frontend rồi commit lại.',
+    )
+    process.exitCode = 1
+    return
+  }
+
+  if (checkOnly) {
+    console.log('✓ /contracts đồng bộ với schema Zod.')
+  }
+}
+
+await main()

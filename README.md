@@ -25,25 +25,33 @@
 
 ```text
 MathLab/
-├── frontend/                 # React + TypeScript + Vite + TailwindCSS (bắt đầu từ GĐ1)
-├── backend/                  # Java 21 + Spring Boot 3.x + PostgreSQL 16 + Redis (bắt đầu từ GĐ1)
-├── contracts/                # JSON Schema của ExperimentSpec dùng chung FE & BE (bắt đầu từ GĐ1)
+├── frontend/                 # React 19 + TypeScript + Vite + TailwindCSS v4
+│   ├── src/contracts/        # Nguồn sự thật của ExperimentSpec (Zod 4)
+│   ├── src/core/             # Lõi không phụ thuộc React: state, random, grading, runner
+│   └── src/features/         # Giao diện theo tính năng
+├── backend/                  # Java 21 + Spring Boot 4 + PostgreSQL 16 + Redis
+│   └── src/main/java/vn/mathlab/{auth,user,classroom,experiment,
+│       assignment,submission,analytics,realtime,common}/   # 9 module nghiệp vụ
+├── contracts/                # JSON Schema + bài mẫu, sinh tự động từ Zod, dùng chung FE & BE
 ├── docs/
 │   ├── research/             # Nghiên cứu mã nguồn các nền tảng toán học mở (GĐ0)
 │   ├── adr/                  # Architecture Decision Records (GĐ0+)
 │   ├── khkt/                 # Hỏi đáp bảo vệ KHKT & hướng dẫn thực nghiệm sư phạm
 │   └── interview/            # Tài liệu ôn phỏng vấn Java Backend gắn với code thực tế
 ├── _refs/                    # Kho mã nguồn tham khảo chỉ đọc (đã thêm vào .gitignore)
+├── docker-compose.yml        # PostgreSQL 16 + Redis 7 (+ profile `full` cho cả FE/BE)
 ├── THIRD_PARTY.md            # Danh mục thư viện, nguồn tham khảo, giấy phép & phần tự phát triển
 └── README.md
 ```
+
+> **Quy tắc quan trọng**: `contracts/` **không sửa tay**. Nó được sinh ra từ `frontend/src/contracts/*.ts` bằng `npm run contracts:build`, rồi Maven chép vào classpath của Backend lúc đóng gói.
 
 ---
 
 ## 3. Lộ trình phát triển theo giai đoạn
 
-- [x] **GĐ0 – Nghiên cứu công nghệ & Kiến trúc** *(Hoàn thành tài liệu, chờ duyệt)*
-- [ ] **GĐ1 – Nền tảng**: Khung dự án FE/BE, lõi `Property`, `ExperimentSpec` + `/contracts`, `ExperimentRunner` 4 bước, Docker Compose, Flyway V1, `ProblemDetail`, OpenAPI.
+- [x] **GĐ0 – Nghiên cứu công nghệ & Kiến trúc** *(Hoàn thành)*
+- [x] **GĐ1 – Nền tảng**: Khung dự án FE/BE, lõi `Property`, `ExperimentSpec` + `/contracts`, `ExperimentRunner` 4 bước, Docker Compose, Flyway V1, `ProblemDetail`, OpenAPI.
 - [ ] **GĐ2 – Đồ thị hàm số + Xác thực**: `Graph2DAdapter` + 3 bài mẫu; JWT Access/Refresh, Security Filter Chain, `@PreAuthorize`.
 - [ ] **GĐ3 – Hình học phẳng + Quản lý bài**: Đồ thị phụ thuộc DAG tự viết + `Geometry2DAdapter`; Experiment CRUD, JSONB, Schema Validator, Phiên bản, Fork, ShareLink, `@Version`.
 - [ ] **GĐ4 – Hình không gian + Lớp học**: `Solid3DAdapter` + trải hình 3D; Classroom, Enrollment, Assignment, Submission chấm tự động `@Transactional`.
@@ -53,13 +61,80 @@ MathLab/
 
 ---
 
-## 4. Cách tra cứu tài liệu GĐ0 (Hiện tại)
+## 4. Chạy dự án
 
-GĐ0 chưa sinh mã nguồn sản phẩm để tập trung chuẩn hóa nghiên cứu và kiến trúc:
+### 4.1. Yêu cầu môi trường
+
+| Công cụ | Phiên bản | Ghi chú |
+|---|---|---|
+| Node.js | ≥ 22 | Chạy `/frontend` và sinh `/contracts` |
+| JDK | 21 (LTS) | Bắt buộc đúng 21 — backend dùng Virtual Threads |
+| Docker | ≥ 24 | Chạy PostgreSQL 16 và Redis 7 |
+
+### 4.2. Khởi động nhanh (cách khuyên dùng khi phát triển)
+
+```bash
+# 1. Hạ tầng: PostgreSQL 16 + Redis 7
+docker compose up -d db redis
+
+# 2. Backend — tự chạy Flyway tạo lược đồ ở lần khởi động đầu
+cd backend && ./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
+
+# 3. Frontend (cửa sổ terminal khác)
+cd frontend && npm install && npm run dev
+```
+
+| Địa chỉ | Nội dung |
+|---|---|
+| <http://localhost:5173> | Giao diện học sinh (GĐ1: bài mẫu hàm số bậc nhất) |
+| <http://localhost:8080/api/docs> | Swagger UI |
+| <http://localhost:8080/api/openapi.json> | Đặc tả OpenAPI để sinh client TypeScript |
+| <http://localhost:8080/actuator/modulith> | Cấu trúc 9 module nghiệp vụ đọc từ mã nguồn thật |
+
+Chạy trọn gói trong Docker (không cần cài Node/JDK trên máy):
+
+```bash
+docker compose --profile full up --build
+```
+
+### 4.3. Build & kiểm thử
+
+```bash
+# Frontend
+cd frontend
+npm test              # Vitest
+npm run typecheck     # TypeScript strict
+npm run lint
+npm run build
+
+# Hợp đồng dữ liệu — CHẠY LẠI MỖI KHI SỬA src/contracts/*.ts
+npm run contracts:build    # sinh /contracts từ Zod
+npm run contracts:check    # CI: thoát mã 1 nếu /contracts lệch với Zod
+
+# Backend
+cd backend
+./mvnw test           # gồm ModularityTests kiểm tra ranh giới module bằng ArchUnit
+./mvnw package
+```
+
+Test backend **không cần** cơ sở dữ liệu; chỉ khi chạy thật mới cần `docker compose up -d db redis`.
+
+### 4.4. Thử nhanh vòng khép kín của hợp đồng dữ liệu
+
+```bash
+curl -X POST http://localhost:8080/api/experiments/validate \
+     -H "Content-Type: application/json" \
+     --data-binary @contracts/examples/linear-function-spec.json
+```
+
+Spec sai cấu trúc sẽ nhận lỗi RFC 7807 kèm danh sách `errors` tiếng Việt theo từng trường.
+
+---
+
+## 5. Tài liệu nghiên cứu & kiến trúc
+
 - Tổng hợp so sánh & khoảng trống nghiên cứu: [`docs/research/00-tong-hop.md`](docs/research/00-tong-hop.md)
 - Phân tích từng nền tảng: [`jsxgraph.md`](docs/research/jsxgraph.md), [`mafs.md`](docs/research/mafs.md), [`phetsims.md`](docs/research/phetsims.md), [`mathigon.md`](docs/research/mathigon.md), [`geogebra.md`](docs/research/geogebra.md)
-- Quyết định kiến trúc (ADR): [`docs/adr/`](docs/adr/)
+- Quyết định kiến trúc (ADR): [`docs/adr/`](docs/adr/) — ADR-0001 và ADR-0003 có phần **bổ sung ghi lại các quyết định phát sinh khi triển khai GĐ1**
 - Câu hỏi hội đồng giám khảo KHKT GĐ0: [`docs/khkt/gd0-nghien-cuu.md`](docs/khkt/gd0-nghien-cuu.md)
 - Ôn phỏng vấn Thiết kế hệ thống Backend GĐ0: [`docs/interview/gd0-kien-truc.md`](docs/interview/gd0-kien-truc.md)
-
-*(Hướng dẫn chạy `docker compose up` và lệnh build/test của `/frontend` và `/backend` sẽ được cập nhật ngay khi triển khai GĐ1).*
