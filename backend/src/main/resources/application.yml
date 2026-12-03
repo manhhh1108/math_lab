@@ -66,6 +66,15 @@ mathlab:
   contracts:
     # Thư mục trên classpath chứa JSON Schema sinh từ Zod (xem pom.xml).
     location: classpath:contracts/
+  auth:
+    # CẢNH BÁO: giá trị mặc định chỉ dùng khi chạy thử trên máy cá nhân.
+    # Khi triển khai thật BẮT BUỘC đặt biến môi trường MATHLAB_JWT_SECRET.
+    jwt-secret: ${MATHLAB_JWT_SECRET:doi-khoa-nay-truoc-khi-trien-khai-that-32ky-tu}
+    issuer: https://mathlab.vn
+    # Ngắn vì access token là stateless, không thu hồi giữa chừng được.
+    access-token-ttl: 15m
+    # Đủ dài để học sinh không phải đăng nhập lại giữa buổi học.
+    refresh-token-ttl: 7d
 
 logging:
   level:

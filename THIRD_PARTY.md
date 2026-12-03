@@ -20,9 +20,9 @@ Cột **GĐ** cho biết thư viện đã được cài đặt thật (ghi rõ g
 | `zod` (v4) | Định nghĩa schema `ExperimentSpec` và sinh hợp đồng `/contracts` | MIT | **GĐ1 ✔** |
 | `@testing-library/react`, `jsdom` | Kiểm thử giao diện theo hành vi người dùng | MIT | **GĐ1 ✔** |
 | `tsx`, `oxlint` | Chạy script TypeScript và kiểm tra tĩnh mã nguồn | MIT | **GĐ1 ✔** |
-| `react-router-dom` | Điều hướng SPA nhiều màn hình | MIT | GĐ2 |
-| `mathjs` | Phân tích cú pháp & biên dịch biểu thức toán học an toàn (thay thế `eval`) | Apache-2.0 | GĐ2 |
-| `jsxgraph` | Lớp hiển thị SVG/Canvas 2D cho đồ thị và đối tượng hình học phẳng | Dual: **MIT** OR LGPL-3.0 (chọn nhánh **MIT**) | GĐ2–3 |
+| `mathjs` (nhập qua entry `mathjs/number`) | Phân tích cú pháp & biên dịch biểu thức toán học an toàn (thay thế `eval`) | Apache-2.0 | **GĐ2 ✔** |
+| `jsxgraph` | Lớp hiển thị SVG/Canvas 2D cho đồ thị và đối tượng hình học phẳng | Dual: **MIT** OR LGPL-3.0 (chọn nhánh **MIT**) | **GĐ2 ✔** |
+| `react-router-dom` | Điều hướng SPA nhiều màn hình | MIT | GĐ3 |
 | `katex` | Hiển thị ký hiệu, công thức toán học chất lượng in ấn | MIT | GĐ2 |
 | `three`, `@react-three/fiber`, `@react-three/drei` | Đồ họa 3D WebGL cho Hình học không gian và hoạt ảnh trải hình | MIT | GĐ4 |
 | `recharts` (hoặc `chart.js`) | Biểu đồ cột, quạt tròn, đoạn thẳng và đường hội tụ tần số tương đối | MIT | GĐ5 |
@@ -41,7 +41,8 @@ Cột **GĐ** cho biết thư viện đã được cài đặt thật (ghi rõ g
 | `com.networknt:json-schema-validator` (v3, chạy trên Jackson 3) | Xác thực `ExperimentSpec` JSONB đối chiếu với `/contracts` | Apache-2.0 | **GĐ1 ✔** |
 | `org.springdoc:springdoc-openapi-starter-webmvc-ui` (v3) | Sinh đặc tả OpenAPI 3.1 và giao diện tài liệu Swagger UI | Apache-2.0 | **GĐ1 ✔** |
 | `junit-jupiter`, `mockito`, `assertj`, `archunit` | Kiểm thử đơn vị, kiểm thử lát cắt và kiểm thử ranh giới kiến trúc | EPL-2.0 / MIT / Apache-2.0 | **GĐ1 ✔** |
-| `spring-boot-starter-security` + `io.jsonwebtoken:jjwt-*` | Ký và xác thực JWT Access/Refresh Token | Apache-2.0 | GĐ2 |
+| `spring-boot-starter-security`, `spring-boot-starter-oauth2-resource-server` | Chuỗi filter bảo mật, ký/xác thực JWT bằng Nimbus (không dùng `jjwt` nữa — xem ADR-0004 mục 4.2) | Apache-2.0 | **GĐ2 ✔** |
+| `spring-security-test` | Kiểm thử phân quyền theo vai trò ở tầng web | Apache-2.0 | **GĐ2 ✔** |
 | `org.mapstruct:mapstruct` | Ánh xạ biên dịch tĩnh giữa JPA Entity và Java `record` DTO | Apache-2.0 | GĐ3 |
 | `spring-boot-starter-websocket` | Trình chiếu đồng bộ qua STOMP | Apache-2.0 | GĐ6 |
 | `testcontainers` | Kiểm thử tích hợp với PostgreSQL thật | MIT | GĐ6 |

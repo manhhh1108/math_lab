@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "title": "Đồ thị hàm số y = ax luôn đi qua điểm nào?",
+  "description": "Kéo thanh trượt a để quan sát đường thẳng y = ax xoay quanh một điểm cố định.",
+  "grade": 7,
+  "curriculumRef": "Toán 7 - Đại lượng tỉ lệ thuận, đồ thị hàm số y = ax (a khác 0)",
+  "tags": [
+    "tỉ lệ thuận",
+    "đồ thị",
+    "hệ số"
+  ],
+  "scene": {
+    "engine": "graph2d",
+    "viewport": {
+      "xMin": -6,
+      "xMax": 6,
+      "yMin": -6,
+      "yMax": 6
+    },
+    "showGrid": true,
+    "showAxes": true,
+    "functions": [
+      {
+        "id": "f",
+        "expression": "a*x",
+        "label": "y = ax",
+        "color": "#2563eb",
+        "visible": true,
+        "trace": true
+      }
+    ],
+    "markedPoints": [
+      {
+        "x": 0,
+        "y": 0,
+        "id": "goc",
+        "label": "O"
+      }
+    ],
+    "showIntersections": false
+  },
+  "parameters": [
+    {
+      "key": "a",
+      "label": "Hệ số tỉ lệ a",
+      "kind": "number",
+      "min": -4,
+      "max": 4,
+      "step": 0.5,
+      "defaultValue": 1
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Chưa kéo thanh trượt, hãy dự đoán trước: khi thay đổi hệ số a, đường thẳng y = ax sẽ luôn đi qua điểm nào?",
+      "question": {
+        "id": "predictFixedPoint",
+        "prompt": "Em dự đoán đường thẳng luôn đi qua điểm",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "origin",
+            "label": "Gốc toạ độ O(0; 0)"
+          },
+          {
+            "id": "one",
+            "label": "Điểm (1; 1)"
+          },
+          {
+            "id": "zeroA",
+            "label": "Điểm (0; a)"
+          },
+          {
+            "id": "none",
+            "label": "Không có điểm nào cố định"
+          }
+        ],
+        "expectedAnswer": "origin"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo thanh trượt a qua nhiều giá trị, cả dương lẫn âm. Các vết mờ để lại sẽ cho em thấy quy luật.",
+      "gate": {
+        "type": "parametersTouched",
+        "keys": [
+          "a"
+        ]
+      }
+    },
+    "observe": {
+      "prompt": "Đặt a = 3 rồi đọc giá trị của y trên đồ thị tại x = 2 (hoặc tính theo công thức).",
+      "question": {
+        "id": "observeValue",
+        "prompt": "Khi a = 3 và x = 2 thì y bằng bao nhiêu?",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 6,
+          "tolerance": 0.001
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Hãy phát biểu điều em vừa khám phá.",
+      "question": {
+        "id": "concludeRule",
+        "prompt": "Đồ thị hàm số y = ax là hình gì, và nó có đặc điểm chung nào dù a thay đổi?",
+        "type": "text",
+        "maxLength": 500,
+        "expectedAnswer": {
+          "keywords": [
+            "đường thẳng",
+            "gốc toạ độ",
+            "đi qua",
+            "O"
+          ]
+        }
+      },
+      "explanation": "Đồ thị hàm số y = ax (a khác 0) là một đường thẳng luôn đi qua gốc toạ độ O(0; 0), vì thay x = 0 luôn được y = 0 với mọi giá trị của a. Hệ số a quyết định độ dốc và chiều của đường thẳng: a > 0 thì đường thẳng đi lên, a < 0 thì đi xuống."
+    }
+  }
+}

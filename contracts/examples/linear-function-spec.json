@@ -3,7 +3,7 @@
   "title": "Hệ số góc a quyết định điều gì ở đồ thị y = ax + b?",
   "description": "Kéo thanh trượt a và b để khám phá vai trò của từng hệ số trong hàm số bậc nhất.",
   "grade": 8,
-  "curriculumRef": "Toán 8 – Hàm số bậc nhất y = ax + b (a ≠ 0)",
+  "curriculumRef": "Toán 8 - Hàm số bậc nhất y = ax + b (a khác 0)",
   "tags": [
     "hàm số bậc nhất",
     "hệ số góc",
@@ -57,7 +57,7 @@
       "prompt": "Trước khi kéo thanh trượt, hãy dự đoán: khi a chuyển từ số dương sang số âm thì đường thẳng thay đổi thế nào?",
       "question": {
         "id": "predictSlope",
-        "prompt": "Em dự đoán đường thẳng sẽ…",
+        "prompt": "Em dự đoán đường thẳng sẽ",
         "type": "multipleChoice",
         "options": [
           {

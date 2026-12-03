@@ -6,8 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.DefaultResourceLoader;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -34,16 +37,27 @@ class ExperimentSpecValidatorTests {
 	 * Bài mẫu hàm số bậc nhất — chính là file do {@code npm run contracts:build}
 	 * của Frontend sinh ra, nên test này gãy ngay nếu hai bên lệch hợp đồng.
 	 */
-	private static ObjectNode baiMau() throws IOException {
+	private static ObjectNode doc(String tenFile) throws IOException {
 		try (InputStream input = ExperimentSpecValidatorTests.class
-				.getResourceAsStream("/contracts/examples/linear-function-spec.json")) {
+				.getResourceAsStream("/contracts/examples/" + tenFile)) {
 			return (ObjectNode) MAPPER.readTree(input);
 		}
 	}
 
-	@Test
-	void chapNhanBaiMauHopLe() throws IOException {
-		assertThat(validator.collectErrors(baiMau())).isEmpty();
+	private static ObjectNode baiMau() throws IOException {
+		return doc("linear-function-spec.json");
+	}
+
+	/** Ba bài mẫu lớp 7, 8, 9 do `npm run contracts:build` của Frontend sinh ra. */
+	static Stream<String> tenFileBaiMau() {
+		return Stream.of("direct-proportion-spec.json", "linear-function-spec.json",
+				"quadratic-function-spec.json");
+	}
+
+	@ParameterizedTest
+	@MethodSource("tenFileBaiMau")
+	void chapNhanMoiBaiMauCuaFrontend(String tenFile) throws IOException {
+		assertThat(validator.collectErrors(doc(tenFile))).isEmpty();
 	}
 
 	@Test

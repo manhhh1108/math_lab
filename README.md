@@ -52,7 +52,7 @@ MathLab/
 
 - [x] **GĐ0 – Nghiên cứu công nghệ & Kiến trúc** *(Hoàn thành)*
 - [x] **GĐ1 – Nền tảng**: Khung dự án FE/BE, lõi `Property`, `ExperimentSpec` + `/contracts`, `ExperimentRunner` 4 bước, Docker Compose, Flyway V1, `ProblemDetail`, OpenAPI.
-- [ ] **GĐ2 – Đồ thị hàm số + Xác thực**: `Graph2DAdapter` + 3 bài mẫu; JWT Access/Refresh, Security Filter Chain, `@PreAuthorize`.
+- [x] **GĐ2 – Đồ thị hàm số + Xác thực**: `Graph2DAdapter` + 3 bài mẫu; JWT Access/Refresh, Security Filter Chain, `@PreAuthorize`.
 - [ ] **GĐ3 – Hình học phẳng + Quản lý bài**: Đồ thị phụ thuộc DAG tự viết + `Geometry2DAdapter`; Experiment CRUD, JSONB, Schema Validator, Phiên bản, Fork, ShareLink, `@Version`.
 - [ ] **GĐ4 – Hình không gian + Lớp học**: `Solid3DAdapter` + trải hình 3D; Classroom, Enrollment, Assignment, Submission chấm tự động `@Transactional`.
 - [ ] **GĐ5 – Thống kê, Xác suất + Phân tích**: `StatisticsAdapter`, `ProbabilityAdapter` (PRNG có seed), mô phỏng Đại số; Analytics, Redis Cache-aside, tối ưu N+1 & Index.

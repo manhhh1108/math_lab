@@ -33,7 +33,7 @@ describe('ExperimentRunnerView', () => {
     await user.click(next)
 
     expect(screen.getByRole('slider', { name: /Hệ số góc a/ })).toBeEnabled()
-    expect(screen.getByRole('status')).toHaveTextContent(/kéo a tới khoảng/i)
+    expect(screen.getByTestId('gate-message')).toHaveTextContent(/kéo a tới khoảng/i)
   })
 
   it('"Đặt lại thí nghiệm" đưa học sinh về lại bước Dự đoán', async () => {

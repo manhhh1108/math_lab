@@ -3,6 +3,7 @@ import { useProperty } from '../../core/react/useProperty.ts'
 import type { ExperimentRunner } from '../../core/runner/ExperimentRunner.ts'
 import { ParameterPanel } from './ParameterPanel.tsx'
 import { QuestionView } from './QuestionView.tsx'
+import { SimulationStage } from './SimulationStage.tsx'
 import { StepIndicator } from './StepIndicator.tsx'
 import { useExperimentRunner } from './useExperimentRunner.ts'
 
@@ -40,6 +41,8 @@ export function ExperimentRunnerView({ spec }: { spec: ExperimentSpec }) {
         <StepIndicator current={step} />
       </header>
 
+      <SimulationStage runner={runner} />
+
       <ParameterPanel runner={runner} disabled={!canTouchSimulation} />
 
       <section
@@ -67,6 +70,7 @@ export function ExperimentRunnerView({ spec }: { spec: ExperimentSpec }) {
         </button>
         <p
           role="status"
+          data-testid="gate-message"
           className={`text-sm ${gate.open ? 'text-emerald-600' : 'text-amber-600'}`}
         >
           {gate.message}
@@ -104,6 +108,12 @@ function StepPanel({
         {runner.spec.steps.experiment.prompt}
       </p>
     )
+  }
+
+  if (step === 'predict') {
+    // Ở bước Dự đoán, mô phỏng vẫn hiện nhưng mọi điều khiển đều bị khoá: học
+    // sinh nhìn thấy đề bài chứ chưa được thử để "đoán" sau khi đã biết đáp án.
+    return <AnswerableStepPanel runner={runner} step="predict" />
   }
 
   if (!isAnswerable(step)) return null
