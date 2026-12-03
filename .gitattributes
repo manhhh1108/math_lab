@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary
+
+# Giữ CRLF cho script chỉ chạy trên Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf

@@ -1,0 +1,63 @@
+import type { Engine, ParameterValues } from '../../contracts/index.ts'
+
+/**
+ * Hợp đồng chung cho mọi bộ mô phỏng (ADR-0002 §2.3).
+ *
+ * Nhờ một giao diện duy nhất, `ExperimentRunner` điều khiển được cả đồ thị 2D,
+ * hình học động, khối 3D, thống kê lẫn xác suất mà không cần biết bên dưới là
+ * JSXGraph, Three.js hay canvas tự vẽ. Đây cũng là chỗ để **tải lười**: thư
+ * viện nặng của `solid3d` chỉ được `import()` khi học sinh mở đúng loại bài đó.
+ */
+export interface EngineAdapter<TSpec = unknown, TSnapshot = unknown> {
+  /** Gắn bộ mô phỏng vào DOM và dựng cảnh từ `spec`. */
+  mount(container: HTMLElement, spec: TSpec): void
+  /** Áp một tập giá trị tham số mới (thanh trượt, công tắc học sinh vừa đổi). */
+  update(patch: ParameterValues): void
+  /** Ảnh chụp trạng thái hiện tại – nguồn dữ liệu để chấm cổng và nộp bài. */
+  getState(): TSnapshot
+  /** Đưa cảnh về đúng trạng thái ban đầu ("Đặt lại thí nghiệm"). */
+  reset(): void
+  /**
+   * Giải phóng tài nguyên: huỷ `JXG.Board`, trả WebGL context, gỡ listener.
+   * **Bắt buộc** gọi trong `useEffect` cleanup khi học sinh chuyển bài.
+   */
+  destroy(): void
+}
+
+/** Hàm tải lười một adapter – đăng ký trong bảng ánh xạ theo `engine`. */
+export type EngineAdapterLoader = () => Promise<EngineAdapter>
+
+/** Bảng tra `engine → hàm tải adapter`, điền dần từ GĐ2 đến GĐ5. */
+export type EngineAdapterRegistry = Partial<
+  Record<Engine, EngineAdapterLoader>
+>
+
+/**
+ * Adapter rỗng: giữ nguyên tham số nhận được và không vẽ gì cả.
+ *
+ * Dùng cho bài chưa có engine thật (GĐ1), cho test của `ExperimentRunner`, và
+ * làm trạng thái tạm trong lúc `import()` adapter nặng đang tải dở.
+ */
+export class NullEngineAdapter implements EngineAdapter<unknown, ParameterValues> {
+  private state: ParameterValues = {}
+
+  mount(): void {
+    // Không vẽ gì: chủ ý của adapter rỗng.
+  }
+
+  update(patch: ParameterValues): void {
+    this.state = { ...this.state, ...patch }
+  }
+
+  getState(): ParameterValues {
+    return { ...this.state }
+  }
+
+  reset(): void {
+    this.state = {}
+  }
+
+  destroy(): void {
+    this.state = {}
+  }
+}

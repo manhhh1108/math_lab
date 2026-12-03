@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, Consolas, 'Cascadia Code', monospace;
+
+  /* Bảng màu 4 bước của quy trình thí nghiệm (xem ExperimentRunner) */
+  --color-step-predict: oklch(0.62 0.17 258);
+  --color-step-experiment: oklch(0.64 0.16 155);
+  --color-step-observe: oklch(0.72 0.16 73);
+  --color-step-conclude: oklch(0.58 0.2 300);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  /* Chặn kéo-thả làm cuộn trang khi học sinh thao tác trên bảng vẽ cảm ứng */
+  overscroll-behavior: none;
+}
