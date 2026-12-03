@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "title": "Parabol y = ax² cắt đường thẳng y = m tại mấy điểm?",
+  "description": "Kéo a để đổi bề lõm của parabol, kéo m để nâng hạ đường thẳng và đếm số giao điểm.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Hàm số y = ax² (a khác 0) và đồ thị",
+  "tags": [
+    "parabol",
+    "hàm số bậc hai",
+    "giao điểm"
+  ],
+  "scene": {
+    "engine": "graph2d",
+    "viewport": {
+      "xMin": -6,
+      "xMax": 6,
+      "yMin": -8,
+      "yMax": 10
+    },
+    "showGrid": true,
+    "showAxes": true,
+    "functions": [
+      {
+        "id": "parabol",
+        "expression": "a*x^2",
+        "label": "y = ax²",
+        "color": "#7c3aed",
+        "visible": true,
+        "trace": true
+      },
+      {
+        "id": "duongThang",
+        "expression": "m",
+        "label": "y = m",
+        "color": "#ea580c",
+        "visible": true,
+        "trace": false
+      }
+    ],
+    "markedPoints": [],
+    "showIntersections": true
+  },
+  "parameters": [
+    {
+      "key": "a",
+      "label": "Hệ số a của parabol",
+      "hint": "a khác 0; dấu của a quyết định parabol hướng lên hay hướng xuống.",
+      "kind": "number",
+      "min": -2,
+      "max": 2,
+      "step": 0.25,
+      "defaultValue": 1
+    },
+    {
+      "key": "m",
+      "label": "Độ cao m của đường thẳng",
+      "kind": "number",
+      "min": -6,
+      "max": 8,
+      "step": 0.5,
+      "defaultValue": 4
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Với a = 1 (parabol có bề lõm hướng lên), hãy dự đoán trước khi thử: nếu hạ đường thẳng y = m xuống dưới trục hoành (m < 0) thì có bao nhiêu giao điểm?",
+      "question": {
+        "id": "predictIntersectionCount",
+        "prompt": "Em dự đoán số giao điểm là",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "zero",
+            "label": "0 giao điểm"
+          },
+          {
+            "id": "one",
+            "label": "1 giao điểm"
+          },
+          {
+            "id": "two",
+            "label": "2 giao điểm"
+          },
+          {
+            "id": "many",
+            "label": "Vô số giao điểm"
+          }
+        ],
+        "expectedAnswer": "zero"
+      }
+    },
+    "experiment": {
+      "prompt": "Giữ a = 1 rồi kéo m từ giá trị dương xuống qua 0 và xuống âm. Đếm các điểm xanh - đó là giao điểm do thuật toán tìm được.",
+      "gate": {
+        "type": "parameterReachedRange",
+        "key": "m",
+        "min": -6,
+        "max": -0.5
+      }
+    },
+    "observe": {
+      "prompt": "Giờ hãy đặt a = 1 và m = 4, rồi nhìn kỹ hoành độ hai giao điểm.",
+      "question": {
+        "id": "observePositiveRoot",
+        "prompt": "Giao điểm bên phải trục Oy có hoành độ bằng bao nhiêu?",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 2,
+          "tolerance": 0.05
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Liên hệ hình vẽ với phương trình.",
+      "question": {
+        "id": "concludeRootCount",
+        "prompt": "Số giao điểm của parabol y = ax² với đường thẳng y = m cho ta biết điều gì về phương trình ax² = m?",
+        "type": "text",
+        "maxLength": 500,
+        "expectedAnswer": {
+          "keywords": [
+            "số nghiệm",
+            "nghiệm",
+            "phương trình",
+            "giao điểm"
+          ]
+        }
+      },
+      "explanation": "Số giao điểm chính là số nghiệm của phương trình ax² = m. Với a > 0: m > 0 cho 2 nghiệm đối nhau, m = 0 cho đúng 1 nghiệm x = 0, còn m < 0 thì vô nghiệm vì ax² luôn không âm. Khi a < 0 mọi kết luận đảo ngược lại."
+    }
+  }
+}

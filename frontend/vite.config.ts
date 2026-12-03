@@ -24,6 +24,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Pool mặc định (`forks` + isolate) bị lỗi trên Windows + Node 24 ở đây:
+    // mọi file test đỏ cùng lúc với "Cannot read properties of undefined
+    // (reading 'config')" vì runner không khởi tạo được trong worker.
+    // `vmThreads` chạy mỗi file trong một VM context riêng nên vẫn cách ly
+    // được trạng thái toàn cục giữa các file, khác với `isolate: false`.
+    pool: 'vmThreads',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     coverage: {

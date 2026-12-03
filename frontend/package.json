@@ -16,6 +16,8 @@
     "contracts:check": "tsx scripts/build-contracts.ts --check"
   },
   "dependencies": {
+    "jsxgraph": "^1.14.3",
+    "mathjs": "^15.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"

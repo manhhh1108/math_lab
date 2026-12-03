@@ -29,7 +29,12 @@ export type { Engine, Grade, Point2D, StepId, Viewport } from './common.ts'
 export { engineOf, ExperimentSpecSchema } from './experiment-spec.ts'
 export type { ExperimentSpec } from './experiment-spec.ts'
 
-export { LINEAR_FUNCTION_SPEC } from './fixtures.ts'
+export {
+  DIRECT_PROPORTION_SPEC,
+  LINEAR_FUNCTION_SPEC,
+  QUADRATIC_FUNCTION_SPEC,
+  SAMPLE_SPECS,
+} from './fixtures.ts'
 
 export {
   BooleanParameterSchema,

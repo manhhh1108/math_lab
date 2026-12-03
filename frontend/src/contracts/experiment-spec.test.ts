@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AnswerPayloadSchema } from './answer-payload.ts'
 import { ExperimentSpecSchema } from './experiment-spec.ts'
-import { LINEAR_FUNCTION_SPEC } from './fixtures.ts'
+import { LINEAR_FUNCTION_SPEC, SAMPLE_SPECS } from './fixtures.ts'
 
 /** Sao chép sâu bài mẫu để mỗi test sửa một chỗ mà không ảnh hưởng test khác. */
 function specWith(
@@ -13,9 +13,25 @@ function specWith(
 }
 
 describe('ExperimentSpecSchema', () => {
-  it('chấp nhận bài mẫu hàm số bậc nhất', () => {
-    const result = ExperimentSpecSchema.safeParse(LINEAR_FUNCTION_SPEC)
-    expect(result.success).toBe(true)
+  for (const spec of SAMPLE_SPECS) {
+    it(`chấp nhận bài mẫu lớp ${spec.grade}: ${spec.title}`, () => {
+      const result = ExperimentSpecSchema.safeParse(spec)
+      expect(result.error?.issues ?? []).toEqual([])
+      expect(result.success).toBe(true)
+    })
+  }
+
+  it('có đúng một bài mẫu cho mỗi khối lớp 7, 8, 9', () => {
+    expect(SAMPLE_SPECS.map((spec) => spec.grade)).toEqual([7, 8, 9])
+  })
+
+  it('mọi bài mẫu đều giữ kín đáp án trong expectedAnswer của từng câu hỏi', () => {
+    for (const spec of SAMPLE_SPECS) {
+      // Đáp án phải nằm ở expectedAnswer để tầng Service của Backend lọc được
+      // trước khi trả đề cho học sinh (ADR-0004 §2.2).
+      expect(spec.steps.predict.question.expectedAnswer).toBeDefined()
+      expect(spec.steps.conclude.explanation).toBeTruthy()
+    }
   })
 
   it('điền giá trị mặc định cho các trường tuỳ chọn', () => {

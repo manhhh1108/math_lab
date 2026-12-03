@@ -1,10 +1,113 @@
 import type { ExperimentSpec } from './experiment-spec.ts'
 
 /**
- * Bài mẫu chuẩn dùng cho test và cho màn hình demo GĐ1.
+ * Ba bài mẫu `graph2d` của GĐ2, mỗi khối lớp một bài, bám yêu cầu cần đạt của
+ * Chương trình GDPT 2018.
  *
- * Nội dung bám SGK Toán 8: khảo sát ảnh hưởng của hệ số góc `a` và tung độ gốc
- * `b` lên đồ thị hàm số bậc nhất `y = ax + b`.
+ * Các bài này là **nguồn sự thật dùng chung**: `npm run contracts:build` xuất
+ * chúng ra `/contracts/examples`, và test của Backend nạp đúng những file đó.
+ * Sửa ở đây mà quên chạy lại script thì `contracts:check` sẽ chặn ngay.
+ */
+
+/**
+ * Lớp 7 — Đại lượng tỉ lệ thuận, đồ thị hàm số y = ax.
+ *
+ * Ý tưởng sư phạm: học sinh thường nghĩ "đổi a thì đường thẳng dịch lên xuống".
+ * Bài này buộc các em đối chiếu dự đoán đó với thực tế là đường thẳng luôn
+ * xoay quanh gốc toạ độ.
+ */
+export const DIRECT_PROPORTION_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Đồ thị hàm số y = ax luôn đi qua điểm nào?',
+  description:
+    'Kéo thanh trượt a để quan sát đường thẳng y = ax xoay quanh một điểm cố định.',
+  grade: 7,
+  curriculumRef: 'Toán 7 - Đại lượng tỉ lệ thuận, đồ thị hàm số y = ax (a khác 0)',
+  tags: ['tỉ lệ thuận', 'đồ thị', 'hệ số'],
+  scene: {
+    engine: 'graph2d',
+    viewport: { xMin: -6, xMax: 6, yMin: -6, yMax: 6 },
+    showGrid: true,
+    showAxes: true,
+    functions: [
+      {
+        id: 'f',
+        expression: 'a*x',
+        label: 'y = ax',
+        color: '#2563eb',
+        visible: true,
+        trace: true,
+      },
+    ],
+    markedPoints: [{ id: 'goc', x: 0, y: 0, label: 'O' }],
+    showIntersections: false,
+  },
+  parameters: [
+    {
+      kind: 'number',
+      key: 'a',
+      label: 'Hệ số tỉ lệ a',
+      min: -4,
+      max: 4,
+      step: 0.5,
+      defaultValue: 1,
+    },
+  ],
+  steps: {
+    predict: {
+      prompt:
+        'Chưa kéo thanh trượt, hãy dự đoán trước: khi thay đổi hệ số a, đường thẳng y = ax sẽ luôn đi qua điểm nào?',
+      question: {
+        id: 'predictFixedPoint',
+        type: 'multipleChoice',
+        prompt: 'Em dự đoán đường thẳng luôn đi qua điểm',
+        options: [
+          { id: 'origin', label: 'Gốc toạ độ O(0; 0)' },
+          { id: 'one', label: 'Điểm (1; 1)' },
+          { id: 'zeroA', label: 'Điểm (0; a)' },
+          { id: 'none', label: 'Không có điểm nào cố định' },
+        ],
+        expectedAnswer: 'origin',
+      },
+    },
+    experiment: {
+      prompt:
+        'Kéo thanh trượt a qua nhiều giá trị, cả dương lẫn âm. Các vết mờ để lại sẽ cho em thấy quy luật.',
+      gate: { type: 'parametersTouched', keys: ['a'] },
+    },
+    observe: {
+      prompt:
+        'Đặt a = 3 rồi đọc giá trị của y trên đồ thị tại x = 2 (hoặc tính theo công thức).',
+      question: {
+        id: 'observeValue',
+        type: 'numeric',
+        prompt: 'Khi a = 3 và x = 2 thì y bằng bao nhiêu?',
+        expectedAnswer: { value: 6, tolerance: 0.001 },
+      },
+    },
+    conclude: {
+      prompt: 'Hãy phát biểu điều em vừa khám phá.',
+      question: {
+        id: 'concludeRule',
+        type: 'text',
+        prompt:
+          'Đồ thị hàm số y = ax là hình gì, và nó có đặc điểm chung nào dù a thay đổi?',
+        maxLength: 500,
+        expectedAnswer: {
+          keywords: ['đường thẳng', 'gốc toạ độ', 'đi qua', 'O'],
+        },
+      },
+      explanation:
+        'Đồ thị hàm số y = ax (a khác 0) là một đường thẳng luôn đi qua gốc toạ độ O(0; 0), vì thay x = 0 luôn được y = 0 với mọi giá trị của a. Hệ số a quyết định độ dốc và chiều của đường thẳng: a > 0 thì đường thẳng đi lên, a < 0 thì đi xuống.',
+    },
+  },
+}
+
+/**
+ * Lớp 8 — Hàm số bậc nhất y = ax + b.
+ *
+ * Ý tưởng sư phạm: tách bạch hai vai trò dễ lẫn của a và b - a làm đường thẳng
+ * *xoay*, còn b làm nó *dịch lên xuống*.
  */
 export const LINEAR_FUNCTION_SPEC: ExperimentSpec = {
   schemaVersion: 1,
@@ -12,7 +115,7 @@ export const LINEAR_FUNCTION_SPEC: ExperimentSpec = {
   description:
     'Kéo thanh trượt a và b để khám phá vai trò của từng hệ số trong hàm số bậc nhất.',
   grade: 8,
-  curriculumRef: 'Toán 8 – Hàm số bậc nhất y = ax + b (a ≠ 0)',
+  curriculumRef: 'Toán 8 - Hàm số bậc nhất y = ax + b (a khác 0)',
   tags: ['hàm số bậc nhất', 'hệ số góc', 'đồ thị'],
   scene: {
     engine: 'graph2d',
@@ -59,7 +162,7 @@ export const LINEAR_FUNCTION_SPEC: ExperimentSpec = {
       question: {
         id: 'predictSlope',
         type: 'multipleChoice',
-        prompt: 'Em dự đoán đường thẳng sẽ…',
+        prompt: 'Em dự đoán đường thẳng sẽ',
         options: [
           { id: 'up', label: 'Vẫn đi lên từ trái sang phải' },
           { id: 'down', label: 'Đổi thành đi xuống từ trái sang phải' },
@@ -103,3 +206,127 @@ export const LINEAR_FUNCTION_SPEC: ExperimentSpec = {
     },
   },
 }
+
+/**
+ * Lớp 9 — Hàm số y = ax^2 và số giao điểm với đường thẳng y = m.
+ *
+ * Ý tưởng sư phạm: số giao điểm (0, 1 hay 2) chính là số nghiệm của phương
+ * trình ax^2 = m. Bài này cho học sinh *thấy* điều đó trước khi học cách giải.
+ * Các điểm xanh trên hình do thuật toán chia đôi tự viết tìm ra, không phải
+ * tính năng có sẵn của thư viện vẽ.
+ */
+export const QUADRATIC_FUNCTION_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Parabol y = ax² cắt đường thẳng y = m tại mấy điểm?',
+  description:
+    'Kéo a để đổi bề lõm của parabol, kéo m để nâng hạ đường thẳng và đếm số giao điểm.',
+  grade: 9,
+  curriculumRef: 'Toán 9 - Hàm số y = ax² (a khác 0) và đồ thị',
+  tags: ['parabol', 'hàm số bậc hai', 'giao điểm'],
+  scene: {
+    engine: 'graph2d',
+    viewport: { xMin: -6, xMax: 6, yMin: -8, yMax: 10 },
+    showGrid: true,
+    showAxes: true,
+    functions: [
+      {
+        id: 'parabol',
+        expression: 'a*x^2',
+        label: 'y = ax²',
+        color: '#7c3aed',
+        visible: true,
+        trace: true,
+      },
+      {
+        id: 'duongThang',
+        expression: 'm',
+        label: 'y = m',
+        color: '#ea580c',
+        visible: true,
+        trace: false,
+      },
+    ],
+    markedPoints: [],
+    showIntersections: true,
+  },
+  parameters: [
+    {
+      kind: 'number',
+      key: 'a',
+      label: 'Hệ số a của parabol',
+      min: -2,
+      max: 2,
+      step: 0.25,
+      defaultValue: 1,
+      hint: 'a khác 0; dấu của a quyết định parabol hướng lên hay hướng xuống.',
+    },
+    {
+      kind: 'number',
+      key: 'm',
+      label: 'Độ cao m của đường thẳng',
+      min: -6,
+      max: 8,
+      step: 0.5,
+      defaultValue: 4,
+    },
+  ],
+  steps: {
+    predict: {
+      prompt:
+        'Với a = 1 (parabol có bề lõm hướng lên), hãy dự đoán trước khi thử: nếu hạ đường thẳng y = m xuống dưới trục hoành (m < 0) thì có bao nhiêu giao điểm?',
+      question: {
+        id: 'predictIntersectionCount',
+        type: 'multipleChoice',
+        prompt: 'Em dự đoán số giao điểm là',
+        options: [
+          { id: 'zero', label: '0 giao điểm' },
+          { id: 'one', label: '1 giao điểm' },
+          { id: 'two', label: '2 giao điểm' },
+          { id: 'many', label: 'Vô số giao điểm' },
+        ],
+        expectedAnswer: 'zero',
+      },
+    },
+    experiment: {
+      prompt:
+        'Giữ a = 1 rồi kéo m từ giá trị dương xuống qua 0 và xuống âm. Đếm các điểm xanh - đó là giao điểm do thuật toán tìm được.',
+      gate: {
+        type: 'parameterReachedRange',
+        key: 'm',
+        min: -6,
+        max: -0.5,
+      },
+    },
+    observe: {
+      prompt: 'Giờ hãy đặt a = 1 và m = 4, rồi nhìn kỹ hoành độ hai giao điểm.',
+      question: {
+        id: 'observePositiveRoot',
+        type: 'numeric',
+        prompt: 'Giao điểm bên phải trục Oy có hoành độ bằng bao nhiêu?',
+        expectedAnswer: { value: 2, tolerance: 0.05 },
+      },
+    },
+    conclude: {
+      prompt: 'Liên hệ hình vẽ với phương trình.',
+      question: {
+        id: 'concludeRootCount',
+        type: 'text',
+        prompt:
+          'Số giao điểm của parabol y = ax² với đường thẳng y = m cho ta biết điều gì về phương trình ax² = m?',
+        maxLength: 500,
+        expectedAnswer: {
+          keywords: ['số nghiệm', 'nghiệm', 'phương trình', 'giao điểm'],
+        },
+      },
+      explanation:
+        'Số giao điểm chính là số nghiệm của phương trình ax² = m. Với a > 0: m > 0 cho 2 nghiệm đối nhau, m = 0 cho đúng 1 nghiệm x = 0, còn m < 0 thì vô nghiệm vì ax² luôn không âm. Khi a < 0 mọi kết luận đảo ngược lại.',
+    },
+  },
+}
+
+/** Toàn bộ bài mẫu của GĐ2, dùng cho thư viện bài và cho kiểm thử. */
+export const SAMPLE_SPECS = [
+  DIRECT_PROPORTION_SPEC,
+  LINEAR_FUNCTION_SPEC,
+  QUADRATIC_FUNCTION_SPEC,
+] as const

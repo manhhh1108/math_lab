@@ -256,6 +256,9 @@ export class ExperimentRunner {
       }
       this.traceRevision.value = this.traceRevision.value + 1
       this.adapter.reset()
+      // `reset()` của adapter chỉ xoá trạng thái vẽ; phải đẩy lại giá trị mặc
+      // định để mô phỏng khớp với các thanh trượt vừa được đưa về vị trí gốc.
+      this.adapter.update(this.parameterValues())
     })
   }
 

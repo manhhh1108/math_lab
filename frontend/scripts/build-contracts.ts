@@ -16,7 +16,11 @@ import * as z from 'zod'
 import { AnswerPayloadSchema } from '../src/contracts/answer-payload.ts'
 import { SCHEMA_VERSION } from '../src/contracts/common.ts'
 import { ExperimentSpecSchema } from '../src/contracts/experiment-spec.ts'
-import { LINEAR_FUNCTION_SPEC } from '../src/contracts/fixtures.ts'
+import {
+  DIRECT_PROPORTION_SPEC,
+  LINEAR_FUNCTION_SPEC,
+  QUADRATIC_FUNCTION_SPEC,
+} from '../src/contracts/fixtures.ts'
 
 const CONTRACTS_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -79,8 +83,16 @@ function render(target: ContractTarget): string {
  */
 const EXAMPLES: { fileName: string; value: unknown }[] = [
   {
+    fileName: 'direct-proportion-spec.json',
+    value: ExperimentSpecSchema.parse(DIRECT_PROPORTION_SPEC),
+  },
+  {
     fileName: 'linear-function-spec.json',
     value: ExperimentSpecSchema.parse(LINEAR_FUNCTION_SPEC),
+  },
+  {
+    fileName: 'quadratic-function-spec.json',
+    value: ExperimentSpecSchema.parse(QUADRATIC_FUNCTION_SPEC),
   },
 ]
 

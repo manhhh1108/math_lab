@@ -1,6 +1,6 @@
 # ADR-0004: Mô hình Lưu trữ Dữ liệu (JSONB & Phiên bản bất biến), Bảo mật JWT, Redis Cache và Realtime WebSocket
 
-- **Trạng thái**: Đề xuất (Chờ duyệt ở cuối GĐ0)
+- **Trạng thái**: Đã chấp thuận, có **bổ sung ngày 2026-12-03** ở mục 4 (triển khai ở GĐ2)
 - **Ngày**: 2026-12-02
 - **Nguồn học hỏi**:
   - `geogebra/geogebra` (`Construction.java`): Lưu kịch bản dựng hình độc lập phiên làm việc.
@@ -59,3 +59,47 @@ erDiagram
 
 - **Ưu điểm**: Giải quyết triệt để xung đột sửa đề khi đã giao bài; tận dụng thế mạnh lai ghép Quan hệ + Tài liệu (`JSONB`) của PostgreSQL 16; bao phủ trọn vẹn các chủ đề trọng tâm phỏng vấn Java Backend (ACID, Optimistic Locking, Lazy/N+1, JWT rotation, Cache-aside, WebSocket bảo mật).
 - **Nhược điểm**: Khi nâng cấp cấu trúc `ExperimentSpec` ở các phiên bản tương lai cần giữ tương thích ngược (thêm trường optional có giá trị mặc định hoặc có trường `schemaVersion: 1` ngay từ GĐ1).
+
+---
+
+## 4. Bổ sung ngày 2026-12-03 — Chốt chi tiết xác thực ở GĐ2
+
+### 4.1. Refresh token lưu ở **bảng cơ sở dữ liệu**, không ở Redis
+
+Bản ADR gốc để ngỏ "Redis hoặc bảng DB". Chọn bảng `refresh_tokens` (Flyway V2) vì ba lý do:
+
+1. Redis khởi động lại là toàn bộ phiên đăng nhập của cả trường bị văng.
+2. Giữ được dấu vết kiểm toán: ai đăng nhập từ thiết bị nào, lúc nào.
+3. Có cột `replaced_by_id` tạo thành **chuỗi xoay vòng**, nhờ đó phát hiện được token bị đánh cắp.
+
+Cột `token_hash` lưu SHA-256 của token (`VARCHAR(64)`, **không** phải `CHAR` vì PostgreSQL đệm dấu cách cho `CHAR` làm hỏng phép so khớp). Lộ cơ sở dữ liệu cũng không ai mạo danh đăng nhập được.
+
+### 4.2. Access token là JWT, refresh token là chuỗi **mờ** (opaque)
+
+Access token HS256 sống 15 phút, ký bằng `NimbusJwtEncoder` của Spring Security (không tự ghép thư viện JWT riêng, để `@PreAuthorize` và chuỗi filter hoạt động nguyên bản).
+
+Refresh token **không** phải JWT mà là 32 byte ngẫu nhiên. Lý do: JWT tự chứng thực nên không thể thu hồi trước hạn, còn yêu cầu nghiệp vụ là "đăng xuất phải thật sự đăng xuất".
+
+### 4.3. Phát hiện tái sử dụng token: hai cái bẫy đã sập khi chạy thật
+
+**Bẫy 1 — giao dịch cuốn ngược phần thu hồi.** Khi phát hiện một token đã xoay vòng bị trình lại, hệ thống thu hồi mọi phiên của người dùng đó rồi ném lỗi 401. Nhưng ngoại lệ runtime làm Spring cuốn ngược (rollback) cả giao dịch đang chạy, **xoá luôn lệnh thu hồi vừa thực hiện**. Hệ thống "phát hiện trộm" rồi tự xoá bằng chứng. Khắc phục: tách `RefreshTokenRevoker` với `@Transactional(propagation = REQUIRES_NEW)`. Không được gộp phương thức này vào cùng bean, vì gọi nội bộ sẽ đi tắt qua proxy của Spring.
+
+**Bẫy 2 — client tự làm mình bị đăng xuất.** Cơ chế này biến việc client gọi `/api/auth/refresh` **song song** thành một cuộc tấn công giả: yêu cầu đầu xoay vòng thành công, các yêu cầu sau trình lại token cũ và bị coi là trộm. Vì vậy client bắt buộc phải gộp các lần làm mới đồng thời thành một (single-flight) — xem `frontend/src/features/auth/apiClient.ts`.
+
+### 4.4. Phía client: access token trong bộ nhớ, refresh token trong `localStorage`
+
+Đây là đánh đổi có ý thức, **chưa phải phương án cuối**:
+
+| | Chọn ở GĐ2 | Vì sao | Hạn chế |
+|---|---|---|---|
+| Access token | Biến trong bộ nhớ | Đóng tab là mất, không ghi ra đĩa | Tải lại trang phải làm mới |
+| Refresh token | `localStorage` | Học sinh tải lại trang không phải đăng nhập lại | JavaScript đọc được nên **không chống được XSS** |
+
+Phương án an toàn hơn là Backend trả refresh token trong cookie `HttpOnly; Secure; SameSite=Strict`. Việc này xếp vào **GĐ6** cùng rate limiting vì phải sửa cả hợp đồng API. Trong lúc chờ, cơ chế xoay vòng + phát hiện tái sử dụng ở trên hạn chế thiệt hại: một token bị đánh cắp chỉ dùng được đúng một lần, sau đó cả chuỗi phiên bị cắt và chủ tài khoản bị đăng xuất — một tín hiệu nhìn thấy được.
+
+### 4.5. Lỗi 401/403 cũng phải là `ProblemDetail`
+
+Hai mã này phát sinh ở hai nơi khác nhau và **cần hai cách xử lý khác nhau**:
+
+- Trong chuỗi filter của Spring Security (chưa tới controller): xử lý bằng `AuthenticationEntryPoint` / `AccessDeniedHandler` — xem `ProblemDetailSecurityHandler`.
+- Từ `@PreAuthorize` (đã vào controller): `@RestControllerAdvice` bắt. Thiếu nhánh này thì lỗi rơi vào bộ xử lý catch-all và trả **500**, khiến Frontend tưởng máy chủ hỏng. Đây là lỗi đã thực sự xảy ra và được một bài test lát cắt phát hiện.
