@@ -43,6 +43,16 @@ function runnerFor(spec: ExperimentSpec = LINEAR_FUNCTION_SPEC): ExperimentRunne
   return new ExperimentRunner(ExperimentSpecSchema.parse(spec))
 }
 
+/**
+ * Mặc định `waitFor` chỉ chờ 1 giây — không đủ.
+ *
+ * `SimulationStage` nạp adapter bằng `import()` động, kéo theo chunk JSXGraph
+ * và math.js nặng khoảng 1,4 MB. Chạy file này một mình thì nhanh, nhưng khi cả
+ * bộ test chạy song song thì việc nạp có thể vượt 1 giây và hai bài test dưới
+ * đây đỏ một cách ngẫu nhiên.
+ */
+const CHO_NAP_ADAPTER = { timeout: 10_000 } as const
+
 describe('SimulationStage', () => {
   let traLaiKichThuoc: () => void
 
@@ -63,13 +73,19 @@ describe('SimulationStage', () => {
     // trong cache của lượt test trước và trả về ngay trong cùng một tick, nên
     // trạng thái đó không tồn tại đủ lâu để kiểm tra một cách tất định.
     // Việc hiển thị thông báo đã được bài test engine-chưa-hỗ-trợ bao phủ.
-    await waitFor(() => expect(container.querySelector('svg')).not.toBeNull())
+    await waitFor(
+      () => expect(container.querySelector('svg')).not.toBeNull(),
+      CHO_NAP_ADAPTER,
+    )
   })
 
   it('gắn adapter vào runner để thao tác của học sinh tới được mô phỏng', async () => {
     const runner = runnerFor()
     const { container } = render(<SimulationStage runner={runner} />)
-    await waitFor(() => expect(container.querySelector('svg')).not.toBeNull())
+    await waitFor(
+      () => expect(container.querySelector('svg')).not.toBeNull(),
+      CHO_NAP_ADAPTER,
+    )
 
     runner.answer('predict', { type: 'choice', optionId: 'down' })
     runner.advance()
@@ -81,7 +97,10 @@ describe('SimulationStage', () => {
   it('dọn sạch bảng vẽ khi rời bài, không để rò rỉ', async () => {
     const runner = runnerFor()
     const { container, unmount } = render(<SimulationStage runner={runner} />)
-    await waitFor(() => expect(container.querySelector('svg')).not.toBeNull())
+    await waitFor(
+      () => expect(container.querySelector('svg')).not.toBeNull(),
+      CHO_NAP_ADAPTER,
+    )
 
     unmount()
 
@@ -103,8 +122,9 @@ describe('SimulationStage', () => {
 
     render(<SimulationStage runner={runnerFor(spec)} />)
 
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(/chưa được hỗ trợ/i),
+    await waitFor(
+      () => expect(screen.getByRole('status')).toHaveTextContent(/chưa được hỗ trợ/i),
+      CHO_NAP_ADAPTER,
     )
   })
 })
