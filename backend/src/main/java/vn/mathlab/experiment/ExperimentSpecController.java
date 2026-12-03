@@ -3,6 +3,7 @@ package vn.mathlab.experiment;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,9 +33,11 @@ class ExperimentSpecController {
 	 * @return tóm tắt bài nếu hợp lệ; ngược lại là lỗi 400 dạng ProblemDetail
 	 */
 	@PostMapping("/validate")
+	@PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
 	@Operation(summary = "Kiểm tra một ExperimentSpec theo JSON Schema dùng chung")
 	@ApiResponse(responseCode = "200", description = "Spec hợp lệ")
 	@ApiResponse(responseCode = "400", description = "Spec sai cấu trúc, xem danh sách errors")
+	@ApiResponse(responseCode = "403", description = "Chỉ giáo viên mới được soạn bài")
 	SpecValidationResponse validate(@RequestBody JsonNode spec) {
 		validator.validate(spec);
 		return new SpecValidationResponse(

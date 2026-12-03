@@ -50,6 +50,20 @@
 		</dependency>
 
 		<!--
+			ADR-0004 §2.2. Dùng bộ mã hoá/giải mã JWT của Spring Security (Nimbus)
+			thay vì tự ghép thư viện riêng: nhờ vậy @PreAuthorize, Authentication
+			và chuỗi filter hoạt động nguyên bản, không phải tự viết lại.
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+
+		<!--
 			ADR-0003 §2.2: chỉ dùng starter-core (kiểm tra ranh giới module bằng
 			ArchUnit). Cố tình KHÔNG dùng spring-modulith-starter-jpa để bảng
 			event_publication không mọc ngoài tầm kiểm soát của Flyway.
@@ -108,6 +122,11 @@
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

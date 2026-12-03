@@ -13,6 +13,11 @@ public enum ApiErrorType {
 	VALIDATION_FAILED("validation-failed", "Dữ liệu gửi lên không hợp lệ"),
 	SPEC_SCHEMA_INVALID("spec-schema-invalid", "Cấu trúc bài thí nghiệm không hợp lệ"),
 	RESOURCE_NOT_FOUND("resource-not-found", "Không tìm thấy dữ liệu"),
+	EMAIL_ALREADY_USED("email-already-used", "Email đã được đăng ký"),
+	INVALID_CREDENTIALS("invalid-credentials", "Email hoặc mật khẩu không đúng"),
+	ACCOUNT_DISABLED("account-disabled", "Tài khoản đã bị khoá"),
+	UNAUTHENTICATED("unauthenticated", "Cần đăng nhập để tiếp tục"),
+	INVALID_REFRESH_TOKEN("invalid-refresh-token", "Phiên đăng nhập không còn hiệu lực"),
 	ACCESS_DENIED("access-denied", "Không có quyền thực hiện thao tác này"),
 	CONFLICT("conflict", "Dữ liệu đã bị thay đổi bởi thao tác khác"),
 	INTERNAL_ERROR("internal-error", "Lỗi không mong muốn ở máy chủ");

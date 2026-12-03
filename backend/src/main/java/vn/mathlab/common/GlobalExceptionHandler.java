@@ -8,6 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -60,6 +63,34 @@ public class GlobalExceptionHandler {
 	ProblemDetail handleNoResource(NoResourceFoundException exception) {
 		return problem(ApiErrorType.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND,
 				"Không tìm thấy đường dẫn " + exception.getResourcePath() + ".", List.of());
+	}
+
+	/**
+	 * Phân quyền ở mức phương thức ({@code @PreAuthorize}) ném lỗi từ
+	 * <strong>bên trong</strong> controller, tức là sau khi chuỗi filter đã chạy
+	 * xong, nên {@code ProblemDetailSecurityHandler} không với tới. Thiếu hàm này
+	 * thì lỗi rơi vào nhánh catch-all bên dưới và trả 500 — vừa sai mã trạng
+	 * thái, vừa làm Frontend tưởng máy chủ hỏng.
+	 */
+	@ExceptionHandler(AuthorizationDeniedException.class)
+	ProblemDetail handleAuthorizationDenied(AuthorizationDeniedException exception) {
+		log.debug("Từ chối truy cập", exception);
+		return problem(ApiErrorType.ACCESS_DENIED, HttpStatus.FORBIDDEN,
+				"Tài khoản của bạn không có quyền thực hiện thao tác này.", List.of());
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	ProblemDetail handleAccessDenied(AccessDeniedException exception) {
+		log.debug("Từ chối truy cập", exception);
+		return problem(ApiErrorType.ACCESS_DENIED, HttpStatus.FORBIDDEN,
+				"Tài khoản của bạn không có quyền thực hiện thao tác này.", List.of());
+	}
+
+	@ExceptionHandler(AuthenticationException.class)
+	ProblemDetail handleAuthentication(AuthenticationException exception) {
+		log.debug("Chưa xác thực", exception);
+		return problem(ApiErrorType.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED,
+				"Vui lòng đăng nhập để tiếp tục.", List.of());
 	}
 
 	/**
