@@ -23,6 +23,27 @@ function isAnswerable(step: string): step is AnswerableStep {
  */
 export function ExperimentRunnerView({ spec }: { spec: ExperimentSpec }) {
   const runner = useExperimentRunner(spec)
+
+  // Runner được dựng trong effect nên lần render đầu chưa có (xem
+  // useExperimentRunner). Tách thành component con để các hook bên dưới luôn
+  // được gọi với một runner hợp lệ, không vi phạm quy tắc hook.
+  if (!runner) {
+    return (
+      <p role="status" className="px-4 py-10 text-center text-slate-500">
+        Đang chuẩn bị bài thí nghiệm…
+      </p>
+    )
+  }
+  return <RunnerBody runner={runner} spec={spec} />
+}
+
+function RunnerBody({
+  runner,
+  spec,
+}: {
+  runner: ExperimentRunner
+  spec: ExperimentSpec
+}) {
   const step = useProperty(runner.step)
   const gate = useProperty(runner.gate)
 
