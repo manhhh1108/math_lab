@@ -4,39 +4,56 @@ Tài liệu này ghi nhận đầy đủ giấy phép phần mềm của các th
 
 ---
 
-## 1. Thư viện cài đặt trực tiếp (Dependencies dự kiến từ GĐ1–GĐ6)
+## 1. Thư viện cài đặt trực tiếp
 
-Chỉ sử dụng các thư viện có giấy phép nguồn mở tương thích thương mại và giáo dục (**MIT**, **Apache-2.0**, **BSD**):
+Chỉ sử dụng các thư viện có giấy phép nguồn mở tương thích thương mại và giáo dục (**MIT**, **Apache-2.0**, **BSD**).
+
+Cột **GĐ** cho biết thư viện đã được cài đặt thật (ghi rõ giai đoạn) hay còn là dự kiến.
 
 ### 1.1. Frontend (`npm`)
 
-| Thư viện | Vai trò trong MathLab VN | Giấy phép |
-|---|---|---|
-| `react`, `react-dom`, `react-router-dom` | Khung giao diện người dùng và điều hướng SPA | MIT |
-| `typescript`, `vite`, `vitest` | Ngôn ngữ kiểm tra kiểu tĩnh, công cụ đóng gói và chạy unit test | Apache-2.0 / MIT |
-| `tailwindcss` | Hệ thống thiết kế giao diện đáp ứng (Responsive Desktop/Mobile) | MIT |
-| `jsxgraph` | Lớp hiển thị SVG/Canvas 2D cho đồ thị và đối tượng hình học phẳng | Dual: **MIT** OR LGPL-3.0 (chọn nhánh **MIT**) |
-| `mathjs` | Phân tích cú pháp & biên dịch biểu thức toán học an toàn (thay thế `eval`) | Apache-2.0 |
-| `katex` | Hiển thị ký hiệu, công thức toán học chất lượng in ấn | MIT |
-| `three`, `@react-three/fiber`, `@react-three/drei` | Đồ họa 3D WebGL cho Hình học không gian và hoạt ảnh trải hình | MIT |
-| `recharts` (hoặc `chart.js`) | Biểu đồ cột, quạt tròn, đoạn thẳng và đường hội tụ tần số tương đối | MIT |
-| `zod`, `zod-to-json-schema` | Định nghĩa schema `ExperimentSpec` và sinh hợp đồng `/contracts` | MIT / ISC |
-| `@stomp/stompjs` | Kết nối WebSocket STOMP cho chế độ trình chiếu đồng bộ | Apache-2.0 |
-| `openapi-typescript`, `openapi-fetch` | Sinh client TypeScript tự động từ đặc tả OpenAPI của Backend | MIT |
+| Thư viện | Vai trò trong MathLab VN | Giấy phép | GĐ |
+|---|---|---|---|
+| `react`, `react-dom` | Khung giao diện người dùng | MIT | **GĐ1 ✔** |
+| `typescript`, `vite`, `vitest` | Kiểm tra kiểu tĩnh, đóng gói và chạy unit test | Apache-2.0 / MIT | **GĐ1 ✔** |
+| `tailwindcss` (v4, qua `@tailwindcss/vite`) | Hệ thống thiết kế giao diện đáp ứng (Desktop/Mobile) | MIT | **GĐ1 ✔** |
+| `zod` (v4) | Định nghĩa schema `ExperimentSpec` và sinh hợp đồng `/contracts` | MIT | **GĐ1 ✔** |
+| `@testing-library/react`, `jsdom` | Kiểm thử giao diện theo hành vi người dùng | MIT | **GĐ1 ✔** |
+| `tsx`, `oxlint` | Chạy script TypeScript và kiểm tra tĩnh mã nguồn | MIT | **GĐ1 ✔** |
+| `react-router-dom` | Điều hướng SPA nhiều màn hình | MIT | GĐ2 |
+| `mathjs` | Phân tích cú pháp & biên dịch biểu thức toán học an toàn (thay thế `eval`) | Apache-2.0 | GĐ2 |
+| `jsxgraph` | Lớp hiển thị SVG/Canvas 2D cho đồ thị và đối tượng hình học phẳng | Dual: **MIT** OR LGPL-3.0 (chọn nhánh **MIT**) | GĐ2–3 |
+| `katex` | Hiển thị ký hiệu, công thức toán học chất lượng in ấn | MIT | GĐ2 |
+| `three`, `@react-three/fiber`, `@react-three/drei` | Đồ họa 3D WebGL cho Hình học không gian và hoạt ảnh trải hình | MIT | GĐ4 |
+| `recharts` (hoặc `chart.js`) | Biểu đồ cột, quạt tròn, đoạn thẳng và đường hội tụ tần số tương đối | MIT | GĐ5 |
+| `@stomp/stompjs` | Kết nối WebSocket STOMP cho chế độ trình chiếu đồng bộ | Apache-2.0 | GĐ6 |
+| `openapi-typescript`, `openapi-fetch` | Sinh client TypeScript tự động từ đặc tả OpenAPI của Backend | MIT | GĐ2 |
+
+> **Đã loại khỏi kế hoạch**: `zod-to-json-schema` — Zod 4 tích hợp sẵn `z.toJSONSchema()` nên gói này không còn cần thiết (xem ADR-0001 mục 4).
 
 ### 1.2. Backend (`Maven`)
 
-| Thư viện | Vai trò trong MathLab VN | Giấy phép |
+| Thư viện | Vai trò trong MathLab VN | Giấy phép | GĐ |
+|---|---|---|---|
+| `spring-boot-starter-*` (WebMvc, Data JPA, Data Redis, Validation, Flyway, Actuator) — Spring Boot **4.2** / Java 21 | Khung ứng dụng Backend cốt lõi | Apache-2.0 | **GĐ1 ✔** |
+| `spring-modulith-starter-core`, `spring-modulith-starter-test`, `spring-modulith-actuator` (v2.2) | Kiểm tra ranh giới kiến trúc Modular Monolith và sinh sơ đồ C4 từ mã nguồn | Apache-2.0 | **GĐ1 ✔** |
+| `org.postgresql:postgresql` + `org.flywaydb:flyway-database-postgresql` | Trình điều khiển PostgreSQL 16 và quản lý phiên bản lược đồ DB | BSD-2-Clause / Apache-2.0 | **GĐ1 ✔** |
+| `com.networknt:json-schema-validator` (v3, chạy trên Jackson 3) | Xác thực `ExperimentSpec` JSONB đối chiếu với `/contracts` | Apache-2.0 | **GĐ1 ✔** |
+| `org.springdoc:springdoc-openapi-starter-webmvc-ui` (v3) | Sinh đặc tả OpenAPI 3.1 và giao diện tài liệu Swagger UI | Apache-2.0 | **GĐ1 ✔** |
+| `junit-jupiter`, `mockito`, `assertj`, `archunit` | Kiểm thử đơn vị, kiểm thử lát cắt và kiểm thử ranh giới kiến trúc | EPL-2.0 / MIT / Apache-2.0 | **GĐ1 ✔** |
+| `spring-boot-starter-security` + `io.jsonwebtoken:jjwt-*` | Ký và xác thực JWT Access/Refresh Token | Apache-2.0 | GĐ2 |
+| `org.mapstruct:mapstruct` | Ánh xạ biên dịch tĩnh giữa JPA Entity và Java `record` DTO | Apache-2.0 | GĐ3 |
+| `spring-boot-starter-websocket` | Trình chiếu đồng bộ qua STOMP | Apache-2.0 | GĐ6 |
+| `testcontainers` | Kiểm thử tích hợp với PostgreSQL thật | MIT | GĐ6 |
+
+### 1.3. Ảnh Docker
+
+| Ảnh | Vai trò | Giấy phép |
 |---|---|---|
-| `spring-boot-starter-*` (Web, Data JPA, Security, Validation, Cache, WebSocket, Actuator) | Khung ứng dụng Backend cốt lõi (Spring Boot 3.x / Java 21) | Apache-2.0 |
-| `spring-modulith-starter-core`, `spring-modulith-starter-test` | Kiểm tra ranh giới kiến trúc Modular Monolith và sự kiện miền | Apache-2.0 |
-| `org.postgresql:postgresql` + `org.flywaydb:flyway-core` | Trình điều khiển PostgreSQL 16 và quản lý phiên bản lược đồ DB | BSD-2-Clause / Apache-2.0 |
-| `spring-boot-starter-data-redis` | Lưu đệm bài công khai (Cache-aside) và giới hạn tốc độ truy cập | Apache-2.0 |
-| `io.jsonwebtoken:jjwt-*` (hoặc `spring-boot-starter-oauth2-resource-server` Nimbus JOSE) | Ký và xác thực JWT Access Token | Apache-2.0 |
-| `org.mapstruct:mapstruct` | Ánh xạ biên dịch tĩnh giữa JPA Entity và Java `record` DTO | Apache-2.0 |
-| `com.networknt:json-schema-validator` | Xác thực `ExperimentSpec` JSONB đối chiếu với `/contracts` | Apache-2.0 |
-| `org.springdoc:springdoc-openapi-starter-webmvc-ui` | Sinh đặc tả OpenAPI 3.1 và giao diện tài liệu Swagger UI | Apache-2.0 |
-| `junit-jupiter`, `mockito`, `assertj`, `testcontainers` | Kiểm thử đơn vị, kiểm thử lát cắt và kiểm thử tích hợp với DB thật | EPL-2.0 / MIT / Apache-2.0 |
+| `postgres:16-alpine` | Cơ sở dữ liệu quan hệ + JSONB | PostgreSQL License |
+| `redis:7-alpine` | Cache-aside và rate limiting | BSD-3-Clause (Redis 7.x) |
+| `eclipse-temurin:21-jre-alpine`, `maven:3.9-eclipse-temurin-21` | Chạy và build Backend | GPL-2.0-with-classpath-exception (OpenJDK) / Apache-2.0 |
+| `node:24-alpine`, `nginx:1.27-alpine` | Build và phục vụ Frontend tĩnh | MIT / BSD-2-Clause |
 
 ---
 
@@ -63,5 +80,5 @@ Toàn bộ các thành phần sau đây do nhóm phát triển **tự thiết k�
 3. **Đồ thị phụ thuộc hình học `DependencyGraph` & Bộ giải ràng buộc**: Thuật toán kiểm tra chu trình, thu thập nhánh con bị ảnh hưởng và sắp xếp tô-pô Kahn xử lý đồ thị hình thoi không tính lặp, kèm trình phát lại từng bước dựng hình.
 4. **Hệ thống 5 `EngineAdapter` & Cây bản lề trải hình 3D (`HingeTree`)**: Bao gồm hoạt ảnh trải phẳng liên tục các khối đa diện/tròn xoay bám sát SGK Toán 6–9 GDPT 2018 và bộ sinh giả ngẫu nhiên `Mulberry32` có hạt giống.
 5. **Trình tạo bài kéo-thả không cần code (`ExperimentBuilder`)**: Giao diện dành cho giáo viên và học sinh Việt Nam tự biên soạn, khóa đối tượng và cải biên (`Fork`) bài thí nghiệm.
-6. **Toàn bộ Hệ thống Backend Modular Monolith (Java 21 + Spring Boot 3)**: Xác thực JWT rotation, lưu trữ phiên bản bất biến `ExperimentVersion` (JSONB), giao bài – chấm điểm tự động, thống kê nhận thức sai lầm (`Analytics`) và đồng bộ tham số trình chiếu qua WebSocket STOMP.
+6. **Toàn bộ Hệ thống Backend Modular Monolith (Java 21 + Spring Boot 4)**: Xác thực JWT rotation, lưu trữ phiên bản bất biến `ExperimentVersion` (JSONB), giao bài – chấm điểm tự động, thống kê nhận thức sai lầm (`Analytics`) và đồng bộ tham số trình chiếu qua WebSocket STOMP.
 7. **Bộ học liệu mẫu Tiếng Việt (10–15 bài thí nghiệm)**: Tự biên soạn mới 100% bám sát yêu cầu cần đạt của Chương trình GDPT 2018 (lớp 6–9), không dịch hay trích dẫn bài từ Mathigon/GeoGebra.

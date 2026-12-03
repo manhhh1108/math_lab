@@ -1,6 +1,6 @@
 # ADR-0001: Cấu trúc Monorepo và Hợp đồng dữ liệu dùng chung (`ExperimentSpec` & OpenAPI)
 
-- **Trạng thái**: Đề xuất (Chờ duyệt ở cuối GĐ0)
+- **Trạng thái**: Đã chấp thuận (triển khai ở GĐ1), có **bổ sung ngày 2026-12-03** ở mục 4
 - **Ngày**: 2026-12-02
 - **Nguồn học hỏi**:
   - `geogebra/geogebra` (`Construction.java#L1273-L1321`, `MyXMLio.java#L51-L76`): Tư tưởng tuần tự hóa toàn bộ bài toán động thành một tài liệu khai báo độc lập giao diện.
@@ -49,3 +49,25 @@ flowchart LR
 
 - **Ưu điểm**: Không bao giờ lệch cấu trúc dữ liệu giữa React và Spring Boot; kiểm tra hợp lệ ở cả hai đầu (client báo lỗi tức thì trên UI, server chặn dữ liệu bẩn qua API); rất ấn tượng khi trình bày quy trình kỹ thuật phần mềm trước ban giám khảo KHKT và nhà tuyển dụng Java.
 - **Nhược điểm / Lưu ý**: Cần thêm 1 bước kiểm tra trong GitHub Actions CI đảm bảo file `/contracts/experiment-spec.schema.json` luôn đồng bộ với mã nguồn Zod mới nhất.
+
+---
+
+## 4. Bổ sung ngày 2026-12-03 — Chi tiết triển khai ở GĐ1
+
+**a) Không dùng `zod-to-json-schema`.** Zod 4 đã tích hợp sẵn `z.toJSONSchema()` (gói `zod-to-json-schema` chỉ phục vụ Zod 3 và nay là thừa). Chiều chuẩn hoá **Zod → `/contracts` → Backend validator** giữ nguyên, chỉ đổi công cụ sinh:
+
+```text
+frontend/src/contracts/*.ts   (Zod 4, nguồn sự thật)
+  └─ npm run contracts:build  (frontend/scripts/build-contracts.ts)
+       ├─ contracts/experiment-spec.schema.json   ─┐
+       ├─ contracts/answer-payload.schema.json     ├─ pom.xml copy vào classpath
+       └─ contracts/examples/*.json                ┘
+```
+
+**b) Hai cơ chế chống lệch hợp đồng, chạy được trong CI:**
+- `npm run contracts:check` — sinh lại schema trong bộ nhớ rồi so với file trên đĩa; lệch thì thoát mã 1.
+- Test Java `ExperimentSpecValidatorTests` nạp đúng file `contracts/examples/linear-function-spec.json` do Frontend sinh ra. Hai bên lệch nhau là test Java đỏ ngay.
+
+**c) Ràng buộc liên trường không xuất được sang JSON Schema.** Các `superRefine` của Zod (khoá tham số trùng nhau, cổng tham chiếu tham số không tồn tại, `defaultValue` ngoài `[min, max]`) bị loại khi sinh JSON Schema. Chúng được **cài lại trong tầng Service của Backend**, không ỷ lại vào schema.
+
+**d) Lọc lỗi theo nhánh `oneOf`.** Vì `scene` là union 5 engine, một lỗi nhỏ trong bài `graph2d` khiến JSON Schema báo lỗi của **cả 5 nhánh** (~35 lỗi, kể cả "thiếu `trial`", "thiếu `allowNetAnimation`"). `ExperimentSpecValidator` đọc `scene.engine` rồi chỉ giữ lỗi của đúng nhánh tương ứng — giáo viên nhận đúng 1 lỗi cần sửa thay vì một danh sách vô dụng.

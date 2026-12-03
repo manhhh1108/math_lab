@@ -1,0 +1,87 @@
+package vn.mathlab.common;
+
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+/**
+ * Chuẩn hoá mọi lỗi HTTP theo RFC 7807 (ADR-0003 §2.3).
+ *
+ * <p>Mỗi phản hồi lỗi đều có {@code type}, {@code title}, {@code status},
+ * {@code detail}, {@code timestamp} và — khi lỗi gắn với dữ liệu nhập — danh
+ * sách {@code errors} theo từng trường, viết bằng tiếng Việt để hiện thẳng lên
+ * giao diện cho giáo viên và học sinh.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+	@ExceptionHandler(ApiException.class)
+	ProblemDetail handleApiException(ApiException exception) {
+		return problem(exception.errorType(), exception.status(), exception.getMessage(),
+				exception.errors());
+	}
+
+	/** Lỗi từ {@code @Valid} trên request body hoặc đối tượng binding. */
+	@ExceptionHandler({ MethodArgumentNotValidException.class, BindException.class })
+	ProblemDetail handleBindException(BindException exception) {
+		List<FieldError> errors = exception.getFieldErrors().stream()
+				.map(error -> new FieldError(error.getField(),
+						error.getDefaultMessage() == null ? "Giá trị không hợp lệ"
+								: error.getDefaultMessage()))
+				.sorted(Comparator.comparing(FieldError::field))
+				.toList();
+
+		return problem(ApiErrorType.VALIDATION_FAILED, HttpStatus.BAD_REQUEST,
+				"Dữ liệu gửi lên chưa hợp lệ, vui lòng kiểm tra lại các trường được liệt kê.",
+				errors);
+	}
+
+	/** JSON gửi lên sai cú pháp hoặc sai kiểu dữ liệu. */
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception) {
+		log.debug("Không đọc được thân yêu cầu", exception);
+		return problem(ApiErrorType.VALIDATION_FAILED, HttpStatus.BAD_REQUEST,
+				"Không đọc được dữ liệu JSON gửi lên.", List.of());
+	}
+
+	@ExceptionHandler(NoResourceFoundException.class)
+	ProblemDetail handleNoResource(NoResourceFoundException exception) {
+		return problem(ApiErrorType.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND,
+				"Không tìm thấy đường dẫn " + exception.getResourcePath() + ".", List.of());
+	}
+
+	/**
+	 * Lưới an toàn cuối cùng: ghi log đầy đủ ở máy chủ nhưng **không** để lộ
+	 * stack trace hay thông tin nội bộ ra ngoài cho client.
+	 */
+	@ExceptionHandler(Exception.class)
+	ProblemDetail handleUnexpected(Exception exception) {
+		log.error("Lỗi không mong muốn", exception);
+		return problem(ApiErrorType.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR,
+				"Máy chủ gặp sự cố không mong muốn. Vui lòng thử lại sau.", List.of());
+	}
+
+	private ProblemDetail problem(ApiErrorType errorType, HttpStatus status, String detail,
+			List<FieldError> errors) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+		problem.setType(errorType.type());
+		problem.setTitle(errorType.title());
+		problem.setProperty("timestamp", Instant.now());
+		if (!errors.isEmpty()) {
+			problem.setProperty("errors", errors);
+		}
+		return problem;
+	}
+}

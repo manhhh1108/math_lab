@@ -1,8 +1,8 @@
 # ADR-0003: Kiến trúc Backend – Modular Monolith (Java 21 + Spring Boot 3) và Đánh giá Spring Modulith
 
-- **Trạng thái**: Đề xuất (Chờ duyệt ở cuối GĐ0)
+- **Trạng thái**: Đã chấp thuận (triển khai ở GĐ1), có **bổ sung ngày 2026-12-03** ở mục 4
 - **Ngày**: 2026-12-02
-- **Nguồn học hỏi**: Thực tiễn kiến trúc Spring Boot 3 hiện đại, chuẩn lỗi RFC 7807 và yêu cầu mục tiêu số 3 (ôn phỏng vấn Java Backend chuyên sâu).
+- **Nguồn học hỏi**: Thực tiễn kiến trúc Spring Boot hiện đại, chuẩn lỗi RFC 7807 và yêu cầu mục tiêu số 3 (ôn phỏng vấn Java Backend chuyên sâu).
 
 ---
 
@@ -60,3 +60,24 @@ Bên trong mỗi module vẫn tuân thủ luồng chuẩn `controller → servic
 
 - **Ưu điểm**: Triển khai gọn chỉ 1 file `.jar` trong Docker Compose, dễ debug, ranh giới module sạch có test tự động bảo vệ, và cung cấp kho ví dụ thực chiến phong phú cho chuỗi tài liệu ôn phỏng vấn `docs/interview/`.
 - **Nhược điểm**: Cần giữ đúng quy tắc không lộ JPA Entity của module này sang chữ ký hàm `public` của module khác (ngoại trừ khóa ngoại lưu theo kiểu định danh `UUID` thay vì `@ManyToOne` xuyên ranh giới module).
+
+---
+
+## 4. Bổ sung ngày 2026-12-03 — Chốt Spring Boot 4.2 thay vì 3.x
+
+Khi bắt tay triển khai GĐ1, Spring Initializr (`start.spring.io`) đã **ngừng sinh dự án cho Spring Boot 3.x** (chỉ còn hỗ trợ `>= 4.0.0`). Chúng tôi chọn **Spring Boot 4.2.0** thay cho "3.x" viết trong bản ADR gốc, vì:
+
+1. Đây là dòng GA hiện hành, có vòng đời hỗ trợ dài hơn hẳn 3.5 (dòng 3.x cuối cùng).
+2. Mục tiêu số 3 của đề tài là ôn phỏng vấn Java Backend — học đúng stack mà thị trường đang tuyển có lợi hơn học dòng sắp hết hỗ trợ.
+3. Đi kèm Spring Modulith 2.2.0 (bản GA), khớp với quyết định ở §2.2.
+
+**Hai khác biệt kỹ thuật đáng nhớ** (hay bị hỏi khi phỏng vấn về nâng cấp phiên bản):
+
+| Khía cạnh | Spring Boot 3.x | Spring Boot 4.x (đang dùng) |
+|---|---|---|
+| Thư viện JSON | `com.fasterxml.jackson.*` (Jackson 2) | **`tools.jackson.*` (Jackson 3)** — đổi cả `groupId` lẫn tên gói; `JsonNode.asText()` nay là `asString()`, và `JacksonException` đã thành *unchecked*. |
+| Starter & test slice | `spring-boot-starter-web`, `org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest` | **`spring-boot-starter-webmvc`**, `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest` — các starter được tách nhỏ theo công nghệ. |
+
+Kéo theo đó, `com.networknt:json-schema-validator` phải dùng dòng **3.x** (bản chạy trên Jackson 3). API của thư viện này cũng đổi: `JsonSchemaFactory`/`JsonSchema`/`ValidationMessage` nay là `SchemaRegistry`/`Schema`/`Error`.
+
+Phần còn lại của ADR này (Modular Monolith, `package-by-feature`, Spring Modulith core + test, `record` DTO, `sealed interface` cho bộ chấm, Virtual Threads, RFC 7807) **giữ nguyên không đổi**.

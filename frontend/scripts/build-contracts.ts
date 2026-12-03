@@ -16,6 +16,7 @@ import * as z from 'zod'
 import { AnswerPayloadSchema } from '../src/contracts/answer-payload.ts'
 import { SCHEMA_VERSION } from '../src/contracts/common.ts'
 import { ExperimentSpecSchema } from '../src/contracts/experiment-spec.ts'
+import { LINEAR_FUNCTION_SPEC } from '../src/contracts/fixtures.ts'
 
 const CONTRACTS_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -71,26 +72,48 @@ function render(target: ContractTarget): string {
   return `${JSON.stringify(document, null, 2)}\n`
 }
 
+/**
+ * Bài mẫu đã qua `parse()` (đã điền đủ giá trị mặc định) được xuất ra
+ * `/contracts/examples`. Test của Backend nạp đúng file này, nên nếu hợp đồng
+ * hai bên lệch nhau thì test Java gãy ngay — chứ không chờ tới lúc chạy thật.
+ */
+const EXAMPLES: { fileName: string; value: unknown }[] = [
+  {
+    fileName: 'linear-function-spec.json',
+    value: ExperimentSpecSchema.parse(LINEAR_FUNCTION_SPEC),
+  },
+]
+
 async function main(): Promise<void> {
   const checkOnly = process.argv.includes('--check')
-  await mkdir(CONTRACTS_DIR, { recursive: true })
+  await mkdir(join(CONTRACTS_DIR, 'examples'), { recursive: true })
 
   const drifted: string[] = []
 
-  for (const target of TARGETS) {
-    const path = join(CONTRACTS_DIR, target.fileName)
-    const next = render(target)
+  const outputs: { path: string; label: string; content: string }[] = [
+    ...TARGETS.map((target) => ({
+      path: join(CONTRACTS_DIR, target.fileName),
+      label: target.fileName,
+      content: render(target),
+    })),
+    ...EXAMPLES.map((example) => ({
+      path: join(CONTRACTS_DIR, 'examples', example.fileName),
+      label: `examples/${example.fileName}`,
+      content: `${JSON.stringify(example.value, null, 2)}\n`,
+    })),
+  ]
 
+  for (const output of outputs) {
     if (checkOnly) {
-      const current = await readFile(path, 'utf8').catch(() => null)
-      if (current !== next) {
-        drifted.push(target.fileName)
+      const current = await readFile(output.path, 'utf8').catch(() => null)
+      if (current !== output.content) {
+        drifted.push(output.label)
       }
       continue
     }
 
-    await writeFile(path, next, 'utf8')
-    console.log(`✓ contracts/${target.fileName}`)
+    await writeFile(output.path, output.content, 'utf8')
+    console.log(`✓ contracts/${output.label}`)
   }
 
   if (drifted.length > 0) {
