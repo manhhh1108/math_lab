@@ -183,3 +183,120 @@ export const CYLINDER_NET_SPEC: ExperimentSpec = {
     },
   },
 }
+
+/**
+ * Lớp 6 — Trải hộp chữ nhật để tự tìm ra công thức diện tích xung quanh.
+ *
+ * Ý tưởng sư phạm: học sinh thường học thuộc "Sxq = chu vi đáy × chiều cao" mà
+ * không hiểu vì sao. Khi trải hộp ra, bốn mặt bên ghép lại thành **đúng một
+ * hình chữ nhật** có chiều dài bằng chu vi đáy — công thức hiện ra ngay trên
+ * hình, không cần học thuộc.
+ *
+ * Đây cũng là chỗ phân biệt diện tích xung quanh với diện tích toàn phần: hai
+ * mặt đáy nằm tách ra, nhìn thấy rõ là không thuộc phần "xung quanh".
+ */
+export const CUBOID_NET_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Trải hộp chữ nhật: bốn mặt bên ghép thành hình gì?',
+  description:
+    'Mở hộp chữ nhật ra mặt phẳng để tìm công thức diện tích xung quanh.',
+  grade: 6,
+  curriculumRef: 'Toán 6 - Hình hộp chữ nhật, diện tích xung quanh và thể tích',
+  tags: ['hình hộp chữ nhật', 'diện tích xung quanh', 'trải hình'],
+  scene: {
+    engine: 'solid3d',
+    solid: 'cuboid',
+    dimensions: { length: 5, width: 3, height: 4 },
+    allowNetAnimation: true,
+    showMeasurements: true,
+  },
+  parameters: [
+    {
+      kind: 'number',
+      key: 'length',
+      label: 'Chiều dài đáy',
+      min: 1,
+      max: 8,
+      step: 1,
+      defaultValue: 5,
+      unit: 'cm',
+    },
+    {
+      kind: 'number',
+      key: 'width',
+      label: 'Chiều rộng đáy',
+      min: 1,
+      max: 8,
+      step: 1,
+      defaultValue: 3,
+      unit: 'cm',
+    },
+    {
+      kind: 'number',
+      key: 'height',
+      label: 'Chiều cao',
+      min: 1,
+      max: 8,
+      step: 1,
+      defaultValue: 4,
+      unit: 'cm',
+    },
+    {
+      kind: 'number',
+      key: 'unfold',
+      label: 'Trải hình',
+      min: 0,
+      max: 100,
+      step: 1,
+      defaultValue: 0,
+      unit: '%',
+    },
+  ],
+  steps: {
+    predict: {
+      prompt:
+        'Một hộp chữ nhật có đáy dài 5 cm, rộng 3 cm và cao 4 cm. Ta cắt rời hai mặt đáy, rồi mở bốn mặt bên ra cho phẳng.',
+      question: {
+        id: 'predictNetShape',
+        type: 'multipleChoice',
+        prompt: 'Bốn mặt bên trải phẳng sẽ ghép lại thành',
+        options: [
+          { id: 'rectangle', label: 'Một hình chữ nhật' },
+          { id: 'square', label: 'Một hình vuông' },
+          { id: 'separate', label: 'Bốn hình rời nhau, không ghép khít được' },
+          { id: 'cross', label: 'Một hình chữ thập' },
+        ],
+        expectedAnswer: 'rectangle',
+      },
+    },
+    experiment: {
+      prompt:
+        'Kéo thanh "Trải hình" từ 0% tới 100% để mở hộp ra. Vừa kéo vừa nhìn bốn mặt bên ghép vào nhau.',
+      gate: { type: 'parameterReachedRange', key: 'unfold', min: 100, max: 100 },
+    },
+    observe: {
+      prompt:
+        'Giữ nguyên dài 5 cm, rộng 3 cm, cao 4 cm và để hình đã trải hẳn. Đo chiều dài của hình chữ nhật do bốn mặt bên ghép thành.',
+      question: {
+        id: 'observeNetLength',
+        type: 'numeric',
+        prompt: 'Hình chữ nhật đó dài bao nhiêu xăng-ti-mét?',
+        unit: 'cm',
+        expectedAnswer: { value: 16, tolerance: 0 },
+      },
+    },
+    conclude: {
+      prompt:
+        'Chiều dài vừa đo chính là chu vi đáy, còn chiều rộng của nó là chiều cao của hộp.',
+      question: {
+        id: 'concludeLateralArea',
+        type: 'numeric',
+        prompt: 'Vậy diện tích xung quanh của hộp này bằng bao nhiêu?',
+        unit: 'cm²',
+        expectedAnswer: { value: 64, tolerance: 0 },
+      },
+      explanation:
+        'Bốn mặt bên trải ra ghép khít thành một hình chữ nhật dài 2 × (5 + 3) = 16 cm và rộng 4 cm, nên diện tích xung quanh là 16 × 4 = 64 cm². Đó chính là "chu vi đáy nhân chiều cao". Hai mặt đáy nằm riêng, muốn có diện tích toàn phần thì phải cộng thêm 2 × 5 × 3 = 30 cm².',
+    },
+  },
+}

@@ -1,8 +1,16 @@
 import type { ExperimentSpec } from './experiment-spec.ts'
 import { BALANCE_SPEC, PYTHAGORAS_SPEC, SQUARE_OF_SUM_SPEC } from './fixtures-algebra.ts'
-import { DICE_SPEC, MISLEADING_CHART_SPEC } from './fixtures-data.ts'
-import { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from './fixtures-geometry.ts'
-import { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from './fixtures-solid.ts'
+import { COIN_SPEC, DICE_SPEC, MISLEADING_CHART_SPEC } from './fixtures-data.ts'
+import {
+  MIDLINE_SPEC,
+  SAME_PERIMETER_SPEC,
+  TRIANGLE_ANGLE_SUM_SPEC,
+} from './fixtures-geometry.ts'
+import {
+  CUBE_SCALING_SPEC,
+  CUBOID_NET_SPEC,
+  CYLINDER_NET_SPEC,
+} from './fixtures-solid.ts'
 
 /**
  * Ba bài mẫu `graph2d` của GĐ2, mỗi khối lớp một bài, bám yêu cầu cần đạt của
@@ -330,6 +338,11 @@ export const QUADRATIC_FUNCTION_SPEC: ExperimentSpec = {
 
 /** Toàn bộ bài mẫu, dùng cho thư viện bài và cho kiểm thử. */
 export const SAMPLE_SPECS = [
+  // Lớp 6
+  SAME_PERIMETER_SPEC,
+  CUBOID_NET_SPEC,
+  COIN_SPEC,
+  // Lớp 7 trở lên
   DIRECT_PROPORTION_SPEC,
   LINEAR_FUNCTION_SPEC,
   QUADRATIC_FUNCTION_SPEC,

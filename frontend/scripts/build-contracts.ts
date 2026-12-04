@@ -26,10 +26,22 @@ import {
   PYTHAGORAS_SPEC,
   SQUARE_OF_SUM_SPEC,
 } from '../src/contracts/fixtures-algebra.ts'
-import { DICE_SPEC, MISLEADING_CHART_SPEC } from '../src/contracts/fixtures-data.ts'
-import { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from '../src/contracts/fixtures-geometry.ts'
+import {
+  COIN_SPEC,
+  DICE_SPEC,
+  MISLEADING_CHART_SPEC,
+} from '../src/contracts/fixtures-data.ts'
+import {
+  MIDLINE_SPEC,
+  SAME_PERIMETER_SPEC,
+  TRIANGLE_ANGLE_SUM_SPEC,
+} from '../src/contracts/fixtures-geometry.ts'
 import { NUMERIC_ANSWER_CASES } from '../src/contracts/fixtures-numeric.ts'
-import { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from '../src/contracts/fixtures-solid.ts'
+import {
+  CUBE_SCALING_SPEC,
+  CUBOID_NET_SPEC,
+  CYLINDER_NET_SPEC,
+} from '../src/contracts/fixtures-solid.ts'
 
 const CONTRACTS_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -91,6 +103,18 @@ function render(target: ContractTarget): string {
  * hai bên lệch nhau thì test Java gãy ngay — chứ không chờ tới lúc chạy thật.
  */
 const EXAMPLES: { fileName: string; value: unknown }[] = [
+  {
+    fileName: 'same-perimeter-spec.json',
+    value: ExperimentSpecSchema.parse(SAME_PERIMETER_SPEC),
+  },
+  {
+    fileName: 'cuboid-net-spec.json',
+    value: ExperimentSpecSchema.parse(CUBOID_NET_SPEC),
+  },
+  {
+    fileName: 'coin-spec.json',
+    value: ExperimentSpecSchema.parse(COIN_SPEC),
+  },
   {
     fileName: 'direct-proportion-spec.json',
     value: ExperimentSpecSchema.parse(DIRECT_PROPORTION_SPEC),

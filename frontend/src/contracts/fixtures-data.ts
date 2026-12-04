@@ -137,3 +137,84 @@ export const MISLEADING_CHART_SPEC: ExperimentSpec = {
     },
   },
 }
+
+/**
+ * Lớp 6 — Tung đồng xu 10 lần có chắc được 5 sấp 5 ngửa không?
+ *
+ * Ý tưởng sư phạm: đây là ngộ nhận đầu tiên và dai dẳng nhất về xác suất. Học
+ * sinh nghe "khả năng ngửa là một nửa" rồi hiểu thành "cứ 10 lần phải đúng 5
+ * lần". Bài này cố tình bắt các em tung **ít** lần trước để thấy kết quả nhảy
+ * loạn, rồi mới cho tung nhiều.
+ *
+ * Khác với bài xúc xắc lớp 8 (nhìn tần số *hội tụ*), ở đây trọng tâm là nhìn
+ * thấy sự *dao động* khi số lần thử còn nhỏ.
+ */
+export const COIN_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Tung đồng xu 10 lần có được đúng 5 ngửa không?',
+  description:
+    'Tung thử nhiều lượt 10 lần, rồi tung thật nhiều, xem kết quả khác nhau thế nào.',
+  grade: 6,
+  curriculumRef: 'Toán 6 - Xác suất thực nghiệm trong một số trò chơi đơn giản',
+  tags: ['xác suất thực nghiệm', 'đồng xu', 'tần số'],
+  // Không đặt seed: mỗi em một kết quả, đem so với bạn mới thấy rõ sự dao động.
+  scene: {
+    engine: 'probability',
+    trial: 'coin',
+    outcomes: [
+      { id: 'sap', label: 'Sấp' },
+      { id: 'ngua', label: 'Ngửa' },
+    ],
+    maxTrials: 1_000,
+    showTheoreticalProbability: true,
+  },
+  parameters: [],
+  steps: {
+    predict: {
+      prompt:
+        'Một đồng xu cân đối được tung 10 lần. Cô Lan nói: "Khả năng ra ngửa là một nửa."',
+      question: {
+        id: 'predictTenTosses',
+        type: 'multipleChoice',
+        prompt: 'Vậy tung 10 lần thì số lần ra ngửa sẽ',
+        options: [
+          { id: 'exactly', label: 'Luôn đúng bằng 5' },
+          { id: 'around', label: 'Thường quanh 5 nhưng hay khác 5' },
+          { id: 'never', label: 'Không bao giờ bằng 5' },
+          { id: 'anything', label: 'Hoàn toàn ngẫu nhiên, 0 tới 10 đều như nhau' },
+        ],
+        expectedAnswer: 'around',
+      },
+    },
+    experiment: {
+      prompt:
+        'Tung 10 lần, ghi lại số lần ngửa. Làm như vậy ít nhất 5 lượt và so các lượt với nhau. Sau đó tung 1.000 lần một lượt.',
+      gate: { type: 'minInteractions', count: 5 },
+    },
+    observe: {
+      prompt: 'Tung một lượt thật dài: 1.000 lần.',
+      question: {
+        id: 'observeLongRun',
+        type: 'numeric',
+        prompt: 'Tần số tương đối của mặt ngửa gần với bao nhiêu phần trăm?',
+        unit: '%',
+        expectedAnswer: { value: 50, tolerance: 5 },
+      },
+    },
+    conclude: {
+      prompt: 'So lại hai điều em vừa thấy: 10 lần tung và 1.000 lần tung.',
+      question: {
+        id: 'concludeStability',
+        type: 'text',
+        prompt:
+          'Vì sao tung 10 lần thì số lần ngửa hay khác 5, mà tung 1.000 lần lại luôn gần một nửa?',
+        maxLength: 500,
+        expectedAnswer: {
+          keywords: ['ít lần', 'nhiều lần', 'dao động', 'gần', 'một nửa'],
+        },
+      },
+      explanation:
+        '"Khả năng một nửa" nói về xu hướng khi tung rất nhiều lần, không hứa hẹn gì cho 10 lần. Tung ít thì kết quả nhảy loạn: 3 ngửa hay 7 ngửa đều rất thường gặp. Tung càng nhiều, tần số tương đối càng bám sát một nửa — nhưng gần như không bao giờ bằng đúng một nửa.',
+    },
+  },
+}

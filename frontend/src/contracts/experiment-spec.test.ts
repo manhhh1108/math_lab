@@ -21,8 +21,23 @@ describe('ExperimentSpecSchema', () => {
     })
   }
 
-  it('có bài mẫu cho mỗi khối lớp 7, 8, 9', () => {
-    expect(new Set(SAMPLE_SPECS.map((spec) => spec.grade))).toEqual(new Set([7, 8, 9]))
+  // README quảng bá sản phẩm cho "Toán 6-9", nên thiếu một khối lớp là sai lệch
+  // với điều đã cam kết. Trước đây test này chỉ đòi 7, 8, 9 và vì vậy lớp 6
+  // trống suốt nhiều giai đoạn mà không ai phát hiện.
+  it('có bài mẫu cho đủ cả bốn khối lớp 6, 7, 8, 9', () => {
+    expect(new Set(SAMPLE_SPECS.map((spec) => spec.grade))).toEqual(
+      new Set([6, 7, 8, 9]),
+    )
+  })
+
+  it('mỗi khối lớp có ít nhất hai bài mẫu', () => {
+    const theoLop = new Map<number, number>()
+    for (const spec of SAMPLE_SPECS) {
+      theoLop.set(spec.grade, (theoLop.get(spec.grade) ?? 0) + 1)
+    }
+    for (const lop of [6, 7, 8, 9]) {
+      expect(theoLop.get(lop) ?? 0).toBeGreaterThanOrEqual(2)
+    }
   })
 
   it('mọi bài mẫu đều giữ kín đáp án trong expectedAnswer của từng câu hỏi', () => {

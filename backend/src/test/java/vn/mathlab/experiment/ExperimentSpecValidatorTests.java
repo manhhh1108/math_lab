@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.DefaultResourceLoader;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -48,16 +50,29 @@ class ExperimentSpecValidatorTests {
 		return doc("linear-function-spec.json");
 	}
 
-	/** Ba bài mẫu lớp 7, 8, 9 do `npm run contracts:build` của Frontend sinh ra. */
-	static Stream<String> tenFileBaiMau() {
-		return Stream.of("direct-proportion-spec.json", "linear-function-spec.json",
-				"quadratic-function-spec.json");
+	/**
+	 * Quét <strong>toàn bộ</strong> bài mẫu do {@code npm run contracts:build} của
+	 * Frontend sinh ra, thay vì liệt kê tay.
+	 *
+	 * <p>Danh sách cứng trước đây chỉ kiểm ba bài và đã lạc hậu ngay khi các giai
+	 * đoạn sau thêm bài mới: hơn mười bài mẫu chưa từng được Backend kiểm lần nào.
+	 * Quét thư mục thì thêm bài mới là tự động được bảo vệ.
+	 */
+	static Stream<Resource> baiMauCuaFrontend() throws IOException {
+		Resource[] found = new PathMatchingResourcePatternResolver()
+				.getResources("classpath:contracts/examples/*-spec.json");
+		assertThat(found)
+				.describedAs("Không tìm thấy bài mẫu nào — Maven đã chép /contracts vào classpath chưa?")
+				.isNotEmpty();
+		return Stream.of(found);
 	}
 
-	@ParameterizedTest
-	@MethodSource("tenFileBaiMau")
-	void chapNhanMoiBaiMauCuaFrontend(String tenFile) throws IOException {
-		assertThat(validator.collectErrors(doc(tenFile))).isEmpty();
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("baiMauCuaFrontend")
+	void chapNhanMoiBaiMauCuaFrontend(Resource baiMau) throws IOException {
+		try (InputStream input = baiMau.getInputStream()) {
+			assertThat(validator.collectErrors(MAPPER.readTree(input))).isEmpty();
+		}
 	}
 
 	@Test

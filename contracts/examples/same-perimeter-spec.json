@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "title": "Cùng chu vi 20 cm, diện tích có bằng nhau không?",
+  "description": "Kéo các đỉnh trên lưới ô vuông để tạo nhiều hình chữ nhật cùng chu vi.",
+  "grade": 6,
+  "curriculumRef": "Toán 6 - Chu vi và diện tích hình chữ nhật, hình vuông",
+  "tags": [
+    "chu vi",
+    "diện tích",
+    "hình chữ nhật"
+  ],
+  "scene": {
+    "engine": "geometry2d",
+    "viewport": {
+      "xMin": -1,
+      "xMax": 11,
+      "yMin": -1,
+      "yMax": 8
+    },
+    "showGrid": true,
+    "snapToGrid": true,
+    "construction": [
+      {
+        "id": "A",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 1,
+          "y": 1
+        },
+        "locked": false
+      },
+      {
+        "id": "B",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 7,
+          "y": 1
+        },
+        "locked": false
+      },
+      {
+        "id": "C",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 7,
+          "y": 5
+        },
+        "locked": false
+      },
+      {
+        "id": "D",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 1,
+          "y": 5
+        },
+        "locked": false
+      },
+      {
+        "id": "ABCD",
+        "type": "polygon",
+        "inputs": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "AB",
+        "type": "distance",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "options": {},
+        "label": "AB",
+        "locked": false
+      },
+      {
+        "id": "BC",
+        "type": "distance",
+        "inputs": [
+          "B",
+          "C"
+        ],
+        "options": {},
+        "label": "BC",
+        "locked": false
+      },
+      {
+        "id": "CD",
+        "type": "distance",
+        "inputs": [
+          "C",
+          "D"
+        ],
+        "options": {},
+        "label": "CD",
+        "locked": false
+      },
+      {
+        "id": "DA",
+        "type": "distance",
+        "inputs": [
+          "D",
+          "A"
+        ],
+        "options": {},
+        "label": "DA",
+        "locked": false
+      },
+      {
+        "id": "chuVi",
+        "type": "sum",
+        "inputs": [
+          "AB",
+          "BC",
+          "CD",
+          "DA"
+        ],
+        "options": {
+          "x": 0,
+          "y": 7.4
+        },
+        "label": "Chu vi",
+        "locked": false
+      },
+      {
+        "id": "dienTich",
+        "type": "area",
+        "inputs": [
+          "ABCD"
+        ],
+        "options": {
+          "x": 0,
+          "y": 6.6
+        },
+        "label": "Diện tích",
+        "locked": false
+      }
+    ]
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "Trên hình là một hình chữ nhật 6 cm × 4 cm, chu vi 20 cm. Bạn Nam vẽ một hình chữ nhật khác cũng có chu vi đúng 20 cm.",
+      "question": {
+        "id": "predictArea",
+        "prompt": "Diện tích hình của bạn Nam so với hình trên sẽ",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "equal",
+            "label": "Luôn bằng nhau, vì chu vi bằng nhau"
+          },
+          {
+            "id": "differ",
+            "label": "Có thể khác nhau"
+          },
+          {
+            "id": "bigger",
+            "label": "Luôn lớn hơn"
+          },
+          {
+            "id": "smaller",
+            "label": "Luôn nhỏ hơn"
+          }
+        ],
+        "expectedAnswer": "differ"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo các đỉnh trên lưới để tạo những hình chữ nhật khác nhau. Mỗi lần kéo, nhìn ô \"Chu vi\": hãy cố giữ nó bằng 20 cm, rồi ghi lại diện tích. Thử ít nhất 6 hình.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 6
+      }
+    },
+    "observe": {
+      "prompt": "Trong tất cả hình chữ nhật có chu vi 20 cm mà em vẽ được trên lưới, hãy tìm hình có diện tích lớn nhất.",
+      "question": {
+        "id": "observeMaxArea",
+        "prompt": "Diện tích lớn nhất em tìm được bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 25,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Nhìn lại hình cho diện tích lớn nhất ấy.",
+      "question": {
+        "id": "concludeShape",
+        "prompt": "Hình chữ nhật có chu vi 20 cm mà diện tích lớn nhất là hình gì, hai cạnh của nó dài bao nhiêu?",
+        "type": "text",
+        "maxLength": 500,
+        "expectedAnswer": {
+          "keywords": [
+            "hình vuông",
+            "vuông",
+            "5"
+          ]
+        }
+      },
+      "explanation": "Cùng chu vi 20 cm nhưng diện tích thay đổi hẳn: hình 9 cm × 1 cm chỉ có 9 cm², còn hình 5 cm × 5 cm được tới 25 cm². Chu vi đo đường bao quanh, diện tích đo phần mặt bên trong — hai đại lượng khác nhau, biết cái này không suy ra được cái kia. Hai cạnh càng gần bằng nhau thì diện tích càng lớn, và lớn nhất khi hình chữ nhật trở thành hình vuông."
+    }
+  }
+}
