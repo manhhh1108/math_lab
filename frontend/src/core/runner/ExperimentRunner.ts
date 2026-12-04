@@ -218,6 +218,28 @@ export class ExperimentRunner {
     })
   }
 
+  /**
+   * Áp bộ tham số do giáo viên đẩy xuống trong chế độ trình chiếu.
+   *
+   * Cố ý đi vòng qua hai luật của {@link setParameter}:
+   * - **Bỏ qua cổng 4 bước**: học sinh đang *xem* giáo viên giảng chứ không tự
+   *   làm bài, nên luật "chưa dự đoán thì chưa được chạm" không áp dụng.
+   * - **Không ghi vào dấu vết thao tác**: thao tác là của giáo viên. Tính vào
+   *   đây thì cổng "đã khám phá đủ chưa" của học sinh sẽ tự mở mà em chưa làm gì.
+   *
+   * @param values giá trị tham số nhận từ máy chủ trình chiếu
+   */
+  applyRemoteParameters(values: ParameterValues): void {
+    batch(() => {
+      for (const [key, value] of Object.entries(values)) {
+        const property = this.parameters.get(key)
+        if (!property || Object.is(property.value, value)) continue
+        property.value = value
+        this.adapter.update({ [key]: value })
+      }
+    })
+  }
+
   /** Thêm một dòng vào nhật ký: giá trị đang chọn và số đo đang hiện. */
   recordTrial(note = ''): void {
     if (!this.canInteract || this.trials.value.length >= MAX_TRIALS) return

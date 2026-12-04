@@ -2,6 +2,7 @@ package vn.mathlab.realtime;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 import java.util.UUID;
 
 /** DTO của module trình chiếu. */
@@ -11,9 +12,10 @@ final class RealtimeDtos {
 	}
 
 	/**
-	 * @param experimentVersionId phiên bản bài giáo viên muốn trình chiếu
+	 * @param experimentId bài giáo viên muốn trình chiếu; máy chủ tự ghim phiên
+	 *                     bản hiện hành, giống cách giao bài cho lớp
 	 */
-	record OpenSessionRequest(@NotNull UUID experimentVersionId) {
+	record OpenSessionRequest(@NotNull UUID experimentId) {
 	}
 
 	/**
@@ -21,6 +23,16 @@ final class RealtimeDtos {
 	 * @param experimentVersionId phiên bản bài đang trình chiếu
 	 */
 	record SessionResponse(String sessionCode, UUID experimentVersionId) {
+	}
+
+	/**
+	 * Những gì máy học sinh cần để dựng màn hình theo dõi.
+	 *
+	 * @param sessionCode         mã phiên
+	 * @param experimentVersionId phiên bản bài đang trình chiếu
+	 * @param spec                đề bài <strong>đã lọc bỏ đáp án</strong>
+	 */
+	record JoinResponse(String sessionCode, UUID experimentVersionId, JsonNode spec) {
 	}
 
 	/**

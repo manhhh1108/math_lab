@@ -8,6 +8,10 @@ import { QuestionView } from './QuestionView.tsx'
 import { SimulationStage } from './SimulationStage.tsx'
 import { StepIndicator } from './StepIndicator.tsx'
 import { TrialLog } from './TrialLog.tsx'
+import {
+  usePresentationHost,
+  usePresentationViewer,
+} from '../presentation/usePresentation.ts'
 import { useExperimentRunner } from './useExperimentRunner.ts'
 
 type AnswerableStep = Extract<StepId, 'predict' | 'observe' | 'conclude'>
@@ -21,13 +25,23 @@ function isAnswerable(step: string): step is AnswerableStep {
 /**
  * Khung chạy một bài thí nghiệm theo quy trình 4 bước có cổng.
  */
+/** Vai trò trong một phiên trình chiếu. */
+export interface PresentationLink {
+  code: string
+  /** `host`: máy giáo viên phát; `viewer`: máy học sinh nhận. */
+  role: 'host' | 'viewer'
+}
+
 export function ExperimentRunnerView({
   spec,
   assignmentId,
+  presentation,
 }: {
   spec: ExperimentSpec
   /** Bài được giao: làm xong thì nộp lên máy chủ để chấm. */
   assignmentId?: string
+  /** Đang tham gia một phiên trình chiếu đồng bộ (ADR-0004 §2.4). */
+  presentation?: PresentationLink
 }) {
   const runner = useExperimentRunner(spec)
 
@@ -41,20 +55,41 @@ export function ExperimentRunnerView({
       </p>
     )
   }
-  return <RunnerBody runner={runner} spec={spec} assignmentId={assignmentId} />
+  return (
+    <RunnerBody
+      runner={runner}
+      spec={spec}
+      assignmentId={assignmentId}
+      presentation={presentation}
+    />
+  )
 }
 
 function RunnerBody({
   runner,
   spec,
   assignmentId,
+  presentation,
 }: {
   runner: ExperimentRunner
   spec: ExperimentSpec
   assignmentId?: string
+  presentation?: PresentationLink
 }) {
   const step = useProperty(runner.step)
   const gate = useProperty(runner.gate)
+
+  // Luôn gọi cả hai hook để số lượng hook không đổi giữa các lần render; mỗi
+  // hook tự ngủ khi mã phiên là null.
+  const hostState = usePresentationHost(
+    runner,
+    presentation?.role === 'host' ? presentation.code : null,
+  )
+  const viewerState = usePresentationViewer(
+    runner,
+    presentation?.role === 'viewer' ? presentation.code : null,
+  )
+  const linkState = hostState ?? viewerState
 
   const canTouchSimulation = step !== 'predict' && step !== 'done'
 
@@ -70,7 +105,26 @@ function RunnerBody({
 
       {/* Màn hình rộng: hình bên trái, câu hỏi bên phải, không phải cuộn qua lại. */}
       <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr] lg:grid-rows-[auto_1fr]">
-        <SimulationStage runner={runner} />
+        {linkState && (
+        <p
+          role="status"
+          className={`text-sm ${linkState === 'live' ? 'text-[#0a7a3d]' : 'text-[#9a4a00]'}`}
+        >
+          {presentation?.role === 'host'
+            ? linkState === 'live'
+              ? 'Đang phát cho cả lớp.'
+              : linkState === 'error'
+                ? 'Mất kết nối tới máy chủ trình chiếu.'
+                : 'Đang kết nối để phát…'
+            : linkState === 'live'
+              ? 'Đang theo màn hình của giáo viên.'
+              : linkState === 'error'
+                ? 'Mất kết nối tới phiên trình chiếu.'
+                : 'Đang kết nối…'}
+        </p>
+      )}
+
+      <SimulationStage runner={runner} />
 
         <div className="flex min-w-0 flex-col gap-5 lg:row-span-2">
           <section

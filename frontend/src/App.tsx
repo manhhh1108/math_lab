@@ -4,17 +4,25 @@ import { useAuth } from './features/auth/authContext.ts'
 import { ThalesDemo } from './features/auth/ThalesDemo.tsx'
 import { Library } from './features/library/Library.tsx'
 import { SharedExperiment } from './features/library/SharedExperiment.tsx'
+import { FollowPresentation } from './features/presentation/FollowPresentation.tsx'
 import { buttonClass } from './features/ui.ts'
 
-/** Cả ứng dụng chỉ có một đường dẫn riêng nên chưa cần thư viện định tuyến. */
+/** Cả ứng dụng chỉ có vài đường dẫn riêng nên chưa cần thư viện định tuyến. */
 const SHARE_TOKEN = /^\/share\/([\w-]+)$/.exec(window.location.pathname)?.[1]
+const PRESENT_CODE = /^\/trinh-chieu\/?([A-Za-z0-9]*)$/.exec(window.location.pathname)?.[1]
 
 export default function App() {
   return (
     <AuthProvider>
       <div className="paper-grid min-h-svh">
         <TopBar />
-        {SHARE_TOKEN ? <SharedExperiment token={SHARE_TOKEN} /> : <Home />}
+        {SHARE_TOKEN ? (
+          <SharedExperiment token={SHARE_TOKEN} />
+        ) : PRESENT_CODE !== undefined ? (
+          <FollowPresentation initialCode={PRESENT_CODE || undefined} />
+        ) : (
+          <Home />
+        )}
       </div>
     </AuthProvider>
   )

@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.mathlab.common.ApiErrorType;
 import vn.mathlab.common.ApiException;
 import vn.mathlab.common.CurrentUser;
+import vn.mathlab.experiment.ExperimentCatalog;
+import vn.mathlab.realtime.RealtimeDtos.JoinResponse;
 import vn.mathlab.realtime.RealtimeDtos.OpenSessionRequest;
 import vn.mathlab.realtime.RealtimeDtos.ParameterUpdate;
 import vn.mathlab.realtime.RealtimeDtos.SessionResponse;
@@ -38,29 +40,48 @@ class PresentationController {
 	private final PresentationRegistry registry;
 	private final SimpMessagingTemplate messaging;
 	private final CurrentUser currentUser;
+	private final ExperimentCatalog experiments;
 
 	PresentationController(PresentationRegistry registry, SimpMessagingTemplate messaging,
-			CurrentUser currentUser) {
+			CurrentUser currentUser, ExperimentCatalog experiments) {
 		this.registry = registry;
 		this.messaging = messaging;
 		this.currentUser = currentUser;
+		this.experiments = experiments;
 	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
+	/**
+	 * Mở phiên trình chiếu cho một bài.
+	 *
+	 * <p>Máy chủ tự ghim <strong>phiên bản hiện hành</strong> của bài, đúng theo
+	 * cách giao bài cho lớp (ADR-0004 §2.1): giáo viên sửa bài giữa buổi cũng
+	 * không làm màn hình cả lớp nhảy sang đề khác.
+	 *
+	 * <p>{@code currentVersion} đã tự kiểm tra quyền đọc và trả 404 nếu không
+	 * được xem, nên không cần kiểm tra quyền thêm ở đây.
+	 */
 	@Operation(summary = "Mở một phiên trình chiếu, trả về mã cho cả lớp vào theo")
 	SessionResponse open(@Valid @RequestBody OpenSessionRequest request) {
-		String code = registry.open(currentUser.requireId(), request.experimentVersionId());
-		return new SessionResponse(code, request.experimentVersionId());
+		UUID versionId = experiments.currentVersion(request.experimentId()).versionId();
+		return new SessionResponse(registry.open(currentUser.requireId(), versionId), versionId);
 	}
 
+	/**
+	 * Học sinh tra mã để vào xem.
+	 *
+	 * <p>Trả luôn đề bài đã <strong>lọc bỏ đáp án</strong>: biết mã phiên là đủ
+	 * để xem giáo viên giảng, nhưng không bao giờ là đủ để thấy đáp án.
+	 */
 	@GetMapping("/{code}")
-	@Operation(summary = "Học sinh tra mã để biết đang trình chiếu bài nào")
-	SessionResponse lookup(@PathVariable String code) {
+	@Operation(summary = "Học sinh tra mã để vào xem phiên trình chiếu")
+	JoinResponse lookup(@PathVariable String code) {
 		return registry.find(code)
-				.map(session -> new SessionResponse(code.toUpperCase(java.util.Locale.ROOT),
-						session.experimentVersionId()))
+				.map(session -> new JoinResponse(code.toUpperCase(java.util.Locale.ROOT),
+						session.experimentVersionId(),
+						experiments.specWithoutAnswers(session.experimentVersionId())))
 				.orElseThrow(() -> ApiException.notFound(
 						"Không có phiên trình chiếu nào với mã " + code + "."));
 	}

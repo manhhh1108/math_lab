@@ -5,8 +5,12 @@
  * <p>Phụ thuộc vào {@code submission} chỉ để nghe {@code SubmissionCreatedEvent}
  * — sự kiện là API công khai của module đó. Chiều ngược lại không tồn tại:
  * {@code submission} hoàn toàn không biết WebSocket là gì.
+ *
+ * <p>Phụ thuộc vào {@code experiment} để lấy đề qua
+ * {@code ExperimentCatalog.specWithoutAnswers}: học sinh vào xem trình chiếu
+ * phải thấy được bài, nhưng tuyệt đối không được thấy đáp án.
  */
 @org.springframework.modulith.ApplicationModule(
 		displayName = "Trình chiếu thời gian thực",
-		allowedDependencies = { "common", "auth", "submission" })
+		allowedDependencies = { "common", "auth", "submission", "experiment" })
 package vn.mathlab.realtime;

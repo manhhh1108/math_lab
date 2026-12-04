@@ -223,3 +223,38 @@ describe('ExperimentRunner', () => {
     expect(runner.step.listenerCount).toBe(0)
   })
 })
+
+describe('applyRemoteParameters (chế độ trình chiếu)', () => {
+  it('áp được giá trị của giáo viên ngay ở bước Dự đoán', () => {
+    const runner = makeRunner()
+    expect(runner.step.value).toBe('predict')
+
+    // setParameter bị cấm ở bước này, nhưng học sinh đang *xem* chứ không tự làm.
+    expect(() => runner.setParameter('a', 3)).toThrow()
+    runner.applyRemoteParameters({ a: 3, b: -1 })
+
+    expect(runner.parameter('a').value).toBe(3)
+    expect(runner.parameter('b').value).toBe(-1)
+  })
+
+  it('không tính thành thao tác khám phá của học sinh', () => {
+    const runner = makeRunner()
+
+    runner.applyRemoteParameters({ a: 3 })
+    runner.applyRemoteParameters({ a: -4 })
+
+    // Nếu tính vào đây, cổng "đã khám phá đủ chưa" sẽ tự mở trong lúc em
+    // mới chỉ ngồi xem.
+    expect(runner.interactionCount.value).toBe(0)
+    expect(runner.traceSnapshot().parametersTouched.size).toBe(0)
+  })
+
+  it('bỏ qua tham số đề không khai báo thay vì ném lỗi', () => {
+    const runner = makeRunner()
+
+    // Giáo viên có thể đang chiếu một phiên bản đề khác; gói lạ không được
+    // làm sập màn hình của cả lớp.
+    expect(() => runner.applyRemoteParameters({ khongCo: 9, a: 2 })).not.toThrow()
+    expect(runner.parameter('a').value).toBe(2)
+  })
+})

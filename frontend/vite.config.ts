@@ -24,6 +24,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Mặc định 5 giây là không đủ. Các test dựng màn hình bài thí nghiệm phải
+    // chờ `import()` động nạp chunk engine (JSXGraph ~1 MB, Three.js ~0,6 MB);
+    // chạy một mình thì nhanh, nhưng cả bộ chạy song song thì vượt 5 giây và
+    // đỏ một cách ngẫu nhiên. Đây là chờ việc có thật, không phải test chậm vì
+    // viết dở.
+    testTimeout: 20_000,
     // Pool mặc định (`forks` + isolate) bị lỗi trên Windows + Node 24 ở đây:
     // mọi file test đỏ cùng lúc với "Cannot read properties of undefined
     // (reading 'config')" vì runner không khởi tạo được trong worker.

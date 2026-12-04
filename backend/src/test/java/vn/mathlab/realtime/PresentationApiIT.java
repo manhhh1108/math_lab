@@ -8,9 +8,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import vn.mathlab.ApiIntegrationTest;
 
 /**
@@ -18,28 +21,53 @@ import vn.mathlab.ApiIntegrationTest;
  */
 class PresentationApiIT extends ApiIntegrationTest {
 
-	private static final UUID BAI = UUID.randomUUID();
+	private RequestPostProcessor chuBai;
+	private UUID baiId;
+	private UUID BAI;
+
+	@BeforeEach
+	void taoBaiThat() throws Exception {
+		chuBai = account("TEACHER", "Chủ bài");
+		ObjectNode body = MAPPER.createObjectNode();
+		body.set("spec", example("linear-function-spec.json"));
+		body.put("visibility", "PRIVATE");
+		JsonNode created = send(post("/api/experiments"), chuBai, body.toString());
+		baiId = UUID.fromString(created.get("id").asString());
+		BAI = UUID.fromString(jdbc.queryForObject(
+				"SELECT current_version_id::text FROM experiments WHERE id = ?::uuid",
+				String.class, created.get("id").asString()));
+	}
 
 	private String moPhien(RequestPostProcessor giaoVien) throws Exception {
 		return send(post("/api/presentations"), giaoVien,
-				"{\"experimentVersionId\":\"" + BAI + "\"}").get("sessionCode").asString();
+				"{\"experimentId\":\"" + baiId + "\"}").get("sessionCode").asString();
 	}
 
 	@Test
 	void giaoVienMoDuocPhienVaNhanMaChoCaLop() throws Exception {
-		mockMvc.perform(post("/api/presentations").with(account("TEACHER"))
+		mockMvc.perform(post("/api/presentations").with(chuBai)
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"experimentVersionId\":\"" + BAI + "\"}"))
+				.content("{\"experimentId\":\"" + baiId + "\"}"))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.sessionCode").isNotEmpty())
 				.andExpect(jsonPath("$.experimentVersionId").value(BAI.toString()));
 	}
 
 	@Test
+	void giaoVienKhacKhongTrinhChieuDuocBaiRiengTuCuaNguoiTa() throws Exception {
+		// Đoán trúng id bài không cho quyền gì cả: currentVersion kiểm tra quyền
+		// đọc và trả 404 thay vì 403, để không xác nhận là bài đó có tồn tại.
+		mockMvc.perform(post("/api/presentations").with(account("TEACHER", "Thầy Nam"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"experimentId\":\"" + baiId + "\"}"))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
 	void hocSinhKhongDuocMoPhien() throws Exception {
 		mockMvc.perform(post("/api/presentations").with(account("STUDENT"))
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"experimentVersionId\":\"" + BAI + "\"}"))
+				.content("{\"experimentId\":\"" + baiId + "\"}"))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.type").value("https://mathlab.vn/errors/access-denied"));
 	}
@@ -48,17 +76,31 @@ class PresentationApiIT extends ApiIntegrationTest {
 	void khachChuaDangNhapKhongMoDuocPhien() throws Exception {
 		mockMvc.perform(post("/api/presentations")
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"experimentVersionId\":\"" + BAI + "\"}"))
+				.content("{\"experimentId\":\"" + baiId + "\"}"))
 				.andExpect(status().isUnauthorized());
 	}
 
 	@Test
-	void hocSinhTraMaDeBietDangTrinhChieuBaiNao() throws Exception {
-		String code = moPhien(account("TEACHER"));
+	void hocSinhTraMaDeVaoXemVaNhanDuocDeBai() throws Exception {
+		String code = moPhien(chuBai);
 
 		mockMvc.perform(get("/api/presentations/" + code).with(account("STUDENT")))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.experimentVersionId").value(BAI.toString()));
+				.andExpect(jsonPath("$.experimentVersionId").value(BAI.toString()))
+				.andExpect(jsonPath("$.spec.title").isNotEmpty())
+				.andExpect(jsonPath("$.spec.parameters").isArray());
+	}
+
+	@Test
+	void deBaiGuiChoHocSinhKhongChuaDapAn() throws Exception {
+		String code = moPhien(chuBai);
+
+		// Biết mã phiên đủ để xem giáo viên giảng, nhưng không bao giờ đủ để
+		// thấy đáp án (ADR-0004 §2.2).
+		String json = mockMvc.perform(get("/api/presentations/" + code).with(account("STUDENT")))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(json).doesNotContain("expectedAnswer");
 	}
 
 	@Test
@@ -70,7 +112,7 @@ class PresentationApiIT extends ApiIntegrationTest {
 
 	@Test
 	void giaoVienKhacKhongDongDuocPhienCuaNguoiTa() throws Exception {
-		String code = moPhien(account("TEACHER", "Cô Lan"));
+		String code = moPhien(chuBai);
 
 		// Biết mã phiên không có nghĩa là có quyền với phiên đó.
 		mockMvc.perform(delete("/api/presentations/" + code).with(account("TEACHER", "Thầy Nam")))
@@ -82,10 +124,9 @@ class PresentationApiIT extends ApiIntegrationTest {
 
 	@Test
 	void chuPhienDongDuocVaPhienBienMat() throws Exception {
-		RequestPostProcessor coLan = account("TEACHER");
-		String code = moPhien(coLan);
+		String code = moPhien(chuBai);
 
-		mockMvc.perform(delete("/api/presentations/" + code).with(coLan))
+		mockMvc.perform(delete("/api/presentations/" + code).with(chuBai))
 				.andExpect(status().isNoContent());
 
 		mockMvc.perform(get("/api/presentations/" + code).with(account("STUDENT")))
@@ -94,7 +135,7 @@ class PresentationApiIT extends ApiIntegrationTest {
 
 	@Test
 	void maPhienKhongPhanBietHoaThuong() throws Exception {
-		String code = moPhien(account("TEACHER"));
+		String code = moPhien(chuBai);
 
 		assertThat(code).isUpperCase();
 		mockMvc.perform(get("/api/presentations/" + code.toLowerCase(java.util.Locale.ROOT))

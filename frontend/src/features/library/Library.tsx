@@ -10,6 +10,7 @@ import {
   type Scope,
 } from './experimentApi.ts'
 import { ExperimentCard } from './ExperimentCard.tsx'
+import { PresentationControl } from '../presentation/PresentationControl.tsx'
 import { TeacherTools } from './TeacherTools.tsx'
 import { buttonClass, errorMessage, inputClass } from '../ui.ts'
 
@@ -37,9 +38,13 @@ export function Library() {
   const isTeacher = user?.role === 'TEACHER' || user?.role === 'ADMIN'
   const [tab, setTab] = useState<Tab>('SAMPLES')
   const [opened, setOpened] = useState<Opened | null>(null)
+  const [presentCode, setPresentCode] = useState<string | null>(null)
 
   if (opened) {
-    const close = () => setOpened(null)
+    const close = () => {
+      setPresentCode(null)
+      setOpened(null)
+    }
     return (
       <>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 pt-6">
@@ -49,8 +54,19 @@ export function Library() {
           {isTeacher && (
             <TeacherTools spec={opened.spec} initial={opened.saved} onRemoved={close} />
           )}
+          {isTeacher && (
+            <PresentationControl
+              experimentId={opened.saved?.id ?? null}
+              code={presentCode}
+              onChange={setPresentCode}
+            />
+          )}
         </div>
-        <ExperimentRunnerView spec={opened.spec} assignmentId={opened.assignmentId} />
+        <ExperimentRunnerView
+          spec={opened.spec}
+          assignmentId={opened.assignmentId}
+          presentation={presentCode ? { code: presentCode, role: 'host' } : undefined}
+        />
       </>
     )
   }
