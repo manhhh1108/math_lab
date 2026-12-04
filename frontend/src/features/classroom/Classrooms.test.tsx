@@ -29,9 +29,20 @@ describe('Classrooms', () => {
   beforeEach(() => {
     calls = []
     routes = {
-      'GET /api/classrooms': [{ id: 'c1', name: '7A1', grade: 7, joinCode: 'K7MP2Q', studentCount: 1 }],
+      'GET /api/classrooms': [
+        { id: 'c1', name: '7A1', grade: 7, joinCode: 'K7MP2Q', studentCount: 1 },
+      ],
       'GET /api/assignments': [{ id: 'a1', title: spec.title }],
       'GET /api/assignments/a1': { spec },
+      'GET /api/analytics/classrooms/c1': [
+        { assignmentId: 'a1', submitted: 1, predicted: 1, predictedRight: 0, changedMind: 1 },
+      ],
+      'GET /api/analytics/assignments/a1': {
+        answers: [
+          { step: 'predict', prompt: 'Gấp mấy lần?', answer: 'Gấp 2 lần', correct: false, students: 1 },
+        ],
+        missingStudentIds: ['h2'],
+      },
       'GET /api/submissions/mine': [],
       'GET /api/submissions': [result],
       'GET /api/classrooms/c1/students': [
@@ -67,13 +78,19 @@ describe('Classrooms', () => {
     const next = () => userEvent.click(screen.getByRole('button', { name: 'Tiếp theo' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Làm bài' }))
     await userEvent.click(await screen.findByLabelText('Gấp 2 lần'))
+    await userEvent.type(screen.getByLabelText(/Vì sao em nghĩ vậy/), 'Cạnh gấp đôi')
     await next()
     fireEvent.change(screen.getByRole('slider', { name: /Cạnh/ }), { target: { value: '4' } })
-    fireEvent.change(screen.getByRole('slider', { name: /Trải hình/ }), { target: { value: '100' } })
+    fireEvent.change(screen.getByRole('slider', { name: /Trải hình/ }), {
+      target: { value: '100' },
+    })
+    await userEvent.type(screen.getByLabelText(/Nhận xét/), 'To hơn')
+    await userEvent.click(screen.getByRole('button', { name: 'Ghi lại lần thử' }))
+    expect(screen.getByRole('cell', { name: '4 cm' })).toBeInTheDocument()
     await next()
-    await userEvent.type(screen.getByRole('textbox'), '4')
+    await userEvent.type(screen.getByLabelText(/Diện tích toàn phần/), '4')
     await next()
-    await userEvent.type(screen.getByRole('textbox'), '9')
+    await userEvent.type(screen.getByLabelText(/Nếu cạnh gấp 3 lần/), '9')
     await userEvent.click(screen.getByRole('button', { name: 'Nộp bài' }))
   }
 
@@ -87,7 +104,11 @@ describe('Classrooms', () => {
     const sent = calls.find(({ route }) => route === 'POST /api/submissions')!.body
     expect(sent).toMatchObject({
       assignmentId: 'a1',
-      payload: { predict: { value: { optionId: 'x2' } }, conclude: { value: { raw: '9' } } },
+      payload: {
+        predict: { value: { optionId: 'x2' }, reason: 'Cạnh gấp đôi' },
+        experiment: { trials: [{ note: 'To hơn' }] },
+        conclude: { value: { raw: '9' } },
+      },
     })
   })
 
@@ -112,7 +133,13 @@ describe('Classrooms', () => {
     routes['PUT /api/submissions/s1/score'] = { ...result, score: 8 }
     await show('TEACHER')
     expect(await screen.findByText('K7MP2Q')).toBeInTheDocument()
-    expect(await screen.findByText('Lê Bình: chưa nộp')).toBeInTheDocument()
+    expect(await screen.findByText(/Đã nộp 1\/2, dự đoán đúng 0\/1, 1 em dự đoán sai/)).toBeVisible()
+    // Chưa mở kết quả thì chưa tải bài nộp của từng em.
+    expect(calls.some(({ route }) => route === 'GET /api/submissions')).toBe(false)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Kết quả' }))
+    expect(await screen.findByText('Chưa nộp (1): Lê Bình')).toBeInTheDocument()
+    expect(screen.getByText('1 em')).toBeInTheDocument()
 
     const student = screen.getByText(/Minh Anh:/).closest('li')!
     const score = within(student).getByLabelText('Điểm')

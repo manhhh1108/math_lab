@@ -16,10 +16,10 @@ public class ExperimentCatalog {
 	}
 
 	private final ExperimentRepository experiments;
-	private final ExperimentVersionRepository versions;
+	private final VersionStore versions;
 	private final ExperimentSecurity security;
 
-	ExperimentCatalog(ExperimentRepository experiments, ExperimentVersionRepository versions,
+	ExperimentCatalog(ExperimentRepository experiments, VersionStore versions,
 			ExperimentSecurity security) {
 		this.experiments = experiments;
 		this.versions = versions;
@@ -37,7 +37,7 @@ public class ExperimentCatalog {
 	/** Nội dung đầy đủ <strong>kèm đáp án</strong>; chỉ dùng để chấm điểm. */
 	@Transactional(readOnly = true)
 	public JsonNode specWithAnswers(UUID versionId) {
-		return versions.findById(versionId).orElseThrow().getSpec();
+		return versions.get(versionId).spec();
 	}
 
 	@Transactional(readOnly = true)

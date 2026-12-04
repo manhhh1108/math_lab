@@ -83,6 +83,10 @@ class Submission {
 		this.gradedAt = now;
 	}
 
+	JsonNode getPayload() {
+		return payload;
+	}
+
 	UUID getId() {
 		return id;
 	}

@@ -152,6 +152,11 @@ export const Solid3DSceneSchema = z
 
 export const DatasetSchema = z.object({
   label: LabelSchema,
+  /**
+   * Tên từng cột, ứng với từng số trong `values`. Để trống nghĩa là `values` là số
+   * liệu thô và biểu đồ tự đếm tần số.
+   */
+  categories: z.array(LabelSchema).max(20).default([]),
   /** Dữ liệu có sẵn trong đề; để mảng rỗng nếu học sinh tự nhập/tự thu thập. */
   values: z.array(z.number()).max(1000).default([]),
 })
@@ -163,6 +168,9 @@ export const CHART_KINDS = [
   'line',
   'frequencyTable',
 ] as const
+
+/** Tham số đặt điểm bắt đầu của trục đứng trong biểu đồ cột và đoạn thẳng. */
+export const AXIS_START_PARAMETER = 'axisStart'
 
 export const StatisticsSceneSchema = z.object({
   engine: z.literal('statistics'),
@@ -189,10 +197,38 @@ export const ProbabilitySceneSchema = z.object({
     .max(20),
   /** Số lần thử tối đa học sinh được chạy trong một lượt (README: tới 10.000). */
   maxTrials: z.int().min(1).max(10_000).default(1_000),
-  /** Hạt giống cố định để giáo viên phát lại y hệt kết quả của học sinh. */
-  seed: SeedSchema,
+  /** Đặt hạt giống để cả lớp có cùng kết quả; bỏ trống thì mỗi em một kết quả. */
+  seed: SeedSchema.optional(),
   showTheoreticalProbability: z.boolean().default(true),
 })
+
+/* -------------------------------------------------------- algebra (GĐ5) */
+
+/** Một bên của phương trình: `x` hộp giống nhau và `ones` quả cân 1 đơn vị. */
+const BalanceSideSchema = z.object({
+  x: z.int().min(0).max(5),
+  ones: z.int().min(0).max(20),
+})
+
+/**
+ * Mô hình đại số bằng hình. Hai mô hình diện tích lấy độ dài từ tham số `a`, `b`
+ * và dời các mảnh theo tham số `unfold`.
+ */
+export const AlgebraSceneSchema = z.discriminatedUnion('model', [
+  z.object({ engine: z.literal('algebra'), model: z.literal('squareOfSum') }),
+  z.object({ engine: z.literal('algebra'), model: z.literal('pythagoras') }),
+  z
+    .object({
+      engine: z.literal('algebra'),
+      model: z.literal('balance'),
+      left: BalanceSideSchema,
+      right: BalanceSideSchema,
+    })
+    .refine(({ left, right }) => left.x !== right.x && (right.ones - left.ones) / (left.x - right.x) >= 0, {
+      path: ['left'],
+      message: 'Phương trình của cân phải có đúng một nghiệm không âm.',
+    }),
+])
 
 /* ------------------------------------------------------------- Hợp nhất */
 
@@ -202,5 +238,6 @@ export const SceneSchema = z.discriminatedUnion('engine', [
   Solid3DSceneSchema,
   StatisticsSceneSchema,
   ProbabilitySceneSchema,
+  AlgebraSceneSchema,
 ])
 export type Scene = z.infer<typeof SceneSchema>

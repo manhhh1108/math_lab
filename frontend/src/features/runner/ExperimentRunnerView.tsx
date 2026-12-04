@@ -1,12 +1,13 @@
 import type { AnswerValue, ExperimentSpec, StepId } from '../../contracts/index.ts'
 import { useProperty } from '../../core/react/useProperty.ts'
 import type { ExperimentRunner } from '../../core/runner/ExperimentRunner.ts'
-import { buttonClass, panelClass, primaryButtonClass } from '../ui.ts'
+import { buttonClass, inputClass, panelClass, primaryButtonClass } from '../ui.ts'
 import { SubmissionPanel } from '../classroom/SubmissionPanel.tsx'
 import { ParameterPanel } from './ParameterPanel.tsx'
 import { QuestionView } from './QuestionView.tsx'
 import { SimulationStage } from './SimulationStage.tsx'
 import { StepIndicator } from './StepIndicator.tsx'
+import { TrialLog } from './TrialLog.tsx'
 import { useExperimentRunner } from './useExperimentRunner.ts'
 
 type AnswerableStep = Extract<StepId, 'predict' | 'observe' | 'conclude'>
@@ -68,10 +69,10 @@ function RunnerBody({
       </header>
 
       {/* Màn hình rộng: hình bên trái, câu hỏi bên phải, không phải cuộn qua lại. */}
-      <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr] lg:grid-rows-[auto_1fr]">
         <SimulationStage runner={runner} />
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5 lg:row-span-2">
           <section
             aria-live="polite"
             className={`${panelClass} relative pl-10 before:absolute before:inset-y-0 before:left-5 before:w-0.5 before:bg-margin/70`}
@@ -110,6 +111,10 @@ function RunnerBody({
             </p>
           </footer>
         </div>
+
+        <div className="min-w-0">
+          <TrialLog runner={runner} />
+        </div>
       </div>
     </article>
   )
@@ -146,12 +151,33 @@ function StepPanel({
   if (step === 'predict') {
     // Ở bước Dự đoán, mô phỏng vẫn hiện nhưng mọi điều khiển đều bị khoá: học
     // sinh nhìn thấy đề bài chứ chưa được thử để "đoán" sau khi đã biết đáp án.
-    return <AnswerableStepPanel runner={runner} step="predict" />
+    return (
+      <>
+        <AnswerableStepPanel runner={runner} step="predict" />
+        <PredictionReason runner={runner} />
+      </>
+    )
   }
 
   if (!isAnswerable(step)) return null
 
   return <AnswerableStepPanel runner={runner} step={step} />
+}
+
+function PredictionReason({ runner }: { runner: ExperimentRunner }) {
+  const reason = useProperty(runner.predictionReason)
+  return (
+    <label className="mt-4 flex flex-col gap-1 text-sm">
+      Vì sao em nghĩ vậy? (không bắt buộc)
+      <textarea
+        rows={2}
+        maxLength={500}
+        value={reason}
+        onChange={(event) => runner.explainPrediction(event.target.value)}
+        className={inputClass}
+      />
+    </label>
+  )
 }
 
 function AnswerableStepPanel({

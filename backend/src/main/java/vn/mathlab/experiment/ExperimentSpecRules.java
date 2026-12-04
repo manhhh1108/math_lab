@@ -32,6 +32,7 @@ final class ExperimentSpecRules {
 		List<FieldError> errors = new ArrayList<>();
 		checkConstruction(spec.path("scene").path("construction"), errors);
 		checkSolid(spec.path("scene"), errors);
+		checkBalance(spec.path("scene"), errors);
 		checkParameters(spec, errors);
 		return errors;
 	}
@@ -62,6 +63,19 @@ final class ExperimentSpecRules {
 				errors.add(new FieldError("/scene/dimensions",
 						"Khối \"" + solid + "\" thiếu kích thước \"" + dimension + "\"."));
 			}
+		}
+	}
+
+	/** Cân không có khối lượng âm, và mỗi hộp x phải có đúng một khối lượng. */
+	private static void checkBalance(JsonNode scene, List<FieldError> errors) {
+		if (!scene.path("model").asString("").equals("balance")) {
+			return;
+		}
+		int boxes = scene.at("/left/x").asInt() - scene.at("/right/x").asInt();
+		int weights = scene.at("/right/ones").asInt() - scene.at("/left/ones").asInt();
+		if (boxes == 0 || boxes * weights < 0) {
+			errors.add(new FieldError("/scene/left",
+					"Phương trình của cân phải có đúng một nghiệm không âm."));
 		}
 	}
 

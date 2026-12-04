@@ -26,13 +26,15 @@ final class SubmissionDtos {
 			@DecimalMax(value = "10", message = "Điểm từ 0 đến 10.") BigDecimal score) {
 	}
 
+	/** @param experiment dấu vết thử nghiệm, gồm nhật ký các lần thử học sinh đã ghi */
 	record Result(UUID id, UUID assignmentId, UUID studentId, BigDecimal score,
 			Boolean predictionCorrect, Submission.Status status, Instant submittedAt,
-			List<GradedAnswer> answers) {
+			List<GradedAnswer> answers, String predictionReason, JsonNode experiment) {
 
 		static Result of(Submission s) {
 			return new Result(s.getId(), s.getAssignmentId(), s.getStudentId(), s.getScore(),
-					s.getPredictionCorrect(), s.getStatus(), s.getSubmittedAt(), s.getAnswers());
+					s.getPredictionCorrect(), s.getStatus(), s.getSubmittedAt(), s.getAnswers(),
+					s.getPayload().at("/predict/reason").asString(null), s.getPayload().path("experiment"));
 		}
 	}
 }

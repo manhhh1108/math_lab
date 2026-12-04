@@ -2,11 +2,14 @@ export {
   AnswerPayloadSchema,
   AnswerValueSchema,
   InteractionTraceSchema,
+  MAX_TRIALS,
+  TrialSchema,
 } from './answer-payload.ts'
 export type {
   AnswerPayload,
   AnswerValue,
   InteractionTrace,
+  Trial,
 } from './answer-payload.ts'
 
 export {
@@ -35,6 +38,8 @@ export {
   QUADRATIC_FUNCTION_SPEC,
   SAMPLE_SPECS,
 } from './fixtures.ts'
+export { BALANCE_SPEC, PYTHAGORAS_SPEC, SQUARE_OF_SUM_SPEC } from './fixtures-algebra.ts'
+export { DICE_SPEC, MISLEADING_CHART_SPEC } from './fixtures-data.ts'
 export { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from './fixtures-geometry.ts'
 export { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from './fixtures-solid.ts'
 
@@ -48,6 +53,8 @@ export {
 export type { Parameter, ParameterValue, ParameterValues } from './parameters.ts'
 
 export {
+  AlgebraSceneSchema,
+  AXIS_START_PARAMETER,
   CHART_KINDS,
   ExpressionSchema,
   Geometry2DSceneSchema,

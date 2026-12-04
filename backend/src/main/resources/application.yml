@@ -35,6 +35,9 @@ spring:
     redis:
       host: ${MATHLAB_REDIS_HOST:localhost}
       port: ${MATHLAB_REDIS_PORT:6379}
+      # Redis chậm hoặc hỏng thì bỏ qua thật nhanh để đọc thẳng PostgreSQL.
+      connect-timeout: 300ms
+      timeout: 300ms
 
   jackson:
     default-property-inclusion: non_null
@@ -47,6 +50,10 @@ server:
     include-stacktrace: never
 
 management:
+  health:
+    redis:
+      # Mất Redis web vẫn chạy, nên không được báo cả máy chủ là hỏng.
+      enabled: false
   endpoints:
     web:
       exposure:

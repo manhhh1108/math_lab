@@ -1,5 +1,6 @@
 import type { ConstructionStep, Point2D, Scene } from '../../contracts/index.ts'
-import type { AdapterAccess, EngineAdapter } from '../../core/engine/EngineAdapter.ts'
+import type { AdapterAccess, EngineAdapter, Measurement } from '../../core/engine/EngineAdapter.ts'
+import { formatNumber } from '../../core/format.ts'
 import {
   GeometryModel,
   type GeometryValue,
@@ -21,8 +22,6 @@ const COLORS = { free: '#5b3fc4', derived: '#64748b', shape: '#2b2350', measure:
 const LABEL_GAP = 20
 
 const UNIT_SUFFIX: Record<MeasureUnit, string> = { length: '', angle: '°', area: '' }
-
-const NUMBER_FORMAT = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
 
 /**
  * Bộ mô phỏng hình học phẳng động (ADR-0002 §2.2).
@@ -78,6 +77,20 @@ export class Geometry2DAdapter
       if (value?.kind === 'measure') snapshot.measures[id] = value.amount
     }
     return snapshot
+  }
+
+  measure(): Measurement[] {
+    return this.steps.flatMap((step) => {
+      const value = this.read(step.id, 'measure')
+      return value
+        ? [
+            {
+              label: measureName(step),
+              value: formatNumber(value.amount, 1) + UNIT_SUFFIX[value.unit],
+            },
+          ]
+        : []
+    })
   }
 
   reset(): void {
@@ -254,7 +267,7 @@ export class Geometry2DAdapter
   private describe(step: ConstructionStep): string {
     const value = this.read(step.id, 'measure')
     if (!value) return ''
-    const amount = NUMBER_FORMAT.format(value.amount) + UNIT_SUFFIX[value.unit]
+    const amount = formatNumber(value.amount, 1) + UNIT_SUFFIX[value.unit]
     return step.label ? `${step.label} = ${amount}` : amount
   }
 
@@ -275,6 +288,14 @@ export class Geometry2DAdapter
     }
     return [axis('x'), axis('y')]
   }
+}
+
+/** Tên cột trong nhật ký: `MN`, `Góc A`, hoặc nhãn do đề đặt. */
+function measureName({ id, type, label, inputs }: ConstructionStep): string {
+  if (label) return label
+  if (type === 'distance') return inputs.join('')
+  if (type === 'angle') return `Góc ${inputs[1]}`
+  return type === 'area' ? 'Diện tích' : id
 }
 
 /** Các điểm được nối với `id` bằng một nét vẽ. */

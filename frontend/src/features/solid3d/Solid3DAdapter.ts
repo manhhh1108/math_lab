@@ -4,7 +4,8 @@ import {
   type ParameterValues,
   type Scene,
 } from '../../contracts/index.ts'
-import type { AdapterAccess, EngineAdapter } from '../../core/engine/EngineAdapter.ts'
+import type { AdapterAccess, EngineAdapter, Measurement } from '../../core/engine/EngineAdapter.ts'
+import { formatNumber } from '../../core/format.ts'
 import { buildSolid, measureSolid, unfold, type SolidMeasures } from '../../core/solid/solid.ts'
 import { SolidView, VIEWPOINT } from './SolidView.ts'
 
@@ -15,8 +16,6 @@ export interface Solid3DSnapshot extends SolidMeasures {
   /** 0 là gấp kín, 1 là trải phẳng. */
   unfolded: number
 }
-
-const NUMBER_FORMAT = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
 
 /** Thời gian (ms) để phần còn lại của chuyển động trải hình giảm đi khoảng 63%. */
 const EASE_MS = 220
@@ -106,6 +105,19 @@ export class Solid3DAdapter implements EngineAdapter<Solid3DScene, Solid3DSnapsh
     if (this.panel) this.panel.style.visibility = showResults ? 'visible' : 'hidden'
   }
 
+  measure(): Measurement[] {
+    // Đề tắt số đo để học sinh tự tính thì nhật ký cũng không được ghi hộ.
+    if (!this.scene?.showMeasurements) return []
+    const { lateral, total, volume } = this.measures()
+    const row = (label: string, amount: number) => ({ label, value: formatNumber(amount, 2) })
+    return [
+      ...(this.scene.solid === 'sphere'
+        ? [row('Diện tích mặt cầu', total)]
+        : [row('Diện tích xung quanh', lateral), row('Diện tích toàn phần', total)]),
+      row('Thể tích', volume),
+    ]
+  }
+
   /* ------------------------------------------------------------- Nội bộ */
 
   private measures(): SolidMeasures {
@@ -145,22 +157,13 @@ export class Solid3DAdapter implements EngineAdapter<Solid3DScene, Solid3DSnapsh
 
   private showMeasures(): void {
     if (!this.panel || !this.scene) return
-    const { lateral, total, volume } = this.measures()
-    const rows: [string, number][] =
-      this.scene.solid === 'sphere'
-        ? [['Diện tích mặt cầu', total]]
-        : [
-            ['Diện tích xung quanh', lateral],
-            ['Diện tích toàn phần', total],
-          ]
-    rows.push(['Thể tích', volume])
     this.panel.replaceChildren(
-      ...rows.map(([name, amount]) => {
+      ...this.measure().map(({ label, value }) => {
         const group = document.createElement('div')
         const term = document.createElement('dt')
         const detail = document.createElement('dd')
-        term.textContent = name
-        detail.textContent = NUMBER_FORMAT.format(amount)
+        term.textContent = label
+        detail.textContent = value
         detail.className = 'text-base font-semibold text-[#2b2350] tabular-nums sm:text-lg'
         group.append(term, detail)
         return group

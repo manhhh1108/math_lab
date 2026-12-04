@@ -7,8 +7,10 @@ import type {
   ParameterValues,
   Question,
   StepId,
+  Trial,
 } from '../../contracts/index.ts'
-import { STEP_IDS } from '../../contracts/index.ts'
+import { MAX_TRIALS, STEP_IDS, UNFOLD_PARAMETER } from '../../contracts/index.ts'
+import { formatNumber } from '../format.ts'
 import {
   NullEngineAdapter,
   type EngineAdapter,
@@ -57,6 +59,10 @@ export class ExperimentRunner {
   readonly spec: ExperimentSpec
   readonly step: Property<RunnerStep>
   readonly interactionCount: Property<number>
+  /** Các lần thử học sinh đã ghi lại để so sánh. */
+  readonly trials = new Property<readonly Trial[]>([], { name: 'trials' })
+  /** "Vì sao em nghĩ vậy?" ở bước Dự đoán; không bắt buộc. */
+  readonly predictionReason = new Property('', { name: 'predictionReason' })
 
   /** Kết quả chấm cổng của **bước hiện tại**. */
   readonly gate: ReadOnlyProperty<GateResult>
@@ -212,6 +218,28 @@ export class ExperimentRunner {
     })
   }
 
+  /** Thêm một dòng vào nhật ký: giá trị đang chọn và số đo đang hiện. */
+  recordTrial(note = ''): void {
+    if (!this.canInteract || this.trials.value.length >= MAX_TRIALS) return
+    const trial: Trial = {
+      // Trải hình chỉ đổi cách nhìn, không đổi phép đo nào.
+      inputs: this.spec.parameters
+        .filter(({ key }) => key !== UNFOLD_PARAMETER)
+        .map((parameter) => ({
+          label: parameter.label,
+          value: describeValue(parameter, this.parameter(parameter.key).value),
+        })),
+      results: this.adapter.measure?.() ?? [],
+      ...(note.trim() ? { note: note.trim() } : {}),
+    }
+    this.trials.value = [...this.trials.value, trial]
+  }
+
+  /** Lý do bị khoá cùng lúc với dự đoán, để không sửa lại sau khi đã biết kết quả. */
+  explainPrediction(reason: string): void {
+    if (this.step.value === 'predict') this.predictionReason.value = reason
+  }
+
   /** Ghi nhận câu trả lời của **bước đang mở**. */
   answer(stepId: AnswerableStep, value: AnswerValue): void {
     if (this.step.value !== stepId) {
@@ -242,6 +270,8 @@ export class ExperimentRunner {
     batch(() => {
       this.step.reset()
       this.interactionCount.reset()
+      this.trials.reset()
+      this.predictionReason.reset()
       for (const property of this.parameters.values()) {
         property.reset()
       }
@@ -279,6 +309,8 @@ export class ExperimentRunner {
     }
     this.traceRevision.dispose()
     this.interactionCount.dispose()
+    this.trials.dispose()
+    this.predictionReason.dispose()
     this.step.dispose()
     this.adapter.destroy()
   }
@@ -303,22 +335,23 @@ export class ExperimentRunner {
 
     const observeValue = this.answerOf('observe').value
     const observeQuestion = this.questionOf('observe')
+    const reason = this.predictionReason.value.trim()
 
     return {
       schemaVersion: 1,
       predict: {
         questionId: this.requireQuestion('predict').id,
         value: predictValue,
+        ...(reason ? { reason } : {}),
       },
       experiment: {
         interactionCount: this.interactionCount.value,
         parametersTouched: [...this.parametersTouched],
         parameterRanges: Object.fromEntries(this.parameterRanges),
         finalParameters: this.parameterValues(),
-        ...(this.spec.scene.engine === 'probability'
-          ? { seed: this.spec.scene.seed }
-          : {}),
+        ...this.usedSeed(),
         durationMs: Date.now() - this.startedAt,
+        trials: [...this.trials.value],
       },
       ...(observeQuestion && observeValue
         ? {
@@ -333,6 +366,13 @@ export class ExperimentRunner {
   }
 
   /* ------------------------------------------------------------- Nội bộ */
+
+  /** Hạt giống thật sự đã dùng: đề có thể để trống cho mỗi em một kết quả riêng. */
+  private usedSeed(): { seed?: number } {
+    const state = this.adapter.getState()
+    const seed = typeof state === 'object' && state && 'seed' in state ? state.seed : undefined
+    return typeof seed === 'number' ? { seed } : {}
+  }
 
   private get canInteract(): boolean {
     return this.step.value !== 'predict' && this.step.value !== 'done'
@@ -418,5 +458,16 @@ export class ExperimentRunner {
       case 'done':
         return { open: true, message: 'Em đã hoàn thành bài thí nghiệm.' }
     }
+  }
+}
+
+function describeValue(parameter: Parameter, value: ParameterValue): string {
+  switch (parameter.kind) {
+    case 'number':
+      return `${formatNumber(Number(value))} ${parameter.unit ?? ''}`.trim()
+    case 'boolean':
+      return value ? 'Có' : 'Không'
+    case 'choice':
+      return parameter.options.find((option) => option.value === value)?.label ?? String(value)
   }
 }

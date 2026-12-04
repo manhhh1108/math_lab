@@ -15,6 +15,7 @@ const ART: Record<Engine, string[]> = {
   solid3d: ['M34 22H76V56H34Z', 'M34 22L50 6H92V40L76 56', 'M76 22L92 6'],
   statistics: ['M10 56H110', 'M20 56V34H36V56', 'M46 56V12H62V56', 'M72 56V24H88V56'],
   probability: ['M40 10H80V50H40Z', 'M50 20h.1', 'M70 20h.1', 'M60 30h.1', 'M50 40h.1', 'M70 40h.1'],
+  algebra: ['M60 12V54', 'M44 54H76', 'M22 16H98', 'M22 16L10 38H34Z', 'M98 16L86 38H110Z'],
 }
 
 /** Lớp 9 học parabol và hình trụ nên có hình riêng. */

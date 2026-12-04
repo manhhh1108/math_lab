@@ -1,4 +1,4 @@
-import { ExperimentSpecSchema, type AnswerPayload } from '../../contracts/index.ts'
+import { ExperimentSpecSchema, type AnswerPayload, type InteractionTrace } from '../../contracts/index.ts'
 import { apiFetch } from '../auth/apiClient.ts'
 
 export interface Classroom {
@@ -29,7 +29,28 @@ export interface SubmissionResult {
   score?: number
   predictionCorrect?: boolean
   status: 'SUBMITTED' | 'GRADED'
+  /** Lý do học sinh đưa ra khi dự đoán. */
+  predictionReason?: string
+  experiment?: Pick<InteractionTrace, 'interactionCount' | 'durationMs' | 'trials'>
   answers: { step: string; prompt: string; answer: string; correct?: boolean }[]
+}
+
+export interface AssignmentSummary {
+  assignmentId: string
+  submitted: number
+  /** Số em có câu dự đoán chấm được. */
+  predicted: number
+  predictedRight: number
+  /** Số em dự đoán sai nhưng kết luận đúng. */
+  changedMind: number
+}
+
+export interface AnswerCount {
+  step: string
+  prompt: string
+  answer: string
+  correct?: boolean
+  students: number
 }
 
 const post = (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) })
@@ -51,6 +72,14 @@ export const classroomApi = {
   },
   cancelAssignment: (id: string) =>
     apiFetch<void>(`/api/assignments/${id}`, { method: 'DELETE' }),
+
+  /** Mọi bài của lớp trong một lần hỏi, thay vì mỗi bài hỏi một lần. */
+  summaries: (classroomId: string) =>
+    apiFetch<AssignmentSummary[]>(`/api/analytics/classrooms/${classroomId}`),
+  report: (assignmentId: string) =>
+    apiFetch<{ answers: AnswerCount[]; missingStudentIds: string[] }>(
+      `/api/analytics/assignments/${assignmentId}`,
+    ),
 
   submit: (assignmentId: string, payload: AnswerPayload) =>
     apiFetch<SubmissionResult>('/api/submissions', post({ assignmentId, payload })),

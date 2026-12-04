@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { IdentifierSchema, SCHEMA_VERSION, SeedSchema } from './common.ts'
+import { IdentifierSchema, LabelSchema, SCHEMA_VERSION, SeedSchema } from './common.ts'
 import { ParameterValuesSchema } from './parameters.ts'
 
 /**
@@ -26,6 +26,24 @@ const AnswerEntrySchema = z.object({
   answeredAt: z.iso.datetime().optional(),
 })
 
+const TrialValueSchema = z.object({ label: LabelSchema, value: z.string().max(100) })
+
+/**
+ * Một lần thử học sinh chủ động ghi lại để so sánh. Giá trị đã là chuỗi hiển thị
+ * (`4 cm`), vì mỗi engine có số đo riêng. Dùng mảng thay cho bản đồ vì JSONB của
+ * PostgreSQL không giữ thứ tự khoá.
+ */
+export const TrialSchema = z.object({
+  /** Những gì học sinh đã chọn. */
+  inputs: z.array(TrialValueSchema).max(16),
+  /** Những gì mô phỏng đo được. */
+  results: z.array(TrialValueSchema).max(32),
+  note: z.string().max(200).optional(),
+})
+export type Trial = z.infer<typeof TrialSchema>
+
+export const MAX_TRIALS = 30
+
 /**
  * Bằng chứng học sinh đã thực sự khám phá ở bước Thử nghiệm, do
  * `ExperimentRunner` thu thập. Máy chủ lưu lại để giáo viên xem, không kiểm tra lại cổng.
@@ -43,13 +61,17 @@ export const InteractionTraceSchema = z.object({
   /** Hạt giống đã dùng, giúp phát lại chính xác thí nghiệm xác suất. */
   seed: SeedSchema.optional(),
   durationMs: z.int().min(0).default(0),
+  trials: z.array(TrialSchema).max(MAX_TRIALS).optional(),
 })
 export type InteractionTrace = z.infer<typeof InteractionTraceSchema>
 
 export const AnswerPayloadSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION).default(SCHEMA_VERSION),
   /** Bước 1 – bắt buộc: không dự đoán thì không được mở cổng vào thử nghiệm. */
-  predict: AnswerEntrySchema,
+  predict: AnswerEntrySchema.extend({
+    /** Học sinh giải thích vì sao đoán như vậy; không chấm điểm. */
+    reason: z.string().max(500).optional(),
+  }),
   /** Bước 2 – dấu vết thao tác thay cho câu trả lời. */
   experiment: InteractionTraceSchema,
   /** Bước 3 – có thể bỏ trống nếu đề không đặt câu hỏi quan sát. */

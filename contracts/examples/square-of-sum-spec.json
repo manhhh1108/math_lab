@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "title": "Bình phương của một tổng",
+  "description": "Cắt hình vuông cạnh a + b để xem (a + b)² gồm những mảnh nào.",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Hằng đẳng thức đáng nhớ",
+  "tags": [
+    "hằng đẳng thức",
+    "diện tích",
+    "đại số"
+  ],
+  "scene": {
+    "engine": "algebra",
+    "model": "squareOfSum"
+  },
+  "parameters": [
+    {
+      "key": "a",
+      "label": "Đoạn a",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 3,
+      "unit": "cm"
+    },
+    {
+      "key": "b",
+      "label": "Đoạn b",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 2,
+      "unit": "cm"
+    },
+    {
+      "key": "unfold",
+      "label": "Tách các mảnh",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Một hình vuông có cạnh dài a + b.",
+      "question": {
+        "id": "predictArea",
+        "prompt": "Diện tích (a + b)² bằng",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "missing",
+            "label": "a² + b²"
+          },
+          {
+            "id": "one",
+            "label": "a² + ab + b²"
+          },
+          {
+            "id": "two",
+            "label": "a² + 2ab + b²"
+          }
+        ],
+        "expectedAnswer": "two"
+      }
+    },
+    "experiment": {
+      "prompt": "Tách các mảnh ra và đếm. Sau đó đổi a và b, mỗi lần bấm \"Ghi lại lần thử\" để so sánh các diện tích.",
+      "gate": {
+        "type": "parametersTouched",
+        "keys": [
+          "a",
+          "b",
+          "unfold"
+        ]
+      }
+    },
+    "observe": {
+      "prompt": "Nhìn lại hình và nhật ký thử nghiệm.",
+      "question": {
+        "id": "observeGap",
+        "prompt": "Khi a = 4 và b = 3, hai mảnh ab có tổng diện tích bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 24,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Dùng quy luật vừa tìm được.",
+      "question": {
+        "id": "concludeExpand",
+        "prompt": "(x + 5)² = x² + ?·x + 25. Số còn thiếu là",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 10,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Hình vuông cạnh a + b gồm một mảnh a², một mảnh b² và hai mảnh ab. Vì vậy (a + b)² = a² + 2ab + b²."
+    }
+  }
+}

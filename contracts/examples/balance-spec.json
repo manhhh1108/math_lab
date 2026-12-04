@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "title": "Giải phương trình bằng cân",
+  "description": "Bớt đồ trên hai đĩa cân để tìm khối lượng của một hộp x.",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Phương trình bậc nhất một ẩn",
+  "tags": [
+    "phương trình",
+    "cân thăng bằng",
+    "đại số"
+  ],
+  "scene": {
+    "engine": "algebra",
+    "model": "balance",
+    "left": {
+      "x": 3,
+      "ones": 2
+    },
+    "right": {
+      "x": 1,
+      "ones": 10
+    }
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "Cân đang thăng bằng. Các hộp x nặng như nhau, mỗi quả cân tròn nặng 1 kg. Ta bớt 2 quả cân ở đĩa trái.",
+      "question": {
+        "id": "predictTilt",
+        "prompt": "Chuyện gì xảy ra?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "balanced",
+            "label": "Cân vẫn thăng bằng"
+          },
+          {
+            "id": "left",
+            "label": "Đĩa trái hạ xuống"
+          },
+          {
+            "id": "right",
+            "label": "Đĩa phải hạ xuống"
+          }
+        ],
+        "expectedAnswer": "right"
+      }
+    },
+    "experiment": {
+      "prompt": "Làm cho một đĩa chỉ còn đúng một hộp x mà cân vẫn thăng bằng. Bấm \"Ghi lại lần thử\" sau mỗi bước để có lời giải.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 5
+      }
+    },
+    "observe": {
+      "prompt": "Nhìn lại các bước em đã làm.",
+      "question": {
+        "id": "observeBox",
+        "prompt": "Một hộp x nặng bao nhiêu?",
+        "type": "numeric",
+        "unit": "kg",
+        "expectedAnswer": {
+          "value": 4,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Làm tương tự mà không cần cân.",
+      "question": {
+        "id": "concludeSolve",
+        "prompt": "Giải phương trình 5x + 3 = 2x + 18. x bằng",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 5,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Cùng thêm, cùng bớt hoặc cùng chia hai bên cho một số khác 0 thì cân vẫn thăng bằng. Đó chính là cách biến đổi phương trình."
+    }
+  }
+}

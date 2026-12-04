@@ -187,4 +187,5 @@ flowchart LR
 ---
 
 ## 5. Kỹ thuật đã áp dụng
-*(Sẽ cập nhật tự động ở các giai đoạn tiếp theo hoặc khi đào sâu)*
+- **GĐ5 – Số giả ngẫu nhiên có hạt giống:** [`SeededRandom.ts`](../../frontend/src/core/random/SeededRandom.ts), dùng trong [`RepeatedTrial.ts`](../../frontend/src/core/probability/RepeatedTrial.ts). Đề để trống hạt giống thì mỗi em có một hạt giống riêng, được gửi kèm bài nộp.
+- **GĐ5 – Mô hình diện tích cho (a + b)²:** [`AlgebraAdapter.ts`](../../frontend/src/features/algebra/AlgebraAdapter.ts). Chỉ học ý tưởng chia hình chữ nhật; thêm thao tác tách rời các mảnh.

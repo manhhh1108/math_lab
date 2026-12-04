@@ -1,5 +1,11 @@
 import type { Engine, ParameterValues } from '../../contracts/index.ts'
 
+/** Một số đo đang hiện trên hình, đã viết sẵn để cho học sinh đọc. */
+export interface Measurement {
+  label: string
+  value: string
+}
+
 /** Những gì học sinh được làm với hình ở bước hiện tại. */
 export interface AdapterAccess {
   canInteract: boolean
@@ -33,15 +39,15 @@ export interface EngineAdapter<TSpec = unknown, TSnapshot = unknown> {
   setAccess?(access: AdapterAccess): void
   /** Đăng ký nhận báo mỗi khi học sinh làm xong **một** thao tác trên hình. */
   onInteraction?(listener: () => void): void
+  /** Số đo của lần thử hiện tại, để ghi vào nhật ký thử nghiệm. */
+  measure?(): Measurement[]
 }
 
 /** Hàm tải lười một adapter – đăng ký trong bảng ánh xạ theo `engine`. */
 export type EngineAdapterLoader = () => Promise<EngineAdapter>
 
-/** Bảng tra `engine → hàm tải adapter`, điền dần từ GĐ2 đến GĐ5. */
-export type EngineAdapterRegistry = Partial<
-  Record<Engine, EngineAdapterLoader>
->
+/** Bảng tra `engine → hàm tải adapter`. */
+export type EngineAdapterRegistry = Record<Engine, EngineAdapterLoader>
 
 /**
  * Adapter rỗng: giữ nguyên tham số nhận được và không vẽ gì cả.

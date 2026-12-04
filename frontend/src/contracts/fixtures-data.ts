@@ -1,0 +1,139 @@
+import type { ExperimentSpec } from './experiment-spec.ts'
+
+/** Lớp 8 — Gieo càng nhiều, tần số càng ổn định. */
+export const DICE_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Gieo xúc xắc 10.000 lần',
+  description: 'Gieo càng nhiều lần thì tần số của mỗi mặt thay đổi thế nào?',
+  grade: 8,
+  curriculumRef: 'Toán 8 - Xác suất thực nghiệm và xác suất lý thuyết',
+  tags: ['xác suất', 'xúc xắc', 'tần số'],
+  // Không đặt seed: mỗi em có kết quả riêng, so với bạn mới thấy được quy luật chung.
+  scene: {
+    engine: 'probability',
+    trial: 'die',
+    outcomes: ['1', '2', '3', '4', '5', '6'].map((face) => ({ id: `mat${face}`, label: `Mặt ${face}` })),
+    maxTrials: 10_000,
+    showTheoreticalProbability: true,
+  },
+  parameters: [],
+  steps: {
+    predict: {
+      prompt: 'Một con xúc xắc cân đối được gieo nhiều lần.',
+      question: {
+        id: 'predictTrend',
+        type: 'multipleChoice',
+        prompt: 'Gieo càng nhiều lần thì tần số tương đối của mặt 6 sẽ',
+        options: [
+          { id: 'exact', label: 'Luôn bằng đúng 1/6' },
+          { id: 'near', label: 'Dao động ít dần và gần 1/6' },
+          { id: 'grow', label: 'Tăng dần' },
+          { id: 'wild', label: 'Lúc nào cũng thay đổi mạnh' },
+        ],
+        expectedAnswer: 'near',
+      },
+    },
+    experiment: {
+      prompt:
+        'Gieo 10 lần, 100 lần rồi 1.000 lần. Mỗi lần, ghi lại để so sánh. Chạm vào cột của mặt 6 để xem đường tần số của nó.',
+      gate: { type: 'minInteractions', count: 5 },
+    },
+    observe: {
+      prompt: 'Gieo ít nhất 1.000 lần rồi đọc tần số của mặt 6.',
+      question: {
+        id: 'observeFrequency',
+        type: 'numeric',
+        prompt: 'Tần số tương đối của mặt 6 gần với bao nhiêu phần trăm?',
+        unit: '%',
+        expectedAnswer: { value: 16.7, tolerance: 4 },
+      },
+    },
+    conclude: {
+      prompt: 'Dùng quy luật vừa tìm được.',
+      question: {
+        id: 'concludeExpect',
+        type: 'numeric',
+        prompt: 'Nếu gieo 600 lần, mặt 6 xuất hiện khoảng bao nhiêu lần?',
+        unit: 'lần',
+        expectedAnswer: { value: 100, tolerance: 0 },
+      },
+      explanation:
+        'Vài lần gieo đầu không nói lên điều gì. Gieo càng nhiều, tần số tương đối càng gần xác suất 1/6, nhưng hiếm khi bằng đúng 1/6.',
+    },
+  },
+}
+
+/** Lớp 7 — Trục đứng không bắt đầu từ 0 làm chênh lệch trông lớn hơn thật. */
+export const MISLEADING_CHART_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Biểu đồ đánh lừa mắt',
+  description: 'Cùng một số liệu, vì sao hai biểu đồ trông khác hẳn nhau?',
+  grade: 7,
+  curriculumRef: 'Toán 7 - Thu thập và biểu diễn dữ liệu',
+  tags: ['biểu đồ', 'thống kê', 'đọc số liệu'],
+  scene: {
+    engine: 'statistics',
+    dataset: {
+      label: 'Giấy vụn thu được (kg)',
+      categories: ['Lớp 7A', 'Lớp 7B', 'Lớp 7C'],
+      values: [92, 96, 100],
+    },
+    charts: ['bar'],
+    measures: [],
+    allowStudentInput: false,
+  },
+  parameters: [
+    {
+      kind: 'number',
+      key: 'axisStart',
+      label: 'Trục đứng bắt đầu từ',
+      min: 0,
+      max: 90,
+      step: 10,
+      defaultValue: 0,
+      unit: 'kg',
+    },
+  ],
+  steps: {
+    predict: {
+      prompt: 'Biểu đồ này có trục đứng bắt đầu từ 0. Ta vẽ lại với trục bắt đầu từ 90.',
+      question: {
+        id: 'predictLook',
+        type: 'multipleChoice',
+        prompt: 'Chênh lệch giữa các lớp trông sẽ',
+        options: [
+          { id: 'smaller', label: 'Nhỏ hơn' },
+          { id: 'same', label: 'Như cũ, vì số liệu không đổi' },
+          { id: 'bigger', label: 'Lớn hơn nhiều' },
+        ],
+        expectedAnswer: 'bigger',
+      },
+    },
+    experiment: {
+      prompt: 'Kéo điểm bắt đầu của trục từ 0 tới 90. Ghi lại vài lần thử để so sánh.',
+      gate: { type: 'parameterReachedRange', key: 'axisStart', min: 90, max: 90 },
+    },
+    observe: {
+      prompt: 'Để trục bắt đầu từ 90.',
+      question: {
+        id: 'observeRatio',
+        type: 'numeric',
+        prompt: 'Trên hình, cột lớp 7C cao gấp mấy lần cột lớp 7A?',
+        unit: 'lần',
+        expectedAnswer: { value: 5, tolerance: 0 },
+      },
+    },
+    conclude: {
+      prompt: 'Bây giờ chỉ dựa vào số liệu, không dựa vào hình.',
+      question: {
+        id: 'concludeDifference',
+        type: 'numeric',
+        prompt: 'Thật ra lớp 7C thu được nhiều hơn lớp 7A bao nhiêu?',
+        unit: 'kg',
+        expectedAnswer: { value: 8, tolerance: 0 },
+      },
+      explanation:
+        'Lớp 7C chỉ hơn lớp 7A 8 kg, chưa tới một phần mười. Khi đọc biểu đồ cột, hãy nhìn xem trục đứng có bắt đầu từ 0 không.',
+    },
+  },
+}

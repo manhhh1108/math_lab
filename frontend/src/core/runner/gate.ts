@@ -96,7 +96,9 @@ export function evaluateInteractionGate(
         ? { open: true, message: OPEN_MESSAGE }
         : {
             open: false,
-            message: `Hãy kéo "${labelOf(gate.key)}" tới khoảng từ ${gate.min} đến ${gate.max} rồi quan sát.`,
+            message: `Hãy kéo "${labelOf(gate.key)}" tới ${
+              gate.min === gate.max ? gate.min : `khoảng từ ${gate.min} đến ${gate.max}`
+            } rồi quan sát.`,
           }
     }
   }

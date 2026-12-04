@@ -30,8 +30,9 @@ class ExperimentSpecRulesTests {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "triangle-angle-sum-spec.json", "midline-spec.json" })
-	void chapNhanBaiMauHinhHoc(String name) throws Exception {
+	@ValueSource(strings = { "triangle-angle-sum-spec.json", "midline-spec.json", "balance-spec.json",
+			"pythagoras-spec.json", "square-of-sum-spec.json", "dice-spec.json", "misleading-chart-spec.json" })
+	void chapNhanBaiMau(String name) throws Exception {
 		assertThat(validator.collectErrors(example(name))).isEmpty();
 	}
 
@@ -72,6 +73,29 @@ class ExperimentSpecRulesTests {
 
 		assertThat(validator.collectErrors(spec))
 				.anySatisfy(error -> assertThat(error.message()).contains("\"a\" bị trùng"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 1, 4 })
+	void tuChoiCanVoNghiemHoacNghiemAm(int rightBoxes) throws Exception {
+		ObjectNode spec = example("balance-spec.json");
+		((ObjectNode) spec.at("/scene/left")).put("x", 1);
+		((ObjectNode) spec.at("/scene/right")).put("x", rightBoxes);
+
+		assertThat(validator.collectErrors(spec)).singleElement()
+				.satisfies(error -> assertThat(error.message()).contains("nghiệm không âm"));
+	}
+
+	@Test
+	void engineNhieuMauChiBaoLoiCuaMauDaChon() throws Exception {
+		ObjectNode spec = example("balance-spec.json");
+		((ObjectNode) spec.get("scene")).remove("left");
+		assertThat(validator.collectErrors(spec)).singleElement()
+				.satisfies(error -> assertThat(error.toString()).contains("left"));
+
+		((ObjectNode) spec.get("scene")).put("model", "khongCo");
+		assertThat(validator.collectErrors(spec)).singleElement()
+				.satisfies(error -> assertThat(error.message()).contains("squareOfSum, pythagoras, balance"));
 	}
 
 	@Test

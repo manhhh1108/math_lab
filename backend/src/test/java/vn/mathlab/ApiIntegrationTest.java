@@ -26,12 +26,13 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Nền cho test API chạy qua chuỗi bảo mật thật và PostgreSQL thật. Spring giữ lại
+ * Nền cho test API chạy qua chuỗi bảo mật thật và PostgreSQL, Redis thật. Spring giữ lại
  * ngữ cảnh giữa các lớp con, nên cả bộ test chỉ khởi động một container.
  */
 @SpringBootTest(properties = "mathlab.auth.teacher-code=ma-giao-vien-thu")
@@ -47,6 +48,12 @@ public abstract class ApiIntegrationTest {
 		@ServiceConnection
 		PostgreSQLContainer postgres() {
 			return new PostgreSQLContainer("postgres:16-alpine");
+		}
+
+		@Bean
+		@ServiceConnection(name = "redis")
+		GenericContainer<?> redis() {
+			return new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
 		}
 	}
 

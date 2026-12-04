@@ -9,7 +9,7 @@ Mọi ví dụ lấy từ module [`experiment`](../../backend/src/main/java/vn/m
 | Khóa lạc quan `@Version` | [Experiment.java:57](../../backend/src/main/java/vn/mathlab/experiment/Experiment.java#L57) |
 | Cột JSONB trong Hibernate | [ExperimentVersion.java:32](../../backend/src/main/java/vn/mathlab/experiment/ExperimentVersion.java#L32) |
 | Phân quyền theo chủ sở hữu | [ExperimentSecurity.java:24](../../backend/src/main/java/vn/mathlab/experiment/ExperimentSecurity.java#L24) |
-| Truy vấn động bằng `Specification` | [ExperimentService.java:68](../../backend/src/main/java/vn/mathlab/experiment/ExperimentService.java#L68) |
+| Truy vấn động bằng `Specification` | [ExperimentService.java:70](../../backend/src/main/java/vn/mathlab/experiment/ExperimentService.java#L70) |
 | Projection bằng record | [ExperimentVersionRepository.java:16](../../backend/src/main/java/vn/mathlab/experiment/ExperimentVersionRepository.java#L16) |
 | Index một phần (partial index) | [V1__khoi_tao_luoc_do.sql:83](../../backend/src/main/resources/db/migration/V1__khoi_tao_luoc_do.sql#L83) |
 
@@ -57,7 +57,7 @@ H2 không có JSONB như PostgreSQL, và cách khóa dòng cũng khác. Test "4 
 
 ### Bẫy 1: "Đã có `@Version` thì không cần client gửi `version` lên nữa, đúng không?"
 
-Sai. Nếu tab A lưu xong rồi tab B mới lưu, yêu cầu của tab B đọc entity **mới** từ database, nên `@Version` khớp và ghi đè thay đổi của tab A. `@Version` chỉ bắt được hai giao dịch chồng lên nhau. Trường hợp còn lại phải so với `version` mà client giữ từ lúc mở bài, xem `revise()` ở [ExperimentService.java:180](../../backend/src/main/java/vn/mathlab/experiment/ExperimentService.java#L180).
+Sai. Nếu tab A lưu xong rồi tab B mới lưu, yêu cầu của tab B đọc entity **mới** từ database, nên `@Version` khớp và ghi đè thay đổi của tab A. `@Version` chỉ bắt được hai giao dịch chồng lên nhau. Trường hợp còn lại phải so với `version` mà client giữ từ lúc mở bài, xem `revise()` ở [ExperimentService.java:182](../../backend/src/main/java/vn/mathlab/experiment/ExperimentService.java#L182).
 
 ### Bẫy 2: "Trong `ExperimentController`, `restore()` gọi `this.update(...)` thì `@PreAuthorize` của `update` có chạy không?"
 
@@ -65,7 +65,7 @@ Không. `@PreAuthorize` và `@Transactional` hoạt động qua proxy bọc ngo�
 
 ## 4. Lỗi cố tình: tự quan sát và sửa
 
-1. Mở [ExperimentService.java:192](../../backend/src/main/java/vn/mathlab/experiment/ExperimentService.java#L192), đổi `saveAndFlush` thành `save`.
+1. Mở [ExperimentService.java:194](../../backend/src/main/java/vn/mathlab/experiment/ExperimentService.java#L194), đổi `saveAndFlush` thành `save`.
 2. Bật Docker, đứng ở thư mục `backend/` và chạy:
 
    ```bash

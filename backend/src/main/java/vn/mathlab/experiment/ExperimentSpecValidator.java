@@ -2,14 +2,10 @@ package vn.mathlab.experiment;
 
 import com.networknt.schema.Error;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ResourceLoader;
@@ -32,20 +28,25 @@ import vn.mathlab.common.FieldError;
 @Component
 public class ExperimentSpecValidator {
 
-	/** Bắt chỉ số nhánh trong {@code #/properties/scene/oneOf/<i>/...}. */
-	private static final Pattern SCENE_BRANCH =
-			Pattern.compile("/properties/scene/oneOf/(\\d+)");
+	private static final String SCENE_BRANCHES = "/properties/scene/oneOf";
 
 	private final ContractSchema schema;
 
-	/** Ánh xạ {@code engine → chỉ số nhánh oneOf} của trường {@code scene}. */
-	private final Map<String, Integer> sceneBranchByEngine;
+	/**
+	 * Vị trí trong schema của từng loại {@code scene}, theo engine. Engine có nhiều mẫu
+	 * (đại số) thì khoá là {@code engine/model}.
+	 */
+	private final Map<String, String> sceneBranches = new LinkedHashMap<>();
 
 	ExperimentSpecValidator(ResourceLoader resourceLoader,
 			@Value("${mathlab.contracts.location}") String contractsLocation) {
 		this.schema =
 				new ContractSchema(resourceLoader, contractsLocation + "experiment-spec.schema.json");
-		this.sceneBranchByEngine = indexSceneBranches(schema.source());
+		indexBranches(schema.source().at(SCENE_BRANCHES), SCENE_BRANCHES);
+		if (sceneBranches.isEmpty()) {
+			throw new IllegalStateException(
+					"JSON Schema không có nhánh oneOf nào cho trường scene — hợp đồng dữ liệu đã thay đổi?");
+		}
 	}
 
 	/**
@@ -70,10 +71,11 @@ public class ExperimentSpecValidator {
 	 */
 	public List<FieldError> collectErrors(JsonNode spec) {
 		String engine = spec.path("scene").path("engine").asString("");
-		Integer branch = sceneBranchByEngine.get(engine);
+		String kind = engine + "/" + spec.path("scene").path("model").asString("");
+		String branch = sceneBranches.getOrDefault(kind, sceneBranches.get(engine));
 
 		List<FieldError> errors = schema.validate(spec).stream()
-				.filter(error -> keepForEngine(error, branch))
+				.filter(error -> keepForBranch(error, branch))
 				.map(ContractSchema::toFieldError)
 				.distinct()
 				.sorted(Comparator.comparing(FieldError::field).thenComparing(FieldError::message))
@@ -82,9 +84,7 @@ public class ExperimentSpecValidator {
 		if (branch == null) {
 			// Engine không nhận ra thì mọi lỗi nhánh đều đã bị lọc bỏ, nên phải
 			// tự nêu lỗi gốc — nếu không danh sách sẽ rỗng và spec lọt lưới.
-			errors.addFirst(new FieldError("/scene/engine",
-					"Trường engine phải là một trong: "
-							+ String.join(", ", sceneBranchByEngine.keySet()) + "."));
+			errors.addFirst(unknownScene(engine));
 		}
 		return errors.isEmpty() ? ExperimentSpecRules.check(spec) : List.copyOf(errors);
 	}
@@ -93,42 +93,46 @@ public class ExperimentSpecValidator {
 	 * Giữ lại lỗi của đúng nhánh engine mà người dùng khai báo.
 	 *
 	 * <p>Nếu không lọc, một bài {@code graph2d} thiếu trường sẽ kéo theo hàng
-	 * chục lỗi vô nghĩa của bốn engine còn lại ("thiếu trial", "thiếu
+	 * chục lỗi vô nghĩa của những engine còn lại ("thiếu trial", "thiếu
 	 * allowNetAnimation"…), khiến danh sách lỗi trở nên vô dụng với giáo viên.
 	 */
-	private static boolean keepForEngine(Error error, Integer declaredBranch) {
-		OptionalInt branch = branchOf(error);
-		if (branch.isEmpty()) {
-			// Lỗi "oneOf" bao trùm ở /scene chỉ lặp lại điều mà lỗi nhánh cụ thể
-			// đã nói rõ hơn, nên bỏ đi cho gọn.
-			boolean umbrellaSceneError = "oneOf".equals(error.getKeyword())
-					&& "/scene".equals(error.getInstanceLocation().toString());
-			return !umbrellaSceneError;
+	private static boolean keepForBranch(Error error, String declaredBranch) {
+		String location = String.valueOf(error.getSchemaLocation());
+		if (location.contains(SCENE_BRANCHES + "/")) {
+			// Dấu "/" ở cuối để nhánh 1 không khớp nhầm nhánh 10.
+			return declaredBranch != null && location.contains(declaredBranch + "/");
 		}
-		return declaredBranch != null && branch.getAsInt() == declaredBranch;
+		// Lỗi "oneOf" bao trùm ở /scene chỉ lặp lại điều mà lỗi nhánh cụ thể
+		// đã nói rõ hơn, nên bỏ đi cho gọn.
+		return !("oneOf".equals(error.getKeyword())
+				&& "/scene".equals(error.getInstanceLocation().toString()));
 	}
 
-	private static OptionalInt branchOf(Error error) {
-		Matcher matcher = SCENE_BRANCH.matcher(String.valueOf(error.getSchemaLocation()));
-		return matcher.find() ? OptionalInt.of(Integer.parseInt(matcher.group(1)))
-				: OptionalInt.empty();
+	private FieldError unknownScene(String engine) {
+		String models = sceneBranches.keySet().stream()
+				.filter(kind -> kind.startsWith(engine + "/"))
+				.map(kind -> kind.substring(engine.length() + 1))
+				.collect(Collectors.joining(", "));
+		if (!models.isEmpty()) {
+			return new FieldError("/scene/model", "Trường model phải là một trong: " + models + ".");
+		}
+		String engines = sceneBranches.keySet().stream()
+				.map(kind -> kind.split("/")[0]).distinct().collect(Collectors.joining(", "));
+		return new FieldError("/scene/engine", "Trường engine phải là một trong: " + engines + ".");
 	}
 
-	private static Map<String, Integer> indexSceneBranches(JsonNode schemaNode) {
-		JsonNode branches = schemaNode.path("properties").path("scene").path("oneOf");
-		Map<String, Integer> index = new LinkedHashMap<>();
+	private void indexBranches(JsonNode branches, String path) {
 		for (int i = 0; i < branches.size(); i++) {
-			String engine = branches.get(i).path("properties").path("engine").path("const")
-					.asString("");
-			if (!engine.isEmpty()) {
-				index.put(engine, i);
+			JsonNode branch = branches.get(i);
+			String branchPath = path + "/" + i;
+			String engine = branch.at("/properties/engine/const").asString("");
+			if (branch.has("oneOf")) {
+				indexBranches(branch.get("oneOf"), branchPath + "/oneOf");
+			}
+			else if (!engine.isEmpty()) {
+				String model = branch.at("/properties/model/const").asString("");
+				sceneBranches.put(model.isEmpty() ? engine : engine + "/" + model, branchPath);
 			}
 		}
-		if (index.isEmpty()) {
-			throw new IllegalStateException(
-					"JSON Schema không có nhánh oneOf nào cho trường scene — hợp đồng dữ liệu đã thay đổi?");
-		}
-		// Giữ thứ tự khai báo để câu nhắc liệt kê engine luôn ổn định.
-		return Collections.unmodifiableMap(index);
 	}
 }

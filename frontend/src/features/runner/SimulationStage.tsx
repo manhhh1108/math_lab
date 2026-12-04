@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ExperimentRunner } from '../../core/runner/ExperimentRunner.ts'
-import { loadEngineAdapter, UnsupportedEngineError } from '../engines.ts'
+import { loadEngineAdapter } from '../engines.ts'
 
 type LoadState =
   | { status: 'loading' }
@@ -46,10 +46,7 @@ export function SimulationStage({ runner }: { runner: ExperimentRunner }) {
         if (cancelled) return
         setState({
           status: 'error',
-          message:
-            error instanceof UnsupportedEngineError
-              ? error.message
-              : 'Không dựng được mô phỏng cho bài này.',
+          message: 'Không dựng được mô phỏng cho bài này.',
         })
         console.error('[SimulationStage] lỗi khi dựng mô phỏng', error)
       }

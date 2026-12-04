@@ -25,36 +25,21 @@ export const ENGINE_LOADERS: EngineAdapterRegistry = {
     const { Solid3DAdapter } = await import('./solid3d/Solid3DAdapter.ts')
     return new Solid3DAdapter()
   },
-  // statistics & probability (GĐ5) bổ sung sau.
+  statistics: async () => {
+    const { StatisticsAdapter } = await import('./statistics/StatisticsAdapter.ts')
+    return new StatisticsAdapter()
+  },
+  probability: async () => {
+    const { ProbabilityAdapter } = await import('./probability/ProbabilityAdapter.ts')
+    return new ProbabilityAdapter()
+  },
+  algebra: async () => {
+    const { AlgebraAdapter } = await import('./algebra/AlgebraAdapter.ts')
+    return new AlgebraAdapter()
+  },
 }
 
-export class UnsupportedEngineError extends Error {
-  readonly engine: Engine
-
-  constructor(engine: Engine) {
-    super(`Bộ mô phỏng "${engine}" chưa được hỗ trợ ở phiên bản này.`)
-    this.name = 'UnsupportedEngineError'
-    this.engine = engine
-  }
-}
-
-/**
- * @param engine engine khai báo trong `spec.scene`
- * @returns một adapter mới, sẵn sàng `mount()`
- * @throws UnsupportedEngineError nếu engine chưa có cài đặt
- */
-export async function loadEngineAdapter(engine: Engine): Promise<EngineAdapter> {
-  const loader = ENGINE_LOADERS[engine]
-  if (!loader) {
-    throw new UnsupportedEngineError(engine)
-  }
-  return loader()
-}
-
-/**
- * @param engine engine cần kiểm tra
- * @returns đã có cài đặt hay chưa — dùng để báo trước cho giáo viên khi soạn bài
- */
-export function isEngineSupported(engine: Engine): boolean {
-  return ENGINE_LOADERS[engine] !== undefined
+/** Một adapter mới, sẵn sàng `mount()`. */
+export function loadEngineAdapter(engine: Engine): Promise<EngineAdapter> {
+  return ENGINE_LOADERS[engine]()
 }

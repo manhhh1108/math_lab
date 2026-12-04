@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tools.jackson.databind.JsonNode;
@@ -20,6 +22,9 @@ import vn.mathlab.ApiIntegrationTest;
 
 /** Toàn bộ API quản lý bài, chạy qua chuỗi bảo mật thật và PostgreSQL thật. */
 class ExperimentApiIT extends ApiIntegrationTest {
+
+	@Autowired
+	private StringRedisTemplate redis;
 
 	private RequestPostProcessor owner;
 	private RequestPostProcessor otherTeacher;
@@ -63,6 +68,26 @@ class ExperimentApiIT extends ApiIntegrationTest {
 		assertThat(read.get("versionNumber").asInt()).isEqualTo(1);
 		assertThat(read.get("canEdit").asBoolean()).isTrue();
 		assertThat(read.at("/spec/scene")).isEqualTo(example("midline-spec.json").get("scene"));
+	}
+
+	@Test
+	void docLanHaiLayTuRedisNhungVanKiemTraQuyen() throws Exception {
+		JsonNode created = create("Công khai", "PUBLIC");
+		send(get(url(created)), student, null);
+		String key = redis.keys("mathlab:version:*").stream()
+				.filter(each -> each.endsWith(versionId(created))).findFirst().orElseThrow();
+		// Sửa thẳng trong Redis để phân biệt được dữ liệu đến từ đâu.
+		redis.opsForValue().set(key, redis.opsForValue().get(key).replace("\"number\":1", "\"number\":99"));
+
+		assertThat(send(get(url(created)), student, null).get("versionNumber").asInt()).isEqualTo(99);
+
+		jdbc.update("UPDATE experiments SET visibility = 'PRIVATE'");
+		mockMvc.perform(get(url(created)).with(student)).andExpect(status().isNotFound());
+	}
+
+	private String versionId(JsonNode experiment) {
+		return jdbc.queryForObject("SELECT current_version_id::text FROM experiments WHERE id = ?::uuid",
+				String.class, experiment.get("id").asString());
 	}
 
 	@Test

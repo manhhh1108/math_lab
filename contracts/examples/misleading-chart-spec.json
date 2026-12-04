@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "title": "Biểu đồ đánh lừa mắt",
+  "description": "Cùng một số liệu, vì sao hai biểu đồ trông khác hẳn nhau?",
+  "grade": 7,
+  "curriculumRef": "Toán 7 - Thu thập và biểu diễn dữ liệu",
+  "tags": [
+    "biểu đồ",
+    "thống kê",
+    "đọc số liệu"
+  ],
+  "scene": {
+    "engine": "statistics",
+    "dataset": {
+      "label": "Giấy vụn thu được (kg)",
+      "categories": [
+        "Lớp 7A",
+        "Lớp 7B",
+        "Lớp 7C"
+      ],
+      "values": [
+        92,
+        96,
+        100
+      ]
+    },
+    "charts": [
+      "bar"
+    ],
+    "measures": [],
+    "allowStudentInput": false
+  },
+  "parameters": [
+    {
+      "key": "axisStart",
+      "label": "Trục đứng bắt đầu từ",
+      "kind": "number",
+      "min": 0,
+      "max": 90,
+      "step": 10,
+      "defaultValue": 0,
+      "unit": "kg"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Biểu đồ này có trục đứng bắt đầu từ 0. Ta vẽ lại với trục bắt đầu từ 90.",
+      "question": {
+        "id": "predictLook",
+        "prompt": "Chênh lệch giữa các lớp trông sẽ",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "smaller",
+            "label": "Nhỏ hơn"
+          },
+          {
+            "id": "same",
+            "label": "Như cũ, vì số liệu không đổi"
+          },
+          {
+            "id": "bigger",
+            "label": "Lớn hơn nhiều"
+          }
+        ],
+        "expectedAnswer": "bigger"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo điểm bắt đầu của trục từ 0 tới 90. Ghi lại vài lần thử để so sánh.",
+      "gate": {
+        "type": "parameterReachedRange",
+        "key": "axisStart",
+        "min": 90,
+        "max": 90
+      }
+    },
+    "observe": {
+      "prompt": "Để trục bắt đầu từ 90.",
+      "question": {
+        "id": "observeRatio",
+        "prompt": "Trên hình, cột lớp 7C cao gấp mấy lần cột lớp 7A?",
+        "type": "numeric",
+        "unit": "lần",
+        "expectedAnswer": {
+          "value": 5,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Bây giờ chỉ dựa vào số liệu, không dựa vào hình.",
+      "question": {
+        "id": "concludeDifference",
+        "prompt": "Thật ra lớp 7C thu được nhiều hơn lớp 7A bao nhiêu?",
+        "type": "numeric",
+        "unit": "kg",
+        "expectedAnswer": {
+          "value": 8,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Lớp 7C chỉ hơn lớp 7A 8 kg, chưa tới một phần mười. Khi đọc biểu đồ cột, hãy nhìn xem trục đứng có bắt đầu từ 0 không."
+    }
+  }
+}

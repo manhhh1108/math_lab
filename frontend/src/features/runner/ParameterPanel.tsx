@@ -1,5 +1,6 @@
 import type { Parameter } from '../../contracts/index.ts'
 import { useProperty } from '../../core/react/useProperty.ts'
+import { formatNumber } from '../../core/format.ts'
 import type { ExperimentRunner } from '../../core/runner/ExperimentRunner.ts'
 import { inputClass } from '../ui.ts'
 
@@ -111,11 +112,4 @@ function ParameterControl({
         </div>
       )
   }
-}
-
-/** Hiển thị số theo kiểu Việt Nam (dấu phẩy thập phân). */
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(
-    value,
-  )
 }

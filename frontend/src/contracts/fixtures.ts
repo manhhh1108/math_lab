@@ -1,4 +1,6 @@
 import type { ExperimentSpec } from './experiment-spec.ts'
+import { BALANCE_SPEC, PYTHAGORAS_SPEC, SQUARE_OF_SUM_SPEC } from './fixtures-algebra.ts'
+import { DICE_SPEC, MISLEADING_CHART_SPEC } from './fixtures-data.ts'
 import { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from './fixtures-geometry.ts'
 import { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from './fixtures-solid.ts'
 
@@ -335,4 +337,9 @@ export const SAMPLE_SPECS = [
   MIDLINE_SPEC,
   CUBE_SCALING_SPEC,
   CYLINDER_NET_SPEC,
+  MISLEADING_CHART_SPEC,
+  SQUARE_OF_SUM_SPEC,
+  PYTHAGORAS_SPEC,
+  BALANCE_SPEC,
+  DICE_SPEC,
 ] as const

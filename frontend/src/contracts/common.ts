@@ -13,13 +13,14 @@ import * as z from 'zod'
 /** Phiên bản cấu trúc hợp đồng. Chỉ tăng khi có thay đổi **phá vỡ** tương thích. */
 export const SCHEMA_VERSION = 1
 
-/** Năm bộ mô phỏng, trùng danh sách `EngineAdapter` ở ADR-0002 §2.3. */
+/** Các bộ mô phỏng, trùng danh sách `EngineAdapter` ở ADR-0002 §2.3. */
 export const ENGINES = [
   'graph2d',
   'geometry2d',
   'solid3d',
   'statistics',
   'probability',
+  'algebra',
 ] as const
 
 export const EngineSchema = z.enum(ENGINES)

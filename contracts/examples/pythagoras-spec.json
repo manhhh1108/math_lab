@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "title": "Ghép hình Pythagore",
+  "description": "Dời bốn tam giác vuông và xem phần còn trống thay đổi ra sao.",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Định lí Pythagore",
+  "tags": [
+    "Pythagore",
+    "tam giác vuông",
+    "diện tích"
+  ],
+  "scene": {
+    "engine": "algebra",
+    "model": "pythagoras"
+  },
+  "parameters": [
+    {
+      "key": "unfold",
+      "label": "Dời tam giác",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    },
+    {
+      "key": "a",
+      "label": "Cạnh góc vuông a",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 3,
+      "unit": "cm"
+    },
+    {
+      "key": "b",
+      "label": "Cạnh góc vuông b",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 4,
+      "unit": "cm"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Bốn tam giác vuông có hai cạnh góc vuông 3 cm và 4 cm được xếp trong một hình vuông. Phần màu vàng ở giữa là hình vuông dựng trên cạnh huyền.",
+      "question": {
+        "id": "predictHypotenuse",
+        "prompt": "Diện tích hình vuông màu vàng bằng",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "sum",
+            "label": "7 cm²"
+          },
+          {
+            "id": "product",
+            "label": "12 cm²"
+          },
+          {
+            "id": "squares",
+            "label": "25 cm²"
+          },
+          {
+            "id": "whole",
+            "label": "49 cm²"
+          }
+        ],
+        "expectedAnswer": "squares"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo \"Dời tam giác\" tới 100%. Phần màu vàng đổi hình nhưng không bị che thêm. Thử với vài cặp cạnh khác và ghi lại.",
+      "gate": {
+        "type": "parameterReachedRange",
+        "key": "unfold",
+        "min": 100,
+        "max": 100
+      }
+    },
+    "observe": {
+      "prompt": "So sánh phần màu vàng trước và sau khi dời.",
+      "question": {
+        "id": "observeArea",
+        "prompt": "Diện tích phần màu vàng",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "bigger",
+            "label": "Tăng lên"
+          },
+          {
+            "id": "same",
+            "label": "Không đổi"
+          },
+          {
+            "id": "smaller",
+            "label": "Giảm đi"
+          }
+        ],
+        "expectedAnswer": "same"
+      }
+    },
+    "conclude": {
+      "prompt": "Một chiếc thang dài 5 m dựa vào tường, chân thang cách tường 3 m.",
+      "question": {
+        "id": "concludeLadder",
+        "prompt": "Đầu thang cao bao nhiêu mét?",
+        "type": "numeric",
+        "unit": "m",
+        "expectedAnswer": {
+          "value": 4,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Bốn tam giác chỉ trượt đi nên phần màu vàng giữ nguyên diện tích: lúc đầu là c², lúc sau là a² + b². Vì vậy c² = a² + b²."
+    }
+  }
+}

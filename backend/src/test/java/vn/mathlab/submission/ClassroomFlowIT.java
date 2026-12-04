@@ -234,6 +234,67 @@ class ClassroomFlowIT extends ApiIntegrationTest {
 	}
 
 	@Test
+	void thongKeCaLopTrongMotLanHoi() throws Exception {
+		RequestPostProcessor third = account("STUDENT", "Phạm Chi");
+		join(outsider);
+		join(third);
+		JsonNode assignment = assign("cube-scaling-spec.json");
+		assign("midline-spec.json");
+		send(post("/api/submissions"), student, cubeAnswers(assignment, "x2", "4", "27"));
+		send(post("/api/submissions"), outsider, cubeAnswers(assignment, "x8", "4", "9"));
+
+		JsonNode summaries = send(get("/api/analytics/classrooms/" + id(classroom)), teacher, null);
+		JsonNode report = send(get("/api/analytics/assignments/" + id(assignment)), teacher, null);
+
+		assertThat(summaries).hasSize(2);
+		assertThat(summaries).anySatisfy(summary -> {
+			assertThat(summary.get("assignmentId").asString()).isEqualTo(id(assignment));
+			assertThat(summary.get("submitted").asInt()).isEqualTo(2);
+			assertThat(summary.get("predicted").asInt()).isEqualTo(2);
+			assertThat(summary.get("predictedRight").asInt()).isEqualTo(1);
+			assertThat(summary.get("changedMind").asInt()).isEqualTo(1);
+		});
+		// Bài chưa ai nộp vẫn phải có mặt, với toàn số 0.
+		assertThat(summaries).anySatisfy(summary -> {
+			assertThat(summary.get("submitted").asInt()).isZero();
+			assertThat(summary.get("changedMind").asInt()).isZero();
+		});
+		assertThat(report.get("missingStudentIds")).hasSize(1);
+		assertThat(report.get("answers")).anySatisfy(answer -> {
+			assertThat(answer.get("step").asString()).isEqualTo("observe");
+			assertThat(answer.get("students").asInt()).isEqualTo(2);
+			assertThat(answer.get("correct").asBoolean()).isTrue();
+		});
+	}
+
+	@Test
+	void thongKeChiDanhChoGiaoVienCuaLop() throws Exception {
+		JsonNode assignment = assign("cube-scaling-spec.json");
+		for (RequestPostProcessor who : new RequestPostProcessor[] { student, otherTeacher }) {
+			mockMvc.perform(get("/api/analytics/classrooms/" + id(classroom)).with(who))
+					.andExpect(status().isForbidden());
+			mockMvc.perform(get("/api/analytics/assignments/" + id(assignment)).with(who))
+					.andExpect(status().isForbidden());
+		}
+	}
+
+	@Test
+	void giaoVienThayLyDoVaNhatKyThuNghiem() throws Exception {
+		JsonNode assignment = assign("cube-scaling-spec.json");
+		String answers = cubeAnswers(assignment, "x2", "4", "27")
+				.replace("\"optionId\":\"x2\"}", "\"optionId\":\"x2\"},\"reason\":\"Cạnh gấp đôi\"")
+				.replace("\"durationMs\":1000", """
+						"durationMs":1000,"trials":[{"inputs":[{"label":"Cạnh","value":"2 cm"}],
+						"results":[{"label":"Thể tích","value":"8 cm³"}],"note":"Nhỏ"}]""");
+		send(post("/api/submissions"), student, answers);
+
+		JsonNode seen = send(get("/api/submissions").param("assignmentId", id(assignment)), teacher, null);
+
+		assertThat(seen.at("/0/predictionReason").asString()).isEqualTo("Cạnh gấp đôi");
+		assertThat(seen.at("/0/experiment/trials/0/results/0/value").asString()).isEqualTo("8 cm³");
+	}
+
+	@Test
 	void baiDaGiaoThiKhongXoaDuocChoToiKhiHuyGiao() throws Exception {
 		JsonNode experiment = createExperiment("cube-scaling-spec.json");
 		JsonNode assignment = send(post("/api/assignments"), teacher, assignmentBody(experiment, null));

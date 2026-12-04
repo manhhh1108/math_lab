@@ -55,7 +55,7 @@ MathLab/
 - [x] **GĐ2 – Đồ thị hàm số + Xác thực**: `Graph2DAdapter` + 3 bài mẫu; JWT Access/Refresh, Security Filter Chain, `@PreAuthorize`.
 - [x] **GĐ3 – Hình học phẳng + Quản lý bài**: Đồ thị phụ thuộc DAG tự viết + `Geometry2DAdapter`; Experiment CRUD, JSONB, Schema Validator, Phiên bản, Fork, ShareLink, `@Version`.
 - [x] **GĐ4 – Hình không gian + Lớp học**: `Solid3DAdapter` + trải hình 3D; Classroom, Enrollment, Assignment, Submission chấm tự động `@Transactional`.
-- [ ] **GĐ5 – Thống kê, Xác suất + Phân tích**: `StatisticsAdapter`, `ProbabilityAdapter` (PRNG có seed), mô phỏng Đại số; Analytics, Redis Cache-aside, tối ưu N+1 & Index.
+- [x] **GĐ5 – Thống kê, Xác suất, Đại số + Phân tích**: `StatisticsAdapter`, `ProbabilityAdapter` (PRNG có seed), `AlgebraAdapter`; nhật ký thử nghiệm; Analytics, Redis Cache-aside, tối ưu N+1 & Index.
 - [ ] **GĐ6 – Trình tạo bài + Trình chiếu**: `ExperimentBuilder`, chế độ trình chiếu realtime; WebSocket STOMP, Rate limit, Testcontainers, CI.
 - [ ] **GĐ7 – Hoàn thiện & Thực nghiệm sư phạm**: 10–15 bài mẫu bám SGK Toán 6–9, tối ưu di động, hướng dẫn triển khai & bộ hồ sơ KHKT.
 
@@ -93,6 +93,8 @@ cd frontend && npm install && npm run dev
 
 Đăng ký tài khoản **giáo viên** cần mã, mặc định là `giao-vien`. Khi triển khai thật, hãy đổi mã bằng biến môi trường `MATHLAB_TEACHER_CODE`; để trống thì không ai tự đăng ký làm giáo viên được.
 
+Redis chỉ giúp mở bài nhanh hơn. Nếu Redis ngừng, web vẫn chạy nhưng mỗi lần mở bài chậm thêm khoảng 0,3 giây.
+
 Chạy trọn gói trong Docker (không cần cài Node/JDK trên máy):
 
 ```bash
@@ -116,10 +118,10 @@ npm run contracts:check    # CI: thoát mã 1 nếu /contracts lệch với Zod
 # Backend
 cd backend
 ./mvnw test           # gồm ModularityTests kiểm tra ranh giới module bằng ArchUnit
-./mvnw verify         # thêm test tích hợp *IT với PostgreSQL thật, cần bật Docker
+./mvnw verify         # thêm test tích hợp *IT với PostgreSQL và Redis thật, cần bật Docker
 ```
 
-`./mvnw test` **không cần** cơ sở dữ liệu. `./mvnw verify` tự tạo một PostgreSQL tạm bằng Testcontainers, không đụng tới dữ liệu trong `docker compose`.
+`./mvnw test` **không cần** cơ sở dữ liệu. `./mvnw verify` tự tạo PostgreSQL và Redis tạm bằng Testcontainers, không đụng tới dữ liệu trong `docker compose`.
 
 ### 4.4. Thử nhanh vòng khép kín của hợp đồng dữ liệu
 
@@ -138,5 +140,5 @@ Spec sai cấu trúc sẽ nhận lỗi RFC 7807 kèm danh sách `errors` tiếng
 - Tổng hợp so sánh & khoảng trống nghiên cứu: [`docs/research/00-tong-hop.md`](docs/research/00-tong-hop.md)
 - Phân tích từng nền tảng: [`jsxgraph.md`](docs/research/jsxgraph.md), [`mafs.md`](docs/research/mafs.md), [`phetsims.md`](docs/research/phetsims.md), [`mathigon.md`](docs/research/mathigon.md), [`geogebra.md`](docs/research/geogebra.md)
 - Quyết định kiến trúc (ADR): [`docs/adr/`](docs/adr/) — ADR-0001 và ADR-0003 có phần **bổ sung ghi lại các quyết định phát sinh khi triển khai GĐ1**
-- Câu hỏi hội đồng giám khảo KHKT: [GĐ0](docs/khkt/gd0-nghien-cuu.md), [GĐ3](docs/khkt/gd3-hinh-hoc-phang.md), [GĐ4](docs/khkt/gd4-hinh-khong-gian-lop-hoc.md)
-- Ôn phỏng vấn Backend: [GĐ0](docs/interview/gd0-kien-truc.md), [GĐ3](docs/interview/gd3-quan-ly-bai.md), [GĐ4](docs/interview/gd4-lop-hoc-nop-bai.md)
+- Câu hỏi hội đồng giám khảo KHKT: [GĐ0](docs/khkt/gd0-nghien-cuu.md), [GĐ3](docs/khkt/gd3-hinh-hoc-phang.md), [GĐ4](docs/khkt/gd4-hinh-khong-gian-lop-hoc.md), [GĐ5](docs/khkt/gd5-thong-ke-xac-suat-dai-so.md)
+- Ôn phỏng vấn Backend: [GĐ0](docs/interview/gd0-kien-truc.md), [GĐ3](docs/interview/gd3-quan-ly-bai.md), [GĐ4](docs/interview/gd4-lop-hoc-nop-bai.md), [GĐ5](docs/interview/gd5-thong-ke-cache.md)

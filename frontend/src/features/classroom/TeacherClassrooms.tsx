@@ -1,15 +1,15 @@
-import { useCallback, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { buttonClass, inputClass, panelClass, primaryButtonClass } from '../ui.ts'
 import { useRemote } from '../useRemote.ts'
+import { AssignmentReport } from './AssignmentReport.tsx'
 import {
   classroomApi,
   type Assignment,
+  type AssignmentSummary,
   type Classroom,
   type Student,
-  type SubmissionResult,
 } from './classroomApi.ts'
-import { dueLabel, scoreLabel } from './labels.ts'
-import { SubmissionDetails } from './SubmissionDetails.tsx'
+import { dueLabel, summaryLabel } from './labels.ts'
 
 export function TeacherClassrooms() {
   const { data, error, run } = useRemote(classroomApi.mine)
@@ -50,18 +50,21 @@ export function TeacherClassrooms() {
       )}
       {!data && !error && <p role="status">Đang tải…</p>}
       {data?.length === 0 && <p>Thầy cô chưa có lớp nào.</p>}
-      {data?.map((classroom) => <TaughtClassroom key={classroom.id} classroom={classroom} />)}
+      {data?.map((classroom) => (
+        <TaughtClassroom key={classroom.id} classroom={classroom} />
+      ))}
     </>
   )
 }
 
 function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Classroom }) {
   const load = useCallback(async () => {
-    const [students, assignments] = await Promise.all([
+    const [students, assignments, summaries] = await Promise.all([
       classroomApi.students(id),
       classroomApi.assignments(id),
+      classroomApi.summaries(id),
     ])
-    return { students, assignments }
+    return { students, assignments, summaries }
   }, [id])
   const { data, error, run } = useRemote(load)
 
@@ -99,6 +102,7 @@ function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Cla
               <GivenAssignment
                 key={assignment.id}
                 assignment={assignment}
+                summary={data.summaries.find(({ assignmentId }) => assignmentId === assignment.id)}
                 students={data.students}
                 onCancel={() => {
                   if (window.confirm('Huỷ giao bài này và xoá mọi bài đã nộp?')) {
@@ -116,14 +120,16 @@ function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Cla
 
 function GivenAssignment({
   assignment: { id, title, dueAt },
+  summary,
   students,
   onCancel,
 }: {
   assignment: Assignment
+  summary?: AssignmentSummary
   students: Student[]
   onCancel: () => void
 }) {
-  const { data, error, run } = useRemote(useCallback(() => classroomApi.submissions(id), [id]))
+  const [open, setOpen] = useState(false)
 
   return (
     <li className="py-4">
@@ -132,81 +138,24 @@ function GivenAssignment({
           <span className="block font-medium">{title}</span>
           <span className="text-sm text-muted">
             {dueLabel(dueAt)}
-            {data && `. Đã nộp ${data.length}/${students.length}`}
+            {summary && `. ${summaryLabel(summary, students.length)}`}
           </span>
         </span>
-        <button type="button" onClick={onCancel} className={buttonClass}>
-          Huỷ giao
-        </button>
+        <span className="flex gap-2">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={buttonClass}
+          >
+            Kết quả
+          </button>
+          <button type="button" onClick={onCancel} className={buttonClass}>
+            Huỷ giao
+          </button>
+        </span>
       </div>
-      {error && (
-        <p role="alert" className="text-danger">
-          {error}
-        </p>
-      )}
-      {data && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-sm">Kết quả từng em</summary>
-          <ul className="mt-2 flex flex-col gap-2">
-            {students.map(({ id: studentId, fullName }) => {
-              const result = data.find((each) => each.studentId === studentId)
-              return (
-                <li key={studentId} className="rounded-lg border border-rule p-3">
-                  {result ? (
-                    <details>
-                      <summary className="cursor-pointer">
-                        {fullName}: <strong>{scoreLabel(result)}</strong>
-                      </summary>
-                      <div className="mt-3 flex flex-col gap-4">
-                        <SubmissionDetails result={result} />
-                        <ScoreForm
-                          result={result}
-                          onScore={(score) => void run(() => classroomApi.score(result.id, score))}
-                        />
-                      </div>
-                    </details>
-                  ) : (
-                    <span className="text-muted">{fullName}: chưa nộp</span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </details>
-      )}
+      {open && <AssignmentReport assignmentId={id} students={students} />}
     </li>
-  )
-}
-
-function ScoreForm({
-  result,
-  onScore,
-}: {
-  result: SubmissionResult
-  onScore: (score: number) => void
-}) {
-  return (
-    <form
-      className="flex flex-wrap items-center gap-2"
-      onSubmit={(event) => {
-        event.preventDefault()
-        onScore(Number(new FormData(event.currentTarget).get('score')))
-      }}
-    >
-      <input
-        name="score"
-        type="number"
-        required
-        min={0}
-        max={10}
-        step={0.25}
-        defaultValue={result.score}
-        aria-label="Điểm"
-        className={`${inputClass} w-24`}
-      />
-      <button type="submit" className={buttonClass}>
-        Lưu điểm
-      </button>
-    </form>
   )
 }

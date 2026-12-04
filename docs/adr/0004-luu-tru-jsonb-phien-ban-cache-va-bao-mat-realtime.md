@@ -103,3 +103,15 @@ Hai mã này phát sinh ở hai nơi khác nhau và **cần hai cách xử lý k
 
 - Trong chuỗi filter của Spring Security (chưa tới controller): xử lý bằng `AuthenticationEntryPoint` / `AccessDeniedHandler` — xem `ProblemDetailSecurityHandler`.
 - Từ `@PreAuthorize` (đã vào controller): `@RestControllerAdvice` bắt. Thiếu nhánh này thì lỗi rơi vào bộ xử lý catch-all và trả **500**, khiến Frontend tưởng máy chủ hỏng. Đây là lỗi đã thực sự xảy ra và được một bài test lát cắt phát hiện.
+
+---
+
+## 5. Bổ sung ngày 2026-12-04 — Cache theo phiên bản ở GĐ5
+
+Mục 2.3 dự định cache cả bài rồi xóa bằng `@CacheEvict` khi bài thay đổi. Khi triển khai, dự án chỉ cache **nội dung phiên bản**, với khóa là id phiên bản:
+
+- Phiên bản không bao giờ bị sửa, nên không cần xóa cache và không có dữ liệu cũ.
+- Quyền xem không nằm trong cache. Đổi bài sang riêng tư có tác dụng ngay.
+- Redis hỏng thì đọc thẳng PostgreSQL, chờ tối đa 300 ms.
+
+Cái giá: mỗi lần mở bài vẫn cần truy vấn PostgreSQL để kiểm tra quyền.

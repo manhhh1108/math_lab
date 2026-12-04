@@ -45,6 +45,7 @@ export interface EngineAdapter<TSpec = unknown, TSnapshot = unknown> {
 ```
 - 5 cài đặt: `Graph2DAdapter`, `Geometry2DAdapter`, `Solid3DAdapter`, `StatisticsAdapter`, `ProbabilityAdapter`.
 - **Tải động (`dynamic import()`)**: Thư viện nặng `three` chỉ được trình duyệt tải về khi học sinh thực sự mở bài `solid3d`, giữ dung lượng tải trang đầu cực nhẹ cho máy yếu!
+- **Bổ sung GĐ5**: thêm cài đặt thứ sáu, `AlgebraAdapter` (bình phương của tổng, Pythagore, cân phương trình), vì các mô phỏng này không phải đồ thị hay phép dựng hình. Hợp đồng có thêm hàm `measure()` để ghi nhật ký thử nghiệm.
 - **Bổ sung GĐ4**: không dùng `@react-three/fiber`. Adapter tự gắn hình vào một thẻ `div` nên lớp bọc React không giúp gì thêm.
 
 ### 2.4. Khung `ExperimentRunner` 4 bước có "Cổng" & `SeededRandom` (học từ Mathigon & PhET `dot`)

@@ -1,6 +1,7 @@
 import JXG from '../jsxgraph.ts'
 import type { ParameterValues, Point2D, Scene } from '../../contracts/index.ts'
-import type { AdapterAccess, EngineAdapter } from '../../core/engine/EngineAdapter.ts'
+import type { AdapterAccess, EngineAdapter, Measurement } from '../../core/engine/EngineAdapter.ts'
+import { formatNumber } from '../../core/format.ts'
 import {
   compileExpression,
   findIntersections,
@@ -105,6 +106,13 @@ export class Graph2DAdapter implements EngineAdapter<Graph2DScene, Graph2DSnapsh
       intersections: this.intersections.map((point) => ({ ...point })),
       traceCount: this.traces.length,
     }
+  }
+
+  measure(): Measurement[] {
+    return this.intersections.map(({ x, y }, index) => ({
+      label: `Giao điểm ${index + 1}`,
+      value: `(${formatNumber(x, 2)}; ${formatNumber(y, 2)})`,
+    }))
   }
 
   reset(): void {

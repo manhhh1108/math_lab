@@ -42,6 +42,7 @@ class ExperimentService {
 
 	private final ExperimentRepository experiments;
 	private final ExperimentVersionRepository versions;
+	private final VersionStore versionStore;
 	private final ShareLinkRepository shareLinks;
 	private final ExperimentSpecValidator validator;
 	private final ExperimentSecurity security;
@@ -50,10 +51,11 @@ class ExperimentService {
 	private final SecureRandom random = new SecureRandom();
 
 	ExperimentService(ExperimentRepository experiments, ExperimentVersionRepository versions,
-			ShareLinkRepository shareLinks, ExperimentSpecValidator validator,
-			ExperimentSecurity security, CurrentUser currentUser, Clock clock) {
+			VersionStore versionStore, ShareLinkRepository shareLinks,
+			ExperimentSpecValidator validator, ExperimentSecurity security, CurrentUser currentUser, Clock clock) {
 		this.experiments = experiments;
 		this.versions = versions;
+		this.versionStore = versionStore;
 		this.shareLinks = shareLinks;
 		this.validator = validator;
 		this.security = security;
@@ -89,7 +91,7 @@ class ExperimentService {
 	@Transactional(readOnly = true)
 	Detail get(UUID id) {
 		Experiment experiment = readable(id);
-		return detail(experiment, currentVersion(experiment));
+		return detail(experiment);
 	}
 
 	@Transactional
@@ -102,7 +104,7 @@ class ExperimentService {
 	@Transactional
 	Detail fork(UUID id) {
 		Experiment source = readable(id);
-		return create(currentVersion(source).getSpec(), Visibility.PRIVATE, source.getId(),
+		return create(versionStore.get(source.getCurrentVersionId()).spec(), Visibility.PRIVATE, source.getId(),
 				"Sao chép từ bài \"" + source.getTitle() + "\"");
 	}
 
@@ -166,7 +168,7 @@ class ExperimentService {
 				.flatMap(link -> experiments.findById(link.getExperimentId()))
 				.orElseThrow(() -> ApiException
 						.notFound("Đường dẫn chia sẻ không tồn tại hoặc đã hết hạn."));
-		return detail(experiment, currentVersion(experiment));
+		return detail(experiment);
 	}
 
 	/* --------------------------------------------------------------- Nội bộ */
@@ -184,14 +186,14 @@ class ExperimentService {
 			throw new ApiException(ApiErrorType.CONFLICT, HttpStatus.CONFLICT,
 					"Bài đã được sửa ở nơi khác. Hãy tải lại trước khi lưu.");
 		}
-		ExperimentVersion current = currentVersion(experiment);
+		ExperimentVersion current = versions.findById(experiment.getCurrentVersionId()).orElseThrow();
 		experiment.describe(spec);
 		// Hai yêu cầu đến cùng lúc: @Version loại bớt một ngay tại lệnh UPDATE này.
 		// Phải flush trước khi thêm phiên bản, vì Hibernate xếp INSERT trước UPDATE
 		// và khi đó lỗi nổ ra ở ràng buộc UNIQUE thay vì ở khoá lạc quan.
 		experiments.saveAndFlush(experiment);
 		// Chỉ đổi chế độ hiển thị thì nội dung vẫn là phiên bản cũ.
-		return spec.equals(current.getSpec()) ? detail(experiment, current)
+		return spec.equals(current.getSpec()) ? detail(experiment, current.getVersionNumber(), spec)
 				: addVersion(experiment, current.getVersionNumber() + 1, spec, note);
 	}
 
@@ -201,15 +203,19 @@ class ExperimentService {
 		experiment.setCurrentVersionId(version.getId());
 		// Flush để `version` trả về là giá trị cuối cùng, client dùng lưu tiếp được.
 		experiments.flush();
-		return detail(experiment, version);
+		return detail(experiment, number, spec);
 	}
 
-	private Detail detail(Experiment experiment, ExperimentVersion version) {
-		JsonNode spec = security.canSeeAnswers() ? version.getSpec()
-				: ExperimentCatalog.withoutAnswers(version.getSpec());
+	private Detail detail(Experiment experiment) {
+		VersionStore.Content current = versionStore.get(experiment.getCurrentVersionId());
+		return detail(experiment, current.number(), current.spec());
+	}
+
+	private Detail detail(Experiment experiment, int versionNumber, JsonNode spec) {
+		JsonNode visible = security.canSeeAnswers() ? spec : ExperimentCatalog.withoutAnswers(spec);
 		return new Detail(experiment.getId(), experiment.getTitle(), experiment.getEngine(),
-				experiment.getVisibility(), experiment.getVersion(), version.getVersionNumber(),
-				experiment.getForkedFromId(), security.canEdit(experiment), spec);
+				experiment.getVisibility(), experiment.getVersion(), versionNumber,
+				experiment.getForkedFromId(), security.canEdit(experiment), visible);
 	}
 
 	private Experiment find(UUID id) {
@@ -219,10 +225,6 @@ class ExperimentService {
 	private Experiment readable(UUID id) {
 		return experiments.findById(id).filter(security::canRead)
 				.orElseThrow(ExperimentService::notFound);
-	}
-
-	private ExperimentVersion currentVersion(Experiment experiment) {
-		return versions.findById(experiment.getCurrentVersionId()).orElseThrow();
 	}
 
 	private static ApiException notFound() {

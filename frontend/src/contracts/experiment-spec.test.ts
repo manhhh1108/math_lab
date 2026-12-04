@@ -74,7 +74,7 @@ describe('ExperimentSpecSchema', () => {
     expect(parsed.scene).toMatchObject({ showGrid: true, showAxes: true })
   })
 
-  it('từ chối engine không nằm trong 5 engine đã khai báo', () => {
+  it('từ chối engine chưa khai báo', () => {
     const result = ExperimentSpecSchema.safeParse(
       specWith((draft) => {
         ;(draft.scene as Record<string, unknown>).engine = 'quantum'

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "title": "Gieo xúc xắc 10.000 lần",
+  "description": "Gieo càng nhiều lần thì tần số của mỗi mặt thay đổi thế nào?",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Xác suất thực nghiệm và xác suất lý thuyết",
+  "tags": [
+    "xác suất",
+    "xúc xắc",
+    "tần số"
+  ],
+  "scene": {
+    "engine": "probability",
+    "trial": "die",
+    "outcomes": [
+      {
+        "id": "mat1",
+        "label": "Mặt 1"
+      },
+      {
+        "id": "mat2",
+        "label": "Mặt 2"
+      },
+      {
+        "id": "mat3",
+        "label": "Mặt 3"
+      },
+      {
+        "id": "mat4",
+        "label": "Mặt 4"
+      },
+      {
+        "id": "mat5",
+        "label": "Mặt 5"
+      },
+      {
+        "id": "mat6",
+        "label": "Mặt 6"
+      }
+    ],
+    "maxTrials": 10000,
+    "showTheoreticalProbability": true
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "Một con xúc xắc cân đối được gieo nhiều lần.",
+      "question": {
+        "id": "predictTrend",
+        "prompt": "Gieo càng nhiều lần thì tần số tương đối của mặt 6 sẽ",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "exact",
+            "label": "Luôn bằng đúng 1/6"
+          },
+          {
+            "id": "near",
+            "label": "Dao động ít dần và gần 1/6"
+          },
+          {
+            "id": "grow",
+            "label": "Tăng dần"
+          },
+          {
+            "id": "wild",
+            "label": "Lúc nào cũng thay đổi mạnh"
+          }
+        ],
+        "expectedAnswer": "near"
+      }
+    },
+    "experiment": {
+      "prompt": "Gieo 10 lần, 100 lần rồi 1.000 lần. Mỗi lần, ghi lại để so sánh. Chạm vào cột của mặt 6 để xem đường tần số của nó.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 5
+      }
+    },
+    "observe": {
+      "prompt": "Gieo ít nhất 1.000 lần rồi đọc tần số của mặt 6.",
+      "question": {
+        "id": "observeFrequency",
+        "prompt": "Tần số tương đối của mặt 6 gần với bao nhiêu phần trăm?",
+        "type": "numeric",
+        "unit": "%",
+        "expectedAnswer": {
+          "value": 16.7,
+          "tolerance": 4
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Dùng quy luật vừa tìm được.",
+      "question": {
+        "id": "concludeExpect",
+        "prompt": "Nếu gieo 600 lần, mặt 6 xuất hiện khoảng bao nhiêu lần?",
+        "type": "numeric",
+        "unit": "lần",
+        "expectedAnswer": {
+          "value": 100,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Vài lần gieo đầu không nói lên điều gì. Gieo càng nhiều, tần số tương đối càng gần xác suất 1/6, nhưng hiếm khi bằng đúng 1/6."
+    }
+  }
+}

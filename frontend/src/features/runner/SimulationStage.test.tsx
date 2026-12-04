@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   ExperimentSpecSchema,
@@ -106,26 +106,5 @@ describe('SimulationStage', { timeout: 15_000 }, () => {
     unmount()
 
     expect(container.querySelector('svg')).toBeNull()
-  })
-
-  it('báo rõ cho người dùng khi engine chưa được hỗ trợ', async () => {
-    const spec = structuredClone(LINEAR_FUNCTION_SPEC)
-    // statistics thuộc GĐ5, chưa có cài đặt ở phiên bản này.
-    spec.scene = {
-      engine: 'statistics',
-      dataset: { label: 'Điểm', values: [7, 8] },
-      charts: ['bar'],
-      measures: [],
-      allowStudentInput: false,
-    }
-    spec.parameters = []
-    spec.steps.experiment.gate = { type: 'none' }
-
-    render(<SimulationStage runner={runnerFor(spec)} />)
-
-    await waitFor(
-      () => expect(screen.getByRole('status')).toHaveTextContent(/chưa được hỗ trợ/i),
-      CHO_NAP_ADAPTER,
-    )
   })
 })
