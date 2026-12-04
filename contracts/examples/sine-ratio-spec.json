@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "title": "sin của một góc có phụ thuộc vào kích thước tam giác không?",
+  "description": "Phóng to tam giác vuông và theo dõi tỉ số cạnh đối trên cạnh huyền.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Tỉ số lượng giác của góc nhọn",
+  "tags": [
+    "tỉ số lượng giác",
+    "tam giác vuông",
+    "sin"
+  ],
+  "scene": {
+    "engine": "geometry2d",
+    "viewport": {
+      "xMin": -6,
+      "xMax": 6,
+      "yMin": -4,
+      "yMax": 5
+    },
+    "showGrid": true,
+    "snapToGrid": false,
+    "construction": [
+      {
+        "id": "A",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": -5,
+          "y": -3
+        },
+        "locked": true
+      },
+      {
+        "id": "P",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 5,
+          "y": -3
+        },
+        "locked": true
+      },
+      {
+        "id": "D",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 4.6,
+          "y": 4.2
+        },
+        "locked": false
+      },
+      {
+        "id": "day",
+        "type": "line",
+        "inputs": [
+          "A",
+          "P"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "tia",
+        "type": "line",
+        "inputs": [
+          "A",
+          "D"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "B",
+        "type": "pointOn",
+        "inputs": [
+          "tia"
+        ],
+        "options": {
+          "x": 1,
+          "y": 1.5
+        },
+        "locked": false
+      },
+      {
+        "id": "cao",
+        "type": "perpendicular",
+        "inputs": [
+          "day",
+          "B"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "C",
+        "type": "intersection",
+        "inputs": [
+          "day",
+          "cao"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "ABC",
+        "type": "polygon",
+        "inputs": [
+          "A",
+          "B",
+          "C"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "doi",
+        "type": "distance",
+        "inputs": [
+          "B",
+          "C"
+        ],
+        "options": {},
+        "label": "BC",
+        "locked": false
+      },
+      {
+        "id": "huyen",
+        "type": "distance",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "options": {},
+        "label": "AB",
+        "locked": false
+      },
+      {
+        "id": "gocA",
+        "type": "angle",
+        "inputs": [
+          "C",
+          "A",
+          "B"
+        ],
+        "options": {},
+        "label": "A",
+        "locked": false
+      },
+      {
+        "id": "sin",
+        "type": "ratio",
+        "inputs": [
+          "doi",
+          "huyen"
+        ],
+        "options": {
+          "x": -5.6,
+          "y": 4.4
+        },
+        "label": "BC : AB",
+        "locked": false
+      }
+    ]
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "Tam giác ABC vuông tại C. Ta kéo B ra xa A dọc theo tia AD: tam giác to lên nhưng góc A giữ nguyên.",
+      "question": {
+        "id": "predictRatio",
+        "prompt": "Tỉ số BC : AB sẽ",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "bigger",
+            "label": "Tăng lên"
+          },
+          {
+            "id": "smaller",
+            "label": "Giảm đi"
+          },
+          {
+            "id": "same",
+            "label": "Không đổi"
+          }
+        ],
+        "expectedAnswer": "same"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo B dọc tia AD và ghi lại vài lần thử. Sau đó kéo D để đổi góc A rồi thử lại.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 4
+      }
+    },
+    "observe": {
+      "prompt": "Kéo D sao cho góc A bằng 30°.",
+      "question": {
+        "id": "observeSine",
+        "prompt": "Tỉ số BC : AB bằng bao nhiêu?",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 0.5,
+          "tolerance": 0.02
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Một con dốc dài 10 m, nghiêng 30° so với mặt đất.",
+      "question": {
+        "id": "concludeSlope",
+        "prompt": "Đỉnh dốc cao hơn chân dốc bao nhiêu mét?",
+        "type": "numeric",
+        "unit": "m",
+        "expectedAnswer": {
+          "value": 5,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Các tam giác vuông có cùng một góc nhọn thì đồng dạng, nên tỉ số cạnh đối trên cạnh huyền chỉ phụ thuộc vào góc đó. Tỉ số này gọi là sin của góc. sin 30° = 0,5."
+    }
+  }
+}

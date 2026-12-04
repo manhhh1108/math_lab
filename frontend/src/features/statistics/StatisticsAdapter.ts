@@ -167,7 +167,7 @@ export class StatisticsAdapter extends StageAdapter<StatisticsScene, StatisticsS
   private dataForm(): HTMLElement {
     const input = html(
       'input',
-      'w-64 max-w-full rounded-lg border border-[#cbd4f2] bg-white px-3 py-2 text-sm',
+      'min-h-11 w-64 max-w-full rounded-lg border border-[#cbd4f2] bg-white px-3 py-2 text-sm',
     )
     input.setAttribute('aria-label', 'Số liệu của em')
     input.placeholder = 'Ví dụ: 7,5; 8; 9'

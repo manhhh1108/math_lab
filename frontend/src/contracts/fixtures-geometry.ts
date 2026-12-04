@@ -279,3 +279,170 @@ export const SAME_PERIMETER_SPEC: ExperimentSpec = {
     },
   },
 }
+
+const fixed = { options: {}, locked: false } as const
+
+/**
+ * Lớp 9 — Góc nội tiếp và góc ở tâm.
+ *
+ * Ý tưởng sư phạm: học sinh thường nghĩ đỉnh càng gần dây cung thì góc càng lớn.
+ * Kéo M dọc cung lớn AB thì số đo góc đứng yên; chỉ khi đổi cung nó mới đổi.
+ */
+export const INSCRIBED_ANGLE_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Góc nội tiếp có đổi khi đỉnh chạy trên đường tròn không?',
+  description: 'Kéo đỉnh M trên đường tròn và so sánh góc nội tiếp với góc ở tâm.',
+  grade: 9,
+  curriculumRef: 'Toán 9 - Góc ở tâm, góc nội tiếp',
+  tags: ['đường tròn', 'góc nội tiếp', 'góc ở tâm'],
+  scene: {
+    engine: 'geometry2d',
+    viewport: { xMin: -6, xMax: 6, yMin: -4, yMax: 4 },
+    showGrid: false,
+    snapToGrid: false,
+    construction: [
+      { id: 'O', type: 'point', inputs: [], options: { x: 0, y: 0 }, locked: true },
+      { id: 'c', type: 'circle', inputs: ['O'], options: { radius: 3 }, locked: false },
+      { id: 'A', type: 'pointOn', inputs: ['c'], options: { x: -2.6, y: -1.5 }, locked: false },
+      { id: 'B', type: 'pointOn', inputs: ['c'], options: { x: 2.6, y: -1.5 }, locked: false },
+      { id: 'M', type: 'pointOn', inputs: ['c'], options: { x: 0.8, y: 2.9 }, locked: false },
+      { id: 'MA', type: 'segment', inputs: ['M', 'A'], ...fixed },
+      { id: 'MB', type: 'segment', inputs: ['M', 'B'], ...fixed },
+      { id: 'OA', type: 'segment', inputs: ['O', 'A'], ...fixed },
+      { id: 'OB', type: 'segment', inputs: ['O', 'B'], ...fixed },
+      { id: 'gocM', type: 'angle', inputs: ['A', 'M', 'B'], label: 'AMB', ...fixed },
+      { id: 'gocO', type: 'angle', inputs: ['A', 'O', 'B'], label: 'AOB', ...fixed },
+    ],
+  },
+  parameters: [],
+  steps: {
+    predict: {
+      prompt: 'A, B, M nằm trên đường tròn tâm O. Ta kéo M chạy dọc cung lớn AB.',
+      question: {
+        id: 'predictAngle',
+        type: 'multipleChoice',
+        prompt: 'Số đo góc AMB sẽ',
+        options: [
+          { id: 'middle', label: 'Lớn nhất khi M ở chính giữa cung' },
+          { id: 'near', label: 'Càng gần A thì càng nhỏ' },
+          { id: 'same', label: 'Không đổi' },
+        ],
+        expectedAnswer: 'same',
+      },
+    },
+    experiment: {
+      prompt:
+        'Kéo M dọc cung lớn AB và theo dõi góc AMB. Sau đó kéo B để đổi cung AB; mỗi lần, ghi lại hai góc để so sánh.',
+      gate: { type: 'minInteractions', count: 4 },
+    },
+    observe: {
+      prompt: 'Kéo B sao cho góc ở tâm AOB bằng 90°, để M trên cung lớn AB.',
+      question: {
+        id: 'observeHalf',
+        type: 'numeric',
+        prompt: 'Góc nội tiếp AMB bằng bao nhiêu độ?',
+        unit: '°',
+        expectedAnswer: { value: 45, tolerance: 1 },
+      },
+    },
+    conclude: {
+      prompt: 'Dùng quy luật vừa tìm được.',
+      question: {
+        id: 'concludeDiameter',
+        type: 'numeric',
+        prompt: 'Nếu AB là đường kính thì góc nội tiếp AMB bằng bao nhiêu độ?',
+        unit: '°',
+        expectedAnswer: { value: 90, tolerance: 0 },
+      },
+      explanation:
+        'Góc nội tiếp bằng nửa góc ở tâm cùng chắn một cung, nên các góc nội tiếp cùng chắn một cung thì bằng nhau. Góc nội tiếp chắn nửa đường tròn là góc vuông. Khi M sang cung nhỏ AB, góc AMB chắn cung còn lại nên số đo của nó thay đổi.',
+    },
+  },
+}
+
+/**
+ * Lớp 9 — Tỉ số lượng giác của góc nhọn.
+ *
+ * Ý tưởng sư phạm: sin là tính chất của góc, không phải của tam giác. B trượt
+ * trên một tia cố định nên tam giác to nhỏ tuỳ ý mà tỉ số BC : AB đứng yên.
+ */
+export const SINE_RATIO_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'sin của một góc có phụ thuộc vào kích thước tam giác không?',
+  description: 'Phóng to tam giác vuông và theo dõi tỉ số cạnh đối trên cạnh huyền.',
+  grade: 9,
+  curriculumRef: 'Toán 9 - Tỉ số lượng giác của góc nhọn',
+  tags: ['tỉ số lượng giác', 'tam giác vuông', 'sin'],
+  scene: {
+    engine: 'geometry2d',
+    viewport: { xMin: -6, xMax: 6, yMin: -4, yMax: 5 },
+    showGrid: true,
+    snapToGrid: false,
+    construction: [
+      { id: 'A', type: 'point', inputs: [], options: { x: -5, y: -3 }, locked: true },
+      { id: 'P', type: 'point', inputs: [], options: { x: 5, y: -3 }, locked: true },
+      { id: 'D', type: 'point', inputs: [], options: { x: 4.6, y: 4.2 }, locked: false },
+      { id: 'day', type: 'line', inputs: ['A', 'P'], ...fixed },
+      { id: 'tia', type: 'line', inputs: ['A', 'D'], ...fixed },
+      { id: 'B', type: 'pointOn', inputs: ['tia'], options: { x: 1, y: 1.5 }, locked: false },
+      { id: 'cao', type: 'perpendicular', inputs: ['day', 'B'], ...fixed },
+      { id: 'C', type: 'intersection', inputs: ['day', 'cao'], ...fixed },
+      { id: 'ABC', type: 'polygon', inputs: ['A', 'B', 'C'], ...fixed },
+      { id: 'doi', type: 'distance', inputs: ['B', 'C'], label: 'BC', ...fixed },
+      { id: 'huyen', type: 'distance', inputs: ['A', 'B'], label: 'AB', ...fixed },
+      { id: 'gocA', type: 'angle', inputs: ['C', 'A', 'B'], label: 'A', ...fixed },
+      {
+        id: 'sin',
+        type: 'ratio',
+        inputs: ['doi', 'huyen'],
+        options: { x: -5.6, y: 4.4 },
+        label: 'BC : AB',
+        locked: false,
+      },
+    ],
+  },
+  parameters: [],
+  steps: {
+    predict: {
+      prompt:
+        'Tam giác ABC vuông tại C. Ta kéo B ra xa A dọc theo tia AD: tam giác to lên nhưng góc A giữ nguyên.',
+      question: {
+        id: 'predictRatio',
+        type: 'multipleChoice',
+        prompt: 'Tỉ số BC : AB sẽ',
+        options: [
+          { id: 'bigger', label: 'Tăng lên' },
+          { id: 'smaller', label: 'Giảm đi' },
+          { id: 'same', label: 'Không đổi' },
+        ],
+        expectedAnswer: 'same',
+      },
+    },
+    experiment: {
+      prompt:
+        'Kéo B dọc tia AD và ghi lại vài lần thử. Sau đó kéo D để đổi góc A rồi thử lại.',
+      gate: { type: 'minInteractions', count: 4 },
+    },
+    observe: {
+      prompt: 'Kéo D sao cho góc A bằng 30°.',
+      question: {
+        id: 'observeSine',
+        type: 'numeric',
+        prompt: 'Tỉ số BC : AB bằng bao nhiêu?',
+        expectedAnswer: { value: 0.5, tolerance: 0.02 },
+      },
+    },
+    conclude: {
+      prompt: 'Một con dốc dài 10 m, nghiêng 30° so với mặt đất.',
+      question: {
+        id: 'concludeSlope',
+        type: 'numeric',
+        prompt: 'Đỉnh dốc cao hơn chân dốc bao nhiêu mét?',
+        unit: 'm',
+        expectedAnswer: { value: 5, tolerance: 0 },
+      },
+      explanation:
+        'Các tam giác vuông có cùng một góc nhọn thì đồng dạng, nên tỉ số cạnh đối trên cạnh huyền chỉ phụ thuộc vào góc đó. Tỉ số này gọi là sin của góc. sin 30° = 0,5.',
+    },
+  },
+}

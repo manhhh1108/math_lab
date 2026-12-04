@@ -126,6 +126,24 @@ describe('Geometry2DAdapter', () => {
     expect(visibleText()).toContain('BC = 4')
   })
 
+  it('phát lại từng bước dựng, và không làm lộ số đo đang bị giấu', () => {
+    adapter.mount(container, scene())
+
+    adapter.showSteps(3)
+    expect(visibleText()).toBe('A | B | C')
+    adapter.showSteps(5)
+    expect(visibleText()).toBe('A | B | C | M')
+    adapter.showSteps(null)
+    expect(visibleText()).toContain('BC = 4')
+
+    // Đang ở bước Dự đoán: xem lại cách dựng không được biến thành cách xem trộm số đo.
+    adapter.setAccess({ canInteract: false, showResults: false })
+    adapter.showSteps(6)
+    expect(visibleText()).toBe('A | B | C | M')
+    adapter.showSteps(null)
+    expect(visibleText()).toBe('A | B | C | M')
+  })
+
   it('viết số đo với dấu phẩy thập phân kiểu Việt Nam', () => {
     adapter.mount(container, scene())
     adapter.setAccess({ canInteract: true, showResults: true })

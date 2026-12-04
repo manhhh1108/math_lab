@@ -192,6 +192,11 @@ export class ExperimentRunner {
     this.syncAccess()
   }
 
+  /** Phát lại cách dựng hình: chỉ hiện `count` bước đầu, `null` là hiện cả hình. */
+  showConstructionSteps(count: number | null): void {
+    this.adapter.showSteps?.(count)
+  }
+
   /**
    * Học sinh đổi một tham số. Ghi nhận dấu vết thao tác và đẩy xuống engine.
    *

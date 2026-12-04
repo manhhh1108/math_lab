@@ -22,3 +22,6 @@ Thumbs.db
 # Logs & coverage
 *.log
 coverage/
+
+# Bản sao lưu database
+backups/

@@ -1,0 +1,80 @@
+# Kế hoạch thực nghiệm sư phạm
+
+Tài liệu này là **công cụ để thu số liệu**, chưa có số liệu nào. Mọi bảng kết quả bên dưới để trống cho nhóm điền sau khi dạy thật. Không điền số ước lượng.
+
+## 1. Câu hỏi nghiên cứu
+
+Học sinh học một nội dung bằng quy trình bốn bước của MathLab VN có tiến bộ nhiều hơn học sinh học cách thông thường không, và có bớt mắc hiểu lầm mà bài học nhắm tới không?
+
+## 2. Thiết kế
+
+| | Lớp thực nghiệm | Lớp đối chứng |
+|---|---|---|
+| Cách học | Làm bài trên MathLab VN, giáo viên dùng thống kê dự đoán để giảng | Giáo viên dạy như thường lệ, cùng nội dung |
+| Kiểm tra trước | Cùng một đề | Cùng một đề |
+| Kiểm tra sau | Cùng một đề, làm sau buổi học 1 tuần | Cùng một đề, cùng ngày |
+
+Điều kiện để so sánh được:
+
+- Hai lớp cùng khối, cùng giáo viên dạy, điểm trung bình môn Toán học kì trước chênh nhau không quá 0,5 điểm.
+- Cùng số tiết, cùng tuần.
+- Mỗi lớp ít nhất 30 học sinh có mặt ở cả hai bài kiểm tra.
+
+## 3. Nội dung đề xuất
+
+Chọn **một** bài có hiểu lầm rõ ràng, ví dụ "Bình phương của một tổng" (Toán 8). Hiểu lầm cần đo: (a + b)² = a² + b².
+
+## 4. Đề kiểm tra (10 phút, dùng cho cả trước và sau)
+
+Đề sau đổi số nhưng giữ nguyên dạng câu.
+
+1. Khai triển (x + 3)².
+2. Khai triển (2a + 5)².
+3. Bạn An viết (x + 4)² = x² + 16. An đúng hay sai? Giải thích bằng lời hoặc hình vẽ.
+4. Một hình vuông cạnh a + b được chia thành bốn mảnh. Diện tích của từng mảnh là gì?
+5. Tính nhanh 21² mà không đặt tính.
+
+Cách chấm: mỗi câu 2 điểm. Riêng câu 1–3, ghi thêm học sinh có mắc đúng hiểu lầm "thiếu 2ab" không (Có/Không).
+
+## 5. Phiếu khảo sát sau buổi học (chỉ lớp thực nghiệm)
+
+Thang 1–5 (1: hoàn toàn không đồng ý, 5: hoàn toàn đồng ý).
+
+1. Em hiểu vì sao có số hạng 2ab.
+2. Việc phải dự đoán trước làm em suy nghĩ nhiều hơn.
+3. Em tự thao tác được mà không cần bạn chỉ.
+4. Em muốn học thêm bài khác theo cách này.
+
+Câu hỏi mở: Điều gì khó dùng nhất? Em đã dự đoán sai ở đâu, và điều gì làm em đổi ý?
+
+## 6. Số liệu cần ghi
+
+| Chỉ số | Lớp thực nghiệm | Lớp đối chứng |
+|---|---|---|
+| Số học sinh làm đủ hai bài | | |
+| Điểm trung bình trước | | |
+| Điểm trung bình sau | | |
+| Mức tiến bộ trung bình (sau − trước) | | |
+| Số em mắc hiểu lầm, trước | | |
+| Số em mắc hiểu lầm, sau | | |
+
+Từ phần mềm (trang lớp học của giáo viên): tỉ lệ dự đoán đúng, số em dự đoán sai nhưng kết luận đúng.
+
+## 7. Cách xử lý
+
+- So sánh **mức tiến bộ** của hai lớp, không so điểm sau: hai lớp có thể xuất phát khác nhau.
+- Tính độ lệch chuẩn của mức tiến bộ ở mỗi lớp. Hai trung bình chỉ đáng tin là khác nhau khi chênh lệch lớn hơn hẳn độ dao động trong lớp. Nhờ thầy cô hướng dẫn phép kiểm định t cho hai mẫu độc lập.
+- Báo cáo cả kết quả không như mong đợi.
+
+## 8. Giới hạn phải nêu trong báo cáo
+
+- Hai lớp không được chia ngẫu nhiên, nên khác biệt có thể do lớp chứ không do phần mềm.
+- Một bài học, một trường: chưa đủ để nói cho mọi nội dung.
+- Học sinh có thể hứng thú vì được dùng máy, không phải vì cách học.
+
+## 9. Đạo đức
+
+- Xin phép Ban giám hiệu và giáo viên bộ môn; thông báo cho phụ huynh.
+- Kết quả kiểm tra không tính vào điểm của học sinh.
+- Khi báo cáo, thay tên học sinh bằng mã số.
+- Sau thực nghiệm, lớp đối chứng cũng được học bài trên MathLab VN.

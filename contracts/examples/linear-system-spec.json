@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "title": "Hệ hai phương trình có mấy nghiệm?",
+  "description": "Xoay và dời một đường thẳng để xem hai đường thẳng có mấy điểm chung.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Hệ hai phương trình bậc nhất hai ẩn",
+  "tags": [
+    "hệ phương trình",
+    "đồ thị",
+    "giao điểm"
+  ],
+  "scene": {
+    "engine": "graph2d",
+    "viewport": {
+      "xMin": -6,
+      "xMax": 6,
+      "yMin": -6,
+      "yMax": 8
+    },
+    "showGrid": true,
+    "showAxes": true,
+    "functions": [
+      {
+        "id": "coDinh",
+        "expression": "2*x - 1",
+        "label": "y = 2x − 1",
+        "color": "#2563eb",
+        "visible": true,
+        "trace": false
+      },
+      {
+        "id": "thayDoi",
+        "expression": "a*x + b",
+        "label": "y = ax + b",
+        "color": "#ea580c",
+        "visible": true,
+        "trace": false
+      }
+    ],
+    "markedPoints": [],
+    "showIntersections": true
+  },
+  "parameters": [
+    {
+      "key": "a",
+      "label": "Hệ số a",
+      "kind": "number",
+      "min": -3,
+      "max": 3,
+      "step": 1,
+      "defaultValue": -2
+    },
+    {
+      "key": "b",
+      "label": "Hệ số b",
+      "kind": "number",
+      "min": -4,
+      "max": 6,
+      "step": 1,
+      "defaultValue": 2
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Mỗi phương trình của hệ là một đường thẳng trên mặt phẳng toạ độ.",
+      "question": {
+        "id": "predictSolutions",
+        "prompt": "Hệ gồm y = 2x − 1 và y = 2x + 3 có bao nhiêu nghiệm?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "none",
+            "label": "Không có nghiệm nào"
+          },
+          {
+            "id": "one",
+            "label": "Đúng một nghiệm"
+          },
+          {
+            "id": "many",
+            "label": "Vô số nghiệm"
+          }
+        ],
+        "expectedAnswer": "none"
+      }
+    },
+    "experiment": {
+      "prompt": "Đổi a và b. Tìm lúc hai đường thẳng cắt nhau, song song và trùng nhau; ghi lại từng trường hợp.",
+      "gate": {
+        "type": "parametersTouched",
+        "keys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    "observe": {
+      "prompt": "Đặt a = −1 và b = 5.",
+      "question": {
+        "id": "observeX",
+        "prompt": "Hai đường thẳng cắt nhau tại điểm có hoành độ bằng bao nhiêu?",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 2,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Giải hệ gồm y = 2x − 1 và y = −x + 8 mà không cần vẽ.",
+      "question": {
+        "id": "concludeY",
+        "prompt": "Giá trị của y là",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 5,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Nghiệm của hệ là toạ độ điểm chung của hai đường thẳng. Khác hệ số góc thì cắt nhau tại một điểm: hệ có một nghiệm. Cùng hệ số góc mà khác tung độ gốc thì song song: hệ vô nghiệm. Trùng nhau thì hệ có vô số nghiệm."
+    }
+  }
+}

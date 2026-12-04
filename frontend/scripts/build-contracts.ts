@@ -19,8 +19,10 @@ import { ExperimentSpecSchema } from '../src/contracts/experiment-spec.ts'
 import {
   DIRECT_PROPORTION_SPEC,
   LINEAR_FUNCTION_SPEC,
+  LINEAR_SYSTEM_SPEC,
   QUADRATIC_FUNCTION_SPEC,
 } from '../src/contracts/fixtures.ts'
+import { INSCRIBED_ANGLE_SPEC, SINE_RATIO_SPEC } from '../src/contracts/fixtures-geometry.ts'
 import {
   BALANCE_SPEC,
   PYTHAGORAS_SPEC,
@@ -162,6 +164,18 @@ const EXAMPLES: { fileName: string; value: unknown }[] = [
   {
     fileName: 'misleading-chart-spec.json',
     value: ExperimentSpecSchema.parse(MISLEADING_CHART_SPEC),
+  },
+  {
+    fileName: 'linear-system-spec.json',
+    value: ExperimentSpecSchema.parse(LINEAR_SYSTEM_SPEC),
+  },
+  {
+    fileName: 'inscribed-angle-spec.json',
+    value: ExperimentSpecSchema.parse(INSCRIBED_ANGLE_SPEC),
+  },
+  {
+    fileName: 'sine-ratio-spec.json',
+    value: ExperimentSpecSchema.parse(SINE_RATIO_SPEC),
   },
   // Bộ đọc số viết hai lần (TypeScript và Java) nên phải chung một bảng đáp án.
   { fileName: 'numeric-answers.json', value: NUMERIC_ANSWER_CASES },

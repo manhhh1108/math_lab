@@ -21,7 +21,15 @@ const COLORS = { free: '#5b3fc4', derived: '#64748b', shape: '#2b2350', measure:
 /** Khoảng cách từ điểm tới tên của nó, tính bằng pixel. */
 const LABEL_GAP = 20
 
-const UNIT_SUFFIX: Record<MeasureUnit, string> = { length: '', angle: '°', area: '' }
+const UNIT_SUFFIX: Record<MeasureUnit, string> = { length: '', angle: '°', area: '', ratio: '' }
+
+/** Tỉ số thường nhỏ hơn 1 nên cần hai chữ số thập phân mới thấy được nó đứng yên. */
+function measureText({ amount, unit }: { amount: number; unit: MeasureUnit }): string {
+  return formatNumber(amount, unit === 'ratio' ? 2 : 1) + UNIT_SUFFIX[unit]
+}
+
+/** Bản khai báo kiểu của JSXGraph thiếu hàm đọc thuộc tính hiển thị này. */
+type VisibleElement = JXG.GeometryElement & { evalVisProp(key: string): unknown }
 
 /**
  * Bộ mô phỏng hình học phẳng động (ADR-0002 §2.2).
@@ -37,6 +45,10 @@ export class Geometry2DAdapter
   private steps: readonly ConstructionStep[] = []
   private readonly draggable = new Map<string, JXG.Point>()
   private measures: JXG.Text[] = []
+  /** Những nét vẽ nhìn thấy được của từng bước dựng, để phát lại cách dựng. */
+  private readonly parts = new Map<string, JXG.GeometryElement[]>()
+  private shownSteps: number | null = null
+  private showResults = true
   private notify: () => void = () => {}
 
   mount(container: HTMLElement, scene: Geometry2DScene): void {
@@ -60,7 +72,18 @@ export class Geometry2DAdapter
     try {
       // Lưới tự động của JSXGraph quá dày; một ô phải đúng bằng một đơn vị.
       if (scene.showGrid) this.board.create('grid', [], { majorStep: 1, minorElements: 0 })
-      for (const step of scene.construction) this.draw(step)
+      for (const step of scene.construction) {
+        const before = this.board.objectsList.length
+        this.draw(step)
+        // JSXGraph tự tạo thêm điểm phụ đã ẩn sẵn (đầu mút của đường, đỉnh đa giác);
+        // chỉ giữ những nét đang hiện, kẻo lúc phát lại chúng lộ ra.
+        this.parts.set(
+          step.id,
+          (this.board.objectsList.slice(before) as VisibleElement[]).filter((element) =>
+            element.evalVisProp('visible'),
+          ),
+        )
+      }
     } finally {
       this.board.unsuspendUpdate()
     }
@@ -86,7 +109,7 @@ export class Geometry2DAdapter
         ? [
             {
               label: measureName(step),
-              value: formatNumber(value.amount, 1) + UNIT_SUFFIX[value.unit],
+              value: measureText(value),
             },
           ]
         : []
@@ -105,12 +128,34 @@ export class Geometry2DAdapter
     this.steps = []
     this.draggable.clear()
     this.measures = []
+    this.parts.clear()
+    this.shownSteps = null
+    this.showResults = true
     this.notify = () => {}
   }
 
   setAccess({ canInteract, showResults }: AdapterAccess): void {
     for (const point of this.draggable.values()) point.setAttribute({ fixed: !canInteract })
-    for (const text of this.measures) text.setAttribute({ visible: showResults })
+    this.showResults = showResults
+    this.applyVisibility()
+  }
+
+  showSteps(count: number | null): void {
+    this.shownSteps = count
+    this.applyVisibility()
+  }
+
+  /** Một nét hiện ra khi bước của nó đã tới lượt, và nếu là số đo thì phải được phép xem. */
+  private applyVisibility(): void {
+    const measures = new Set<JXG.GeometryElement>(this.measures)
+    this.board?.suspendUpdate()
+    this.steps.forEach(({ id }, index) => {
+      const reached = this.shownSteps === null || index < this.shownSteps
+      for (const element of this.parts.get(id) ?? []) {
+        element.setAttribute({ visible: reached && (this.showResults || !measures.has(element)) })
+      }
+    })
+    this.board?.unsuspendUpdate()
   }
 
   onInteraction(listener: () => void): void {
@@ -174,7 +219,8 @@ export class Geometry2DAdapter
       case 'distance':
       case 'angle':
       case 'area':
-      case 'sum': {
+      case 'sum':
+      case 'ratio': {
         // Nhãn độ dài nằm trên cạnh nên nâng lên 6px để nét vẽ không gạch ngang chữ.
         const lift = type === 'distance' ? 6 / board.unitY : 0
         const text = board.create(
@@ -188,7 +234,7 @@ export class Geometry2DAdapter
             highlight: false,
             color: COLORS.measure,
             fontSize: 14,
-            anchorX: type === 'sum' ? 'left' : 'middle',
+            anchorX: type === 'sum' || type === 'ratio' ? 'left' : 'middle',
             anchorY: type === 'distance' ? 'bottom' : 'middle',
           },
         ) as JXG.Text
@@ -267,7 +313,7 @@ export class Geometry2DAdapter
   private describe(step: ConstructionStep): string {
     const value = this.read(step.id, 'measure')
     if (!value) return ''
-    const amount = formatNumber(value.amount, 1) + UNIT_SUFFIX[value.unit]
+    const amount = measureText(value)
     return step.label ? `${step.label} = ${amount}` : amount
   }
 

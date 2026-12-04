@@ -5,6 +5,7 @@ import { buttonClass, inputClass, panelClass, primaryButtonClass } from '../ui.t
 import { SubmissionPanel } from '../classroom/SubmissionPanel.tsx'
 import { ParameterPanel } from './ParameterPanel.tsx'
 import { QuestionView } from './QuestionView.tsx'
+import { ConstructionPlayback } from './ConstructionPlayback.tsx'
 import { SimulationStage } from './SimulationStage.tsx'
 import { StepIndicator } from './StepIndicator.tsx'
 import { TrialLog } from './TrialLog.tsx'
@@ -124,7 +125,10 @@ function RunnerBody({
         </p>
       )}
 
-      <SimulationStage runner={runner} />
+        <div className="flex min-w-0 flex-col gap-3">
+          <SimulationStage runner={runner} />
+          <ConstructionPlayback runner={runner} />
+        </div>
 
         <div className="flex min-w-0 flex-col gap-5 lg:row-span-2">
           <section

@@ -252,7 +252,8 @@
                       "distance",
                       "angle",
                       "area",
-                      "sum"
+                      "sum",
+                      "ratio"
                     ]
                   },
                   "inputs": {

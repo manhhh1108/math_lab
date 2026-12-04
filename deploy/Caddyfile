@@ -1,0 +1,6 @@
+# MATHLAB_SITE là địa chỉ đầy đủ của trang, ví dụ https://toan.truong.edu.vn.
+# Với tên miền https, Caddy tự xin chứng chỉ; với http://... nó chỉ phục vụ HTTP.
+{$MATHLAB_SITE} {
+	encode gzip
+	reverse_proxy frontend:80
+}

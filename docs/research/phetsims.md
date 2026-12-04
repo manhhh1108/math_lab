@@ -189,3 +189,4 @@ flowchart LR
 ## 5. Kỹ thuật đã áp dụng
 - **GĐ5 – Số giả ngẫu nhiên có hạt giống:** [`SeededRandom.ts`](../../frontend/src/core/random/SeededRandom.ts), dùng trong [`RepeatedTrial.ts`](../../frontend/src/core/probability/RepeatedTrial.ts). Đề để trống hạt giống thì mỗi em có một hạt giống riêng, được gửi kèm bài nộp.
 - **GĐ5 – Mô hình diện tích cho (a + b)²:** [`AlgebraAdapter.ts`](../../frontend/src/features/algebra/AlgebraAdapter.ts). Chỉ học ý tưởng chia hình chữ nhật; thêm thao tác tách rời các mảnh.
+- **GĐ7 – Vùng chạm lớn hơn nét vẽ:** PhET tách vùng chạm khỏi hình vẽ bằng thuộc tính `touchArea` (`_refs/phetsims/scenery/js/nodes/Node.ts#L299`). MathLab VN áp dụng ý đó bằng CSS: nút cao tối thiểu 44 px ([`ui.ts`](../../frontend/src/features/ui.ts)) và thanh trượt được nới vùng chạm trên màn hình cảm ứng ([`index.css`](../../frontend/src/index.css)), nét vẽ giữ nguyên.

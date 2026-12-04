@@ -63,6 +63,27 @@ describe('kiểm tra kịch bản dựng hình', () => {
     ])
   })
 
+  it('tỉ số cần đúng hai số đo và chỗ đặt nhãn', () => {
+    const measures = [
+      point('A'),
+      point('B'),
+      { id: 'ab', type: 'distance', inputs: ['A', 'B'] },
+    ] as const
+    expect(
+      issuesOf([...measures, { id: 't', type: 'ratio', inputs: ['ab', 'ab'], options: { x: 0, y: 0 } }]),
+    ).toEqual([])
+    expect(
+      issuesOf([
+        ...measures,
+        { id: 't', type: 'ratio', inputs: ['ab', 'A'], options: { x: 0, y: 0 } },
+        { id: 'u', type: 'ratio', inputs: ['ab', 'ab'] },
+      ]),
+    ).toEqual([
+      'Bước "t" (ratio) không dùng được "A" ở vị trí 2.',
+      'Bước "u" (ratio) cần toạ độ x, y là số.',
+    ])
+  })
+
   it('chỉ đúng vị trí bước lỗi để trình soạn bài tô đỏ', () => {
     const issues = findConstructionIssues([
       { id: 'A', type: 'point', inputs: [], options: { x: 0, y: 0 } },

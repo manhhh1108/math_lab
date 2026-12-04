@@ -59,6 +59,7 @@ Cột **GĐ** cho biết thư viện đã được cài đặt thật (ghi rõ g
 | `redis:7-alpine` | Cache-aside và rate limiting | BSD-3-Clause (Redis 7.x) |
 | `eclipse-temurin:21-jre-alpine`, `maven:3.9-eclipse-temurin-21` | Chạy và build Backend | GPL-2.0-with-classpath-exception (OpenJDK) / Apache-2.0 |
 | `node:24-alpine`, `nginx:1.27-alpine` | Build và phục vụ Frontend tĩnh | MIT / BSD-2-Clause |
+| `caddy:2-alpine` | Cổng vào khi chạy thật, tự xin chứng chỉ HTTPS | Apache-2.0 |
 
 ---
 
@@ -82,9 +83,9 @@ Toàn bộ các thành phần sau đây do nhóm phát triển **tự thiết k�
 
 1. **Đặc tả dữ liệu `ExperimentSpec` & Hợp đồng đa ngôn ngữ (`/contracts`)**: Ngôn ngữ khai báo JSON thống nhất cho 6 bộ mô phỏng toán THCS kèm quy trình 4 bước và khóa đối tượng.
 2. **Lõi trạng thái phản ứng `core/property` & Khung `ExperimentRunner` 4 bước POE có cổng**: Máy trạng thái sư phạm *Dự đoán → Thử nghiệm → Quan sát → Kết luận* kết hợp bộ đọc số chuẩn Việt Nam (dấu phẩy thập phân `,`, phân số, dung sai).
-3. **Đồ thị phụ thuộc hình học `DependencyGraph` & Bộ giải ràng buộc**: Thuật toán kiểm tra chu trình, thu thập nhánh con bị ảnh hưởng và sắp xếp tô-pô Kahn xử lý đồ thị hình thoi không tính lặp. Mã nguồn: `frontend/src/core/geometry` (**GĐ3 ✔**). Trình phát lại từng bước dựng hình chưa làm.
+3. **Đồ thị phụ thuộc hình học `DependencyGraph` & Bộ giải ràng buộc**: Thuật toán kiểm tra chu trình, thu thập nhánh con bị ảnh hưởng và sắp xếp tô-pô Kahn xử lý đồ thị hình thoi không tính lặp. Mã nguồn: `frontend/src/core/geometry` (**GĐ3 ✔**). Trình phát lại từng bước dựng hình kèm lời kể nằm ở `frontend/src/core/geometry/playback.ts` (**GĐ7 ✔**).
 4. **Hệ thống 6 `EngineAdapter` & Cây bản lề trải hình 3D (`HingeTree`)**: Bao gồm hoạt ảnh trải phẳng liên tục các khối đa diện/tròn xoay bám sát SGK Toán 6–9 GDPT 2018 và bộ sinh giả ngẫu nhiên `Mulberry32` có hạt giống. Cây bản lề nằm ở `frontend/src/core/solid` (**GĐ4 ✔**); phép thử ngẫu nhiên, thống kê và cân phương trình nằm ở `frontend/src/core/{probability,statistics,algebra}` (**GĐ5 ✔**).
 5. **Trình tạo bài kéo-thả không cần code (`ExperimentBuilder`)**: Giao diện dành cho giáo viên và học sinh Việt Nam tự biên soạn, khóa đối tượng và cải biên (`Fork`) bài thí nghiệm.
 6. **Toàn bộ Hệ thống Backend Modular Monolith (Java 21 + Spring Boot 4)**: Xác thực JWT rotation, lưu trữ phiên bản bất biến `ExperimentVersion` (JSONB), giao bài – chấm điểm tự động, thống kê nhận thức sai lầm (`Analytics`) và đồng bộ tham số trình chiếu qua WebSocket STOMP.
 7. **Nhật ký thử nghiệm và dấu hiệu tư duy** (**GĐ5 ✔**): Ghi lại, so sánh các lần thử; gợi ý cho giáo viên nên hỏi thêm em nào, không tự chấm điểm tư duy.
-8. **Bộ học liệu mẫu Tiếng Việt (10–15 bài thí nghiệm)**: Tự biên soạn mới 100% bám sát yêu cầu cần đạt của Chương trình GDPT 2018 (lớp 6–9), không dịch hay trích dẫn bài từ Mathigon/GeoGebra.
+8. **Bộ học liệu mẫu Tiếng Việt (18 bài thí nghiệm, GĐ7 ✔)**: Tự biên soạn mới 100% bám sát yêu cầu cần đạt của Chương trình GDPT 2018 (lớp 6–9), không dịch hay trích dẫn bài từ Mathigon/GeoGebra.

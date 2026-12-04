@@ -1,0 +1,53 @@
+# Lớp phủ để chạy thật trên một máy chủ. Dùng kèm file gốc:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile full up -d --build
+#
+# Hướng dẫn từng bước: docs/trien-khai.md
+
+services:
+  db:
+    restart: unless-stopped
+    # Không mở cổng database ra ngoài máy chủ.
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${MATHLAB_DB_PASSWORD:?Hãy đặt MATHLAB_DB_PASSWORD trong file .env}
+
+  redis:
+    restart: unless-stopped
+    ports: !reset []
+
+  backend:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      MATHLAB_PRODUCTION: "true"
+      MATHLAB_DB_PASSWORD: ${MATHLAB_DB_PASSWORD:?Hãy đặt MATHLAB_DB_PASSWORD trong file .env}
+      MATHLAB_JWT_SECRET: ${MATHLAB_JWT_SECRET:?Hãy đặt MATHLAB_JWT_SECRET trong file .env}
+      MATHLAB_TEACHER_CODE: ${MATHLAB_TEACHER_CODE?Hãy đặt MATHLAB_TEACHER_CODE trong file .env (để trống là tắt đăng ký giáo viên)}
+      MATHLAB_ALLOWED_ORIGINS: ${MATHLAB_SITE:?Hãy đặt MATHLAB_SITE trong file .env, ví dụ https://toan.truong.edu.vn}
+
+  frontend:
+    restart: unless-stopped
+    # Chỉ Caddy được ra Internet; nginx nằm sau nó.
+    ports: !reset []
+
+  # Cổng vào duy nhất. Caddy tự xin và gia hạn chứng chỉ HTTPS khi MATHLAB_SITE
+  # là một tên miền thật đã trỏ về máy chủ này.
+  caddy:
+    profiles: ["full"]
+    image: caddy:2-alpine
+    container_name: mathlab-caddy
+    restart: unless-stopped
+    environment:
+      MATHLAB_SITE: ${MATHLAB_SITE:?Hãy đặt MATHLAB_SITE trong file .env}
+    ports:
+      - "${MATHLAB_HTTP_PORT:-80}:80"
+      - "${MATHLAB_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - frontend
+
+volumes:
+  caddy-data:

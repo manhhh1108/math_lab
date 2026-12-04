@@ -180,6 +180,31 @@ describe('GeometryModel', () => {
     }
   })
 
+  it('tỉ số hai cạnh không đổi khi tam giác vuông to lên', () => {
+    const model = new GeometryModel([
+      point('A', 0, 0),
+      point('P', 5, 0),
+      point('D', 4, 3),
+      step('day', 'line', ['A', 'P']),
+      step('tia', 'line', ['A', 'D']),
+      step('B', 'pointOn', ['tia'], { x: 4, y: 3 }),
+      step('cao', 'perpendicular', ['day', 'B']),
+      step('C', 'intersection', ['day', 'cao']),
+      step('doi', 'distance', ['B', 'C']),
+      step('huyen', 'distance', ['A', 'B']),
+      step('sin', 'ratio', ['doi', 'huyen'], { x: 0, y: 5 }),
+    ])
+    expect(measured(model, 'sin')).toBeCloseTo(0.6)
+    model.drag('B', { x: 8, y: 6 })
+    expect(measured(model, 'huyen')).toBeCloseTo(10)
+    expect(measured(model, 'sin')).toBeCloseTo(0.6)
+    expect(model.value('sin')).toMatchObject({ unit: 'ratio' })
+
+    // B trùng A: chia cho 0 thì không có tỉ số, không được hiện Infinity.
+    model.drag('B', { x: 0, y: 0 })
+    expect(model.value('sin')).toBeNull()
+  })
+
   it('đo độ dài và diện tích', () => {
     const model = new GeometryModel([
       ...TRIANGLE,

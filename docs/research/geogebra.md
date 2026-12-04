@@ -145,3 +145,4 @@ flowchart LR
 
 ## 5. Kỹ thuật đã áp dụng
 - **GĐ3 – Lưu các bước dựng thay vì tọa độ:** [`contracts/construction.ts`](../../frontend/src/contracts/construction.ts) và [`core/geometry/construction.ts`](../../frontend/src/core/geometry/construction.ts). Đồ thị hình thoi được tính đúng một lần, có test.
+- **GĐ7 – Phát lại từng bước dựng:** [`playback.ts`](../../frontend/src/core/geometry/playback.ts) và `showSteps()` trong [`Geometry2DAdapter.ts`](../../frontend/src/features/geometry2d/Geometry2DAdapter.ts). Ý tưởng lấy từ `Construction.setStep()` (`_refs/geogebra/source/shared/common/src/main/java/org/geogebra/common/kernel/Construction.java#L1885`): các đối tượng tới bước hiện tại thì hiện, phần sau thì ẩn. Khác GeoGebra ở hai chỗ: mỗi bước có lời kể tiếng Việt gọi tên đường theo các điểm dựng ra nó, và số đo đang bị giấu ở bước Dự đoán thì phát lại cũng không làm lộ.

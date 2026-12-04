@@ -90,6 +90,13 @@
     accent-color: var(--color-accent);
   }
 
+  /* Thanh trượt mảnh 16px rất khó bấm trúng bằng ngón tay: nới vùng chạm, giữ nguyên nét vẽ. */
+  @media (pointer: coarse) {
+    input[type='range'] {
+      min-height: 2.75rem;
+    }
+  }
+
   svg text {
     font-family: var(--font-sans);
   }

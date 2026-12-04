@@ -19,6 +19,7 @@ export const CONSTRUCTION_TYPES = [
   'angle',
   'area',
   'sum',
+  'ratio',
 ] as const
 export type ConstructionType = (typeof CONSTRUCTION_TYPES)[number]
 
@@ -55,6 +56,8 @@ const RULES: Record<ConstructionType, Rule> = {
   angle: { output: 'measure', min: 3, max: 3, accepts: POINTS },
   area: { output: 'measure', min: 1, max: 1, accepts: [['polygon']] },
   sum: { output: 'measure', min: 2, max: 8, accepts: [['measure']] },
+  /** Số đo thứ nhất chia cho số đo thứ hai. */
+  ratio: { output: 'measure', min: 2, max: 2, accepts: [['measure']] },
 }
 
 interface StepLike {
@@ -118,6 +121,7 @@ function optionProblem({ id, type, inputs, options }: StepLike): string | undefi
     case 'point':
     case 'pointOn':
     case 'sum':
+    case 'ratio':
       return Number.isFinite(options.x) && Number.isFinite(options.y)
         ? undefined
         : `${name} cần toạ độ x, y là số.`

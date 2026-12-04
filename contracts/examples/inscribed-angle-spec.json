@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "title": "Góc nội tiếp có đổi khi đỉnh chạy trên đường tròn không?",
+  "description": "Kéo đỉnh M trên đường tròn và so sánh góc nội tiếp với góc ở tâm.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Góc ở tâm, góc nội tiếp",
+  "tags": [
+    "đường tròn",
+    "góc nội tiếp",
+    "góc ở tâm"
+  ],
+  "scene": {
+    "engine": "geometry2d",
+    "viewport": {
+      "xMin": -6,
+      "xMax": 6,
+      "yMin": -4,
+      "yMax": 4
+    },
+    "showGrid": false,
+    "snapToGrid": false,
+    "construction": [
+      {
+        "id": "O",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 0,
+          "y": 0
+        },
+        "locked": true
+      },
+      {
+        "id": "c",
+        "type": "circle",
+        "inputs": [
+          "O"
+        ],
+        "options": {
+          "radius": 3
+        },
+        "locked": false
+      },
+      {
+        "id": "A",
+        "type": "pointOn",
+        "inputs": [
+          "c"
+        ],
+        "options": {
+          "x": -2.6,
+          "y": -1.5
+        },
+        "locked": false
+      },
+      {
+        "id": "B",
+        "type": "pointOn",
+        "inputs": [
+          "c"
+        ],
+        "options": {
+          "x": 2.6,
+          "y": -1.5
+        },
+        "locked": false
+      },
+      {
+        "id": "M",
+        "type": "pointOn",
+        "inputs": [
+          "c"
+        ],
+        "options": {
+          "x": 0.8,
+          "y": 2.9
+        },
+        "locked": false
+      },
+      {
+        "id": "MA",
+        "type": "segment",
+        "inputs": [
+          "M",
+          "A"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "MB",
+        "type": "segment",
+        "inputs": [
+          "M",
+          "B"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "OA",
+        "type": "segment",
+        "inputs": [
+          "O",
+          "A"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "OB",
+        "type": "segment",
+        "inputs": [
+          "O",
+          "B"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "gocM",
+        "type": "angle",
+        "inputs": [
+          "A",
+          "M",
+          "B"
+        ],
+        "options": {},
+        "label": "AMB",
+        "locked": false
+      },
+      {
+        "id": "gocO",
+        "type": "angle",
+        "inputs": [
+          "A",
+          "O",
+          "B"
+        ],
+        "options": {},
+        "label": "AOB",
+        "locked": false
+      }
+    ]
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "A, B, M nằm trên đường tròn tâm O. Ta kéo M chạy dọc cung lớn AB.",
+      "question": {
+        "id": "predictAngle",
+        "prompt": "Số đo góc AMB sẽ",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "middle",
+            "label": "Lớn nhất khi M ở chính giữa cung"
+          },
+          {
+            "id": "near",
+            "label": "Càng gần A thì càng nhỏ"
+          },
+          {
+            "id": "same",
+            "label": "Không đổi"
+          }
+        ],
+        "expectedAnswer": "same"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo M dọc cung lớn AB và theo dõi góc AMB. Sau đó kéo B để đổi cung AB; mỗi lần, ghi lại hai góc để so sánh.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 4
+      }
+    },
+    "observe": {
+      "prompt": "Kéo B sao cho góc ở tâm AOB bằng 90°, để M trên cung lớn AB.",
+      "question": {
+        "id": "observeHalf",
+        "prompt": "Góc nội tiếp AMB bằng bao nhiêu độ?",
+        "type": "numeric",
+        "unit": "°",
+        "expectedAnswer": {
+          "value": 45,
+          "tolerance": 1
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Dùng quy luật vừa tìm được.",
+      "question": {
+        "id": "concludeDiameter",
+        "prompt": "Nếu AB là đường kính thì góc nội tiếp AMB bằng bao nhiêu độ?",
+        "type": "numeric",
+        "unit": "°",
+        "expectedAnswer": {
+          "value": 90,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Góc nội tiếp bằng nửa góc ở tâm cùng chắn một cung, nên các góc nội tiếp cùng chắn một cung thì bằng nhau. Góc nội tiếp chắn nửa đường tròn là góc vuông. Khi M sang cung nhỏ AB, góc AMB chắn cung còn lại nên số đo của nó thay đổi."
+    }
+  }
+}

@@ -2,8 +2,10 @@ import type { ExperimentSpec } from './experiment-spec.ts'
 import { BALANCE_SPEC, PYTHAGORAS_SPEC, SQUARE_OF_SUM_SPEC } from './fixtures-algebra.ts'
 import { COIN_SPEC, DICE_SPEC, MISLEADING_CHART_SPEC } from './fixtures-data.ts'
 import {
+  INSCRIBED_ANGLE_SPEC,
   MIDLINE_SPEC,
   SAME_PERIMETER_SPEC,
+  SINE_RATIO_SPEC,
   TRIANGLE_ANGLE_SUM_SPEC,
 } from './fixtures-geometry.ts'
 import {
@@ -336,6 +338,92 @@ export const QUADRATIC_FUNCTION_SPEC: ExperimentSpec = {
   },
 }
 
+/**
+ * Lớp 9 — Hệ hai phương trình bậc nhất hai ẩn.
+ *
+ * Ý tưởng sư phạm: số nghiệm của hệ là số điểm chung của hai đường thẳng. Học
+ * sinh tự tìm ra ba trường hợp cắt nhau, song song, trùng nhau.
+ */
+export const LINEAR_SYSTEM_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Hệ hai phương trình có mấy nghiệm?',
+  description: 'Xoay và dời một đường thẳng để xem hai đường thẳng có mấy điểm chung.',
+  grade: 9,
+  curriculumRef: 'Toán 9 - Hệ hai phương trình bậc nhất hai ẩn',
+  tags: ['hệ phương trình', 'đồ thị', 'giao điểm'],
+  scene: {
+    engine: 'graph2d',
+    viewport: { xMin: -6, xMax: 6, yMin: -6, yMax: 8 },
+    showGrid: true,
+    showAxes: true,
+    functions: [
+      {
+        id: 'coDinh',
+        expression: '2*x - 1',
+        label: 'y = 2x − 1',
+        color: '#2563eb',
+        visible: true,
+        trace: false,
+      },
+      {
+        id: 'thayDoi',
+        expression: 'a*x + b',
+        label: 'y = ax + b',
+        color: '#ea580c',
+        visible: true,
+        trace: false,
+      },
+    ],
+    markedPoints: [],
+    showIntersections: true,
+  },
+  parameters: [
+    { kind: 'number', key: 'a', label: 'Hệ số a', min: -3, max: 3, step: 1, defaultValue: -2 },
+    { kind: 'number', key: 'b', label: 'Hệ số b', min: -4, max: 6, step: 1, defaultValue: 2 },
+  ],
+  steps: {
+    predict: {
+      prompt: 'Mỗi phương trình của hệ là một đường thẳng trên mặt phẳng toạ độ.',
+      question: {
+        id: 'predictSolutions',
+        type: 'multipleChoice',
+        prompt: 'Hệ gồm y = 2x − 1 và y = 2x + 3 có bao nhiêu nghiệm?',
+        options: [
+          { id: 'none', label: 'Không có nghiệm nào' },
+          { id: 'one', label: 'Đúng một nghiệm' },
+          { id: 'many', label: 'Vô số nghiệm' },
+        ],
+        expectedAnswer: 'none',
+      },
+    },
+    experiment: {
+      prompt:
+        'Đổi a và b. Tìm lúc hai đường thẳng cắt nhau, song song và trùng nhau; ghi lại từng trường hợp.',
+      gate: { type: 'parametersTouched', keys: ['a', 'b'] },
+    },
+    observe: {
+      prompt: 'Đặt a = −1 và b = 5.',
+      question: {
+        id: 'observeX',
+        type: 'numeric',
+        prompt: 'Hai đường thẳng cắt nhau tại điểm có hoành độ bằng bao nhiêu?',
+        expectedAnswer: { value: 2, tolerance: 0 },
+      },
+    },
+    conclude: {
+      prompt: 'Giải hệ gồm y = 2x − 1 và y = −x + 8 mà không cần vẽ.',
+      question: {
+        id: 'concludeY',
+        type: 'numeric',
+        prompt: 'Giá trị của y là',
+        expectedAnswer: { value: 5, tolerance: 0 },
+      },
+      explanation:
+        'Nghiệm của hệ là toạ độ điểm chung của hai đường thẳng. Khác hệ số góc thì cắt nhau tại một điểm: hệ có một nghiệm. Cùng hệ số góc mà khác tung độ gốc thì song song: hệ vô nghiệm. Trùng nhau thì hệ có vô số nghiệm.',
+    },
+  },
+}
+
 /** Toàn bộ bài mẫu, dùng cho thư viện bài và cho kiểm thử. */
 export const SAMPLE_SPECS = [
   // Lớp 6
@@ -355,4 +443,8 @@ export const SAMPLE_SPECS = [
   PYTHAGORAS_SPEC,
   BALANCE_SPEC,
   DICE_SPEC,
+  // Lớp 9
+  LINEAR_SYSTEM_SPEC,
+  INSCRIBED_ANGLE_SPEC,
+  SINE_RATIO_SPEC,
 ] as const

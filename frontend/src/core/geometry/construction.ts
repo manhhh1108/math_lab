@@ -10,7 +10,7 @@ import {
 import { DependencyGraph } from './DependencyGraph.ts'
 import { angleAt, distance, polygonArea } from './measure.ts'
 
-export type MeasureUnit = 'length' | 'angle' | 'area'
+export type MeasureUnit = 'length' | 'angle' | 'area' | 'ratio'
 
 export type GeometryValue =
   | ({ kind: 'point' } & Point2D)
@@ -164,6 +164,13 @@ export class GeometryModel {
           amount: measures.reduce((total, { amount }) => total + amount, 0),
           at: home,
         }
+      }
+      case 'ratio': {
+        const [top, bottom] = inputs as ValueOf<'measure'>[]
+        // Mẫu bằng 0 thì tỉ số không xác định; nhãn tự ẩn như mọi đối tượng `null`.
+        return bottom!.amount < EPSILON
+          ? null
+          : { kind: 'measure', unit: 'ratio', amount: top!.amount / bottom!.amount, at: home }
       }
     }
   }

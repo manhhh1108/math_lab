@@ -64,7 +64,7 @@ export function svgText(
 export function button(label: string, onClick: () => void): HTMLButtonElement {
   const element = html(
     'button',
-    'rounded-lg border border-[#cbd4f2] bg-white px-3 py-2 text-sm font-medium text-[#2b2350] enabled:hover:border-[#5b3fc4] disabled:opacity-40 aria-pressed:border-[#5b3fc4] aria-pressed:bg-[#5b3fc4] aria-pressed:text-white',
+    'min-h-11 rounded-lg border border-[#cbd4f2] bg-white px-3 py-2 text-sm font-medium text-[#2b2350] enabled:hover:border-[#5b3fc4] disabled:opacity-40 aria-pressed:border-[#5b3fc4] aria-pressed:bg-[#5b3fc4] aria-pressed:text-white',
     label,
   )
   element.type = 'button'

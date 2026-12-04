@@ -41,6 +41,11 @@ export interface EngineAdapter<TSpec = unknown, TSnapshot = unknown> {
   onInteraction?(listener: () => void): void
   /** Số đo của lần thử hiện tại, để ghi vào nhật ký thử nghiệm. */
   measure?(): Measurement[]
+  /**
+   * Chỉ hiện `count` bước dựng đầu tiên; `null` là hiện cả hình. Chỉ engine có
+   * kịch bản dựng hình mới cài.
+   */
+  showSteps?(count: number | null): void
 }
 
 /** Hàm tải lười một adapter – đăng ký trong bảng ánh xạ theo `engine`. */
