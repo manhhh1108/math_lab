@@ -90,7 +90,7 @@
       }
     },
     "observe": {
-      "prompt": "Hãy đọc giá trị b trên thanh trượt và nhìn giao điểm với trục Oy.",
+      "prompt": "Đặt b = 2,5 rồi nhìn giao điểm của đồ thị với trục Oy.",
       "question": {
         "id": "observeIntercept",
         "prompt": "Khi b = 2,5 thì đồ thị cắt trục Oy tại điểm có tung độ bằng bao nhiêu?",

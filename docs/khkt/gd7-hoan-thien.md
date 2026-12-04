@@ -2,7 +2,7 @@
 
 ## Câu 1: Sản phẩm đã có bao nhiêu bài, phủ những phần nào của chương trình?
 
-Có 18 bài mẫu: lớp 6 có 3 bài, lớp 7 có 4 bài, lớp 8 có 6 bài, lớp 9 có 5 bài. Các bài dùng đủ 6 loại mô phỏng: đồ thị, hình phẳng, hình không gian, thống kê, xác suất và đại số. Mỗi bài nhắm vào một hiểu lầm hay gặp, ví dụ "(a + b)² = a² + b²" hay "tam giác to hơn thì tổng ba góc lớn hơn".
+Có 19 bài mẫu: lớp 6 có 3 bài, lớp 7 có 4 bài, lớp 8 có 7 bài, lớp 9 có 5 bài. Các bài dùng đủ 6 loại mô phỏng: đồ thị, hình phẳng, hình không gian, thống kê, xác suất và đại số. Mỗi bài nhắm vào một hiểu lầm hay gặp, ví dụ "(a + b)² = a² + b²" hay "tam giác to hơn thì tổng ba góc lớn hơn".
 
 Tất cả bài do nhóm tự soạn, không dịch từ nguồn nào. Một bài kiểm tra tự động bảo đảm khối lớp nào cũng có ít nhất hai bài.
 

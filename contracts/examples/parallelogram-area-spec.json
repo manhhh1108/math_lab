@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "title": "Cạnh bên dài ra, diện tích hình bình hành có tăng không?",
+  "description": "Kéo đỉnh D để làm nghiêng hình bình hành và theo dõi diện tích.",
+  "grade": 6,
+  "curriculumRef": "Toán 6 - Chu vi và diện tích hình bình hành",
+  "tags": [
+    "hình bình hành",
+    "diện tích",
+    "chiều cao"
+  ],
+  "scene": {
+    "engine": "geometry2d",
+    "viewport": {
+      "xMin": -1,
+      "xMax": 11,
+      "yMin": -1,
+      "yMax": 8
+    },
+    "showGrid": true,
+    "snapToGrid": true,
+    "construction": [
+      {
+        "id": "A",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 1,
+          "y": 1
+        },
+        "locked": true
+      },
+      {
+        "id": "B",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 6,
+          "y": 1
+        },
+        "locked": true
+      },
+      {
+        "id": "D",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 2,
+          "y": 5
+        },
+        "locked": false
+      },
+      {
+        "id": "day",
+        "type": "line",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "canhAD",
+        "type": "segment",
+        "inputs": [
+          "A",
+          "D"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "tren",
+        "type": "parallel",
+        "inputs": [
+          "day",
+          "D"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "ben",
+        "type": "parallel",
+        "inputs": [
+          "canhAD",
+          "B"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "C",
+        "type": "intersection",
+        "inputs": [
+          "tren",
+          "ben"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "ABCD",
+        "type": "polygon",
+        "inputs": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "cao",
+        "type": "perpendicular",
+        "inputs": [
+          "day",
+          "C"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "H",
+        "type": "intersection",
+        "inputs": [
+          "day",
+          "cao"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "doDaiAB",
+        "type": "distance",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "options": {},
+        "label": "AB",
+        "locked": false
+      },
+      {
+        "id": "doDaiAD",
+        "type": "distance",
+        "inputs": [
+          "A",
+          "D"
+        ],
+        "options": {},
+        "label": "AD",
+        "locked": false
+      },
+      {
+        "id": "doDaiCH",
+        "type": "distance",
+        "inputs": [
+          "C",
+          "H"
+        ],
+        "options": {},
+        "label": "CH",
+        "locked": false
+      },
+      {
+        "id": "dienTich",
+        "type": "area",
+        "inputs": [
+          "ABCD"
+        ],
+        "options": {
+          "x": 0,
+          "y": 7.2
+        },
+        "label": "S",
+        "locked": false
+      }
+    ]
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "Hình bình hành ABCD có đáy AB = 5 cm và chiều cao CH = 4 cm. Ta kéo đỉnh D sang phải theo hàng ngang của lưới: cạnh AD dài ra, hình nghiêng đi, còn chiều cao vẫn là 4 cm.",
+      "question": {
+        "id": "predictArea",
+        "prompt": "Diện tích hình bình hành sẽ",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "bigger",
+            "label": "Tăng lên, vì cạnh AD dài ra"
+          },
+          {
+            "id": "smaller",
+            "label": "Giảm đi, vì hình bị ép dẹp"
+          },
+          {
+            "id": "same",
+            "label": "Không đổi"
+          }
+        ],
+        "expectedAnswer": "same"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo D sang trái, sang phải trên cùng một hàng ngang và theo dõi diện tích. Sau đó kéo D lên cao hoặc xuống thấp để đổi chiều cao. Số S trên hình là diện tích (cm²). Mỗi lần, ghi lại AD, CH và S.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 4
+      }
+    },
+    "observe": {
+      "prompt": "Kéo D sao cho chiều cao CH = 3 cm.",
+      "question": {
+        "id": "observeArea",
+        "prompt": "Diện tích hình bình hành bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 15,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Một mảnh vườn hình bình hành có hai cạnh dài 8 m và 5 m. Chiều cao ứng với cạnh 8 m là 4 m.",
+      "question": {
+        "id": "concludeGarden",
+        "prompt": "Diện tích mảnh vườn bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "m²",
+        "expectedAnswer": {
+          "value": 32,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Diện tích hình bình hành bằng độ dài đáy nhân với chiều cao tương ứng, không phải tích hai cạnh kề. Khi D chạy ngang, đáy và chiều cao giữ nguyên nên diện tích không đổi dù cạnh AD dài ra. Cắt hình tam giác ở một đầu rồi ghép sang đầu kia, ta được hình chữ nhật có cùng đáy và chiều cao. Mảnh vườn có diện tích 8 × 4 = 32 m², không phải 8 × 5 = 40 m²."
+    }
+  }
+}

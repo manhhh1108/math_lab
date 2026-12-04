@@ -132,7 +132,7 @@ export const PYTHAGORAS_SPEC: ExperimentSpec = {
       question: {
         id: 'concludeLadder',
         type: 'numeric',
-        prompt: 'Đầu thang cao bao nhiêu mét?',
+        prompt: 'Đầu thang cách mặt đất bao nhiêu mét?',
         unit: 'm',
         expectedAnswer: { value: 4, tolerance: 0 },
       },

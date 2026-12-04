@@ -270,7 +270,7 @@ export const SAME_PERIMETER_SPEC: ExperimentSpec = {
         id: 'concludeShape',
         type: 'text',
         prompt:
-          'Hình chữ nhật có chu vi 20 cm mà diện tích lớn nhất là hình gì, hai cạnh của nó dài bao nhiêu?',
+          'Hình chữ nhật có chu vi 20 cm mà diện tích lớn nhất là hình gì, mỗi cạnh của nó dài bao nhiêu xăng-ti-mét?',
         maxLength: 500,
         expectedAnswer: { keywords: ['hình vuông', 'vuông', '5'] },
       },
@@ -281,6 +281,106 @@ export const SAME_PERIMETER_SPEC: ExperimentSpec = {
 }
 
 const fixed = { options: {}, locked: false } as const
+
+/**
+ * Lớp 6 — Diện tích hình bình hành.
+ *
+ * Ý tưởng sư phạm: học sinh hay lấy tích hai cạnh kề làm diện tích, như với hình
+ * chữ nhật. Kéo D theo hàng ngang thì cạnh AD dài ra thấy rõ mà diện tích đứng
+ * yên, vì đáy và chiều cao không đổi.
+ *
+ * A, B bị khoá để đáy luôn dài 5 cm. C không kéo được: nó là giao của hai đường
+ * song song nên ABCD luôn là hình bình hành, học sinh không phải tự giữ hình.
+ *
+ * Chiều cao hạ từ C chứ không từ D: nhãn số đo của một đoạn nằm ở trung điểm của
+ * nó, hạ từ D thì nhãn DK đè lên nhãn AD. Nhãn diện tích ghi ngắn là S để không
+ * chạm nhãn AD trên màn hình điện thoại.
+ */
+export const PARALLELOGRAM_AREA_SPEC: ExperimentSpec = {
+  schemaVersion: 1,
+  title: 'Cạnh bên dài ra, diện tích hình bình hành có tăng không?',
+  description: 'Kéo đỉnh D để làm nghiêng hình bình hành và theo dõi diện tích.',
+  grade: 6,
+  curriculumRef: 'Toán 6 - Chu vi và diện tích hình bình hành',
+  tags: ['hình bình hành', 'diện tích', 'chiều cao'],
+  scene: {
+    engine: 'geometry2d',
+    viewport: { xMin: -1, xMax: 11, yMin: -1, yMax: 8 },
+    showGrid: true,
+    // Hút về mắt lưới: chiều cao luôn là số nguyên, học sinh nhân nhẩm được.
+    snapToGrid: true,
+    construction: [
+      { id: 'A', type: 'point', inputs: [], options: { x: 1, y: 1 }, locked: true },
+      { id: 'B', type: 'point', inputs: [], options: { x: 6, y: 1 }, locked: true },
+      { id: 'D', type: 'point', inputs: [], options: { x: 2, y: 5 }, locked: false },
+      { id: 'day', type: 'line', inputs: ['A', 'B'], ...fixed },
+      { id: 'canhAD', type: 'segment', inputs: ['A', 'D'], ...fixed },
+      { id: 'tren', type: 'parallel', inputs: ['day', 'D'], ...fixed },
+      { id: 'ben', type: 'parallel', inputs: ['canhAD', 'B'], ...fixed },
+      { id: 'C', type: 'intersection', inputs: ['tren', 'ben'], ...fixed },
+      { id: 'ABCD', type: 'polygon', inputs: ['A', 'B', 'C', 'D'], ...fixed },
+      { id: 'cao', type: 'perpendicular', inputs: ['day', 'C'], ...fixed },
+      { id: 'H', type: 'intersection', inputs: ['day', 'cao'], ...fixed },
+      { id: 'doDaiAB', type: 'distance', inputs: ['A', 'B'], label: 'AB', ...fixed },
+      { id: 'doDaiAD', type: 'distance', inputs: ['A', 'D'], label: 'AD', ...fixed },
+      { id: 'doDaiCH', type: 'distance', inputs: ['C', 'H'], label: 'CH', ...fixed },
+      {
+        id: 'dienTich',
+        type: 'area',
+        inputs: ['ABCD'],
+        options: { x: 0, y: 7.2 },
+        label: 'S',
+        locked: false,
+      },
+    ],
+  },
+  parameters: [],
+  steps: {
+    predict: {
+      prompt:
+        'Hình bình hành ABCD có đáy AB = 5 cm và chiều cao CH = 4 cm. Ta kéo đỉnh D sang phải theo hàng ngang của lưới: cạnh AD dài ra, hình nghiêng đi, còn chiều cao vẫn là 4 cm.',
+      question: {
+        id: 'predictArea',
+        type: 'multipleChoice',
+        prompt: 'Diện tích hình bình hành sẽ',
+        options: [
+          { id: 'bigger', label: 'Tăng lên, vì cạnh AD dài ra' },
+          { id: 'smaller', label: 'Giảm đi, vì hình bị ép dẹp' },
+          { id: 'same', label: 'Không đổi' },
+        ],
+        expectedAnswer: 'same',
+      },
+    },
+    experiment: {
+      prompt:
+        'Kéo D sang trái, sang phải trên cùng một hàng ngang và theo dõi diện tích. Sau đó kéo D lên cao hoặc xuống thấp để đổi chiều cao. Số S trên hình là diện tích (cm²). Mỗi lần, ghi lại AD, CH và S.',
+      gate: { type: 'minInteractions', count: 4 },
+    },
+    observe: {
+      prompt: 'Kéo D sao cho chiều cao CH = 3 cm.',
+      question: {
+        id: 'observeArea',
+        type: 'numeric',
+        prompt: 'Diện tích hình bình hành bằng bao nhiêu?',
+        unit: 'cm²',
+        expectedAnswer: { value: 15, tolerance: 0 },
+      },
+    },
+    conclude: {
+      prompt:
+        'Một mảnh vườn hình bình hành có hai cạnh dài 8 m và 5 m. Chiều cao ứng với cạnh 8 m là 4 m.',
+      question: {
+        id: 'concludeGarden',
+        type: 'numeric',
+        prompt: 'Diện tích mảnh vườn bằng bao nhiêu?',
+        unit: 'm²',
+        expectedAnswer: { value: 32, tolerance: 0 },
+      },
+      explanation:
+        'Diện tích hình bình hành bằng độ dài đáy nhân với chiều cao tương ứng, không phải tích hai cạnh kề. Khi D chạy ngang, đáy và chiều cao giữ nguyên nên diện tích không đổi dù cạnh AD dài ra. Cắt hình tam giác ở một đầu rồi ghép sang đầu kia, ta được hình chữ nhật có cùng đáy và chiều cao. Mảnh vườn có diện tích 8 × 4 = 32 m², không phải 8 × 5 = 40 m².',
+    },
+  },
+}
 
 /**
  * Lớp 9 — Góc nội tiếp và góc ở tâm.

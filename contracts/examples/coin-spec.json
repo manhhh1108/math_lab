@@ -48,7 +48,7 @@
           },
           {
             "id": "anything",
-            "label": "Hoàn toàn ngẫu nhiên, 0 tới 10 đều như nhau"
+            "label": "Số nào từ 0 tới 10 cũng dễ xảy ra như nhau"
           }
         ],
         "expectedAnswer": "around"
@@ -62,7 +62,7 @@
       }
     },
     "observe": {
-      "prompt": "Tung một lượt thật dài: 1.000 lần.",
+      "prompt": "Tung một lượt thật dài: 1.000 lần. Tần số tương đối trên hình chính là xác suất thực nghiệm trong sách.",
       "question": {
         "id": "observeLongRun",
         "prompt": "Tần số tương đối của mặt ngửa gần với bao nhiêu phần trăm?",
@@ -78,7 +78,7 @@
       "prompt": "So lại hai điều em vừa thấy: 10 lần tung và 1.000 lần tung.",
       "question": {
         "id": "concludeStability",
-        "prompt": "Vì sao tung 10 lần thì số lần ngửa hay khác 5, mà tung 1.000 lần lại luôn gần một nửa?",
+        "prompt": "Vì sao tung 10 lần thì số lần ngửa hay khác 5, mà tung 1.000 lần lại gần một nửa?",
         "type": "text",
         "maxLength": 500,
         "expectedAnswer": {
@@ -91,7 +91,7 @@
           ]
         }
       },
-      "explanation": "\"Khả năng một nửa\" nói về xu hướng khi tung rất nhiều lần, không hứa hẹn gì cho 10 lần. Tung ít thì kết quả nhảy loạn: 3 ngửa hay 7 ngửa đều rất thường gặp. Tung càng nhiều, tần số tương đối càng bám sát một nửa — nhưng gần như không bao giờ bằng đúng một nửa."
+      "explanation": "\"Khả năng một nửa\" nói về xu hướng khi tung rất nhiều lần, không hứa hẹn gì cho 10 lần. Tung ít thì kết quả nhảy loạn: 3 ngửa hay 7 ngửa đều khá thường gặp. Tung càng nhiều, tần số tương đối càng bám sát một nửa, nhưng hiếm khi bằng đúng một nửa."
     }
   }
 }

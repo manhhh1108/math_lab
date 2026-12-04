@@ -4,9 +4,9 @@ import type { ExperimentSpec } from './experiment-spec.ts'
 export const DICE_SPEC: ExperimentSpec = {
   schemaVersion: 1,
   title: 'Gieo xúc xắc 10.000 lần',
-  description: 'Gieo càng nhiều lần thì tần số của mỗi mặt thay đổi thế nào?',
+  description: 'Gieo càng nhiều lần thì tần số tương đối của mỗi mặt thay đổi thế nào?',
   grade: 8,
-  curriculumRef: 'Toán 8 - Xác suất thực nghiệm và xác suất lý thuyết',
+  curriculumRef: 'Toán 8 - Mối liên hệ giữa xác suất thực nghiệm và xác suất',
   tags: ['xác suất', 'xúc xắc', 'tần số'],
   // Không đặt seed: mỗi em có kết quả riêng, so với bạn mới thấy được quy luật chung.
   scene: {
@@ -35,11 +35,11 @@ export const DICE_SPEC: ExperimentSpec = {
     },
     experiment: {
       prompt:
-        'Gieo 10 lần, 100 lần rồi 1.000 lần. Mỗi lần, ghi lại để so sánh. Chạm vào cột của mặt 6 để xem đường tần số của nó.',
+        'Gieo 10 lần, 100 lần rồi 1.000 lần. Sau mỗi lượt, ghi lại để so sánh. Chạm vào cột của mặt 6 để xem đường tần số của nó.',
       gate: { type: 'minInteractions', count: 5 },
     },
     observe: {
-      prompt: 'Gieo ít nhất 1.000 lần rồi đọc tần số của mặt 6.',
+      prompt: 'Gieo ít nhất 1.000 lần rồi đọc tần số tương đối của mặt 6. Trong sách, số này còn gọi là xác suất thực nghiệm.',
       question: {
         id: 'observeFrequency',
         type: 'numeric',
@@ -181,7 +181,7 @@ export const COIN_SPEC: ExperimentSpec = {
           { id: 'exactly', label: 'Luôn đúng bằng 5' },
           { id: 'around', label: 'Thường quanh 5 nhưng hay khác 5' },
           { id: 'never', label: 'Không bao giờ bằng 5' },
-          { id: 'anything', label: 'Hoàn toàn ngẫu nhiên, 0 tới 10 đều như nhau' },
+          { id: 'anything', label: 'Số nào từ 0 tới 10 cũng dễ xảy ra như nhau' },
         ],
         expectedAnswer: 'around',
       },
@@ -192,7 +192,7 @@ export const COIN_SPEC: ExperimentSpec = {
       gate: { type: 'minInteractions', count: 5 },
     },
     observe: {
-      prompt: 'Tung một lượt thật dài: 1.000 lần.',
+      prompt: 'Tung một lượt thật dài: 1.000 lần. Tần số tương đối trên hình chính là xác suất thực nghiệm trong sách.',
       question: {
         id: 'observeLongRun',
         type: 'numeric',
@@ -207,14 +207,14 @@ export const COIN_SPEC: ExperimentSpec = {
         id: 'concludeStability',
         type: 'text',
         prompt:
-          'Vì sao tung 10 lần thì số lần ngửa hay khác 5, mà tung 1.000 lần lại luôn gần một nửa?',
+          'Vì sao tung 10 lần thì số lần ngửa hay khác 5, mà tung 1.000 lần lại gần một nửa?',
         maxLength: 500,
         expectedAnswer: {
           keywords: ['ít lần', 'nhiều lần', 'dao động', 'gần', 'một nửa'],
         },
       },
       explanation:
-        '"Khả năng một nửa" nói về xu hướng khi tung rất nhiều lần, không hứa hẹn gì cho 10 lần. Tung ít thì kết quả nhảy loạn: 3 ngửa hay 7 ngửa đều rất thường gặp. Tung càng nhiều, tần số tương đối càng bám sát một nửa — nhưng gần như không bao giờ bằng đúng một nửa.',
+        '"Khả năng một nửa" nói về xu hướng khi tung rất nhiều lần, không hứa hẹn gì cho 10 lần. Tung ít thì kết quả nhảy loạn: 3 ngửa hay 7 ngửa đều khá thường gặp. Tung càng nhiều, tần số tương đối càng bám sát một nửa, nhưng hiếm khi bằng đúng một nửa.',
     },
   },
 }

@@ -35,6 +35,7 @@ import {
 } from '../src/contracts/fixtures-data.ts'
 import {
   MIDLINE_SPEC,
+  PARALLELOGRAM_AREA_SPEC,
   SAME_PERIMETER_SPEC,
   TRIANGLE_ANGLE_SUM_SPEC,
 } from '../src/contracts/fixtures-geometry.ts'
@@ -108,6 +109,10 @@ const EXAMPLES: { fileName: string; value: unknown }[] = [
   {
     fileName: 'same-perimeter-spec.json',
     value: ExperimentSpecSchema.parse(SAME_PERIMETER_SPEC),
+  },
+  {
+    fileName: 'parallelogram-area-spec.json',
+    value: ExperimentSpecSchema.parse(PARALLELOGRAM_AREA_SPEC),
   },
   {
     fileName: 'cuboid-net-spec.json',

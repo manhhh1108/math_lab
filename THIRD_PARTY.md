@@ -88,4 +88,4 @@ Toàn bộ các thành phần sau đây do nhóm phát triển **tự thiết k�
 5. **Trình tạo bài kéo-thả không cần code (`ExperimentBuilder`)**: Giao diện dành cho giáo viên và học sinh Việt Nam tự biên soạn, khóa đối tượng và cải biên (`Fork`) bài thí nghiệm.
 6. **Toàn bộ Hệ thống Backend Modular Monolith (Java 21 + Spring Boot 4)**: Xác thực JWT rotation, lưu trữ phiên bản bất biến `ExperimentVersion` (JSONB), giao bài – chấm điểm tự động, thống kê nhận thức sai lầm (`Analytics`) và đồng bộ tham số trình chiếu qua WebSocket STOMP.
 7. **Nhật ký thử nghiệm và dấu hiệu tư duy** (**GĐ5 ✔**): Ghi lại, so sánh các lần thử; gợi ý cho giáo viên nên hỏi thêm em nào, không tự chấm điểm tư duy.
-8. **Bộ học liệu mẫu Tiếng Việt (18 bài thí nghiệm, GĐ7 ✔)**: Tự biên soạn mới 100% bám sát yêu cầu cần đạt của Chương trình GDPT 2018 (lớp 6–9), không dịch hay trích dẫn bài từ Mathigon/GeoGebra.
+8. **Bộ học liệu mẫu Tiếng Việt (19 bài thí nghiệm, GĐ7 ✔)**: Tự biên soạn mới 100% bám sát yêu cầu cần đạt của Chương trình GDPT 2018 (lớp 6–9), không dịch hay trích dẫn bài từ Mathigon/GeoGebra.

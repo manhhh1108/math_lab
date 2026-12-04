@@ -4,6 +4,7 @@ import { COIN_SPEC, DICE_SPEC, MISLEADING_CHART_SPEC } from './fixtures-data.ts'
 import {
   INSCRIBED_ANGLE_SPEC,
   MIDLINE_SPEC,
+  PARALLELOGRAM_AREA_SPEC,
   SAME_PERIMETER_SPEC,
   SINE_RATIO_SPEC,
   TRIANGLE_ANGLE_SUM_SPEC,
@@ -15,8 +16,8 @@ import {
 } from './fixtures-solid.ts'
 
 /**
- * Ba bài mẫu `graph2d` của GĐ2, mỗi khối lớp một bài, bám yêu cầu cần đạt của
- * Chương trình GDPT 2018.
+ * Ba bài mẫu `graph2d` của GĐ2 (hai bài lớp 8, một bài lớp 9), bám yêu cầu cần
+ * đạt của Chương trình GDPT 2018.
  *
  * Các bài này là **nguồn sự thật dùng chung**: `npm run contracts:build` xuất
  * chúng ra `/contracts/examples`, và test của Backend nạp đúng những file đó.
@@ -24,7 +25,10 @@ import {
  */
 
 /**
- * Lớp 7 — Đại lượng tỉ lệ thuận, đồ thị hàm số y = ax.
+ * Lớp 8 — Đồ thị hàm số y = ax, trường hợp b = 0 của hàm số bậc nhất.
+ *
+ * Chương trình 2018 dạy mặt phẳng toạ độ và đồ thị hàm số ở lớp 8, không còn ở
+ * lớp 7 như chương trình cũ, nên bài này xếp vào lớp 8.
  *
  * Ý tưởng sư phạm: học sinh thường nghĩ "đổi a thì đường thẳng dịch lên xuống".
  * Bài này buộc các em đối chiếu dự đoán đó với thực tế là đường thẳng luôn
@@ -35,9 +39,9 @@ export const DIRECT_PROPORTION_SPEC: ExperimentSpec = {
   title: 'Đồ thị hàm số y = ax luôn đi qua điểm nào?',
   description:
     'Kéo thanh trượt a để quan sát đường thẳng y = ax xoay quanh một điểm cố định.',
-  grade: 7,
-  curriculumRef: 'Toán 7 - Đại lượng tỉ lệ thuận, đồ thị hàm số y = ax (a khác 0)',
-  tags: ['tỉ lệ thuận', 'đồ thị', 'hệ số'],
+  grade: 8,
+  curriculumRef: 'Toán 8 - Hàm số và đồ thị: đồ thị hàm số y = ax (a khác 0)',
+  tags: ['hàm số', 'đồ thị', 'hệ số'],
   scene: {
     engine: 'graph2d',
     viewport: { xMin: -6, xMax: 6, yMin: -6, yMax: 6 },
@@ -60,7 +64,7 @@ export const DIRECT_PROPORTION_SPEC: ExperimentSpec = {
     {
       kind: 'number',
       key: 'a',
-      label: 'Hệ số tỉ lệ a',
+      label: 'Hệ số a',
       min: -4,
       max: 4,
       step: 0.5,
@@ -197,7 +201,7 @@ export const LINEAR_FUNCTION_SPEC: ExperimentSpec = {
       },
     },
     observe: {
-      prompt: 'Hãy đọc giá trị b trên thanh trượt và nhìn giao điểm với trục Oy.',
+      prompt: 'Đặt b = 2,5 rồi nhìn giao điểm của đồ thị với trục Oy.',
       question: {
         id: 'observeIntercept',
         type: 'numeric',
@@ -333,7 +337,7 @@ export const QUADRATIC_FUNCTION_SPEC: ExperimentSpec = {
         },
       },
       explanation:
-        'Số giao điểm chính là số nghiệm của phương trình ax² = m. Với a > 0: m > 0 cho 2 nghiệm đối nhau, m = 0 cho đúng 1 nghiệm x = 0, còn m < 0 thì vô nghiệm vì ax² luôn không âm. Khi a < 0 mọi kết luận đảo ngược lại.',
+        'Số giao điểm chính là số nghiệm của phương trình ax² = m. Với a > 0: m > 0 cho 2 nghiệm đối nhau, m = 0 cho đúng 1 nghiệm x = 0, còn m < 0 thì vô nghiệm vì ax² luôn không âm. Với a < 0 thì ngược lại: m < 0 cho 2 nghiệm, m > 0 thì vô nghiệm.',
     },
   },
 }
@@ -428,9 +432,10 @@ export const LINEAR_SYSTEM_SPEC: ExperimentSpec = {
 export const SAMPLE_SPECS = [
   // Lớp 6
   SAME_PERIMETER_SPEC,
-  CUBOID_NET_SPEC,
+  PARALLELOGRAM_AREA_SPEC,
   COIN_SPEC,
-  // Lớp 7 trở lên
+  // Lớp 7 và lớp 8
+  CUBOID_NET_SPEC,
   DIRECT_PROPORTION_SPEC,
   LINEAR_FUNCTION_SPEC,
   QUADRATIC_FUNCTION_SPEC,

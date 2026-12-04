@@ -200,7 +200,7 @@
       "prompt": "Nhìn lại hình cho diện tích lớn nhất ấy.",
       "question": {
         "id": "concludeShape",
-        "prompt": "Hình chữ nhật có chu vi 20 cm mà diện tích lớn nhất là hình gì, hai cạnh của nó dài bao nhiêu?",
+        "prompt": "Hình chữ nhật có chu vi 20 cm mà diện tích lớn nhất là hình gì, mỗi cạnh của nó dài bao nhiêu xăng-ti-mét?",
         "type": "text",
         "maxLength": 500,
         "expectedAnswer": {

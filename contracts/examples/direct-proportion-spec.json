@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "title": "Đồ thị hàm số y = ax luôn đi qua điểm nào?",
   "description": "Kéo thanh trượt a để quan sát đường thẳng y = ax xoay quanh một điểm cố định.",
-  "grade": 7,
-  "curriculumRef": "Toán 7 - Đại lượng tỉ lệ thuận, đồ thị hàm số y = ax (a khác 0)",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Hàm số và đồ thị: đồ thị hàm số y = ax (a khác 0)",
   "tags": [
-    "tỉ lệ thuận",
+    "hàm số",
     "đồ thị",
     "hệ số"
   ],
@@ -42,7 +42,7 @@
   "parameters": [
     {
       "key": "a",
-      "label": "Hệ số tỉ lệ a",
+      "label": "Hệ số a",
       "kind": "number",
       "min": -4,
       "max": 4,

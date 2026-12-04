@@ -126,7 +126,7 @@
           ]
         }
       },
-      "explanation": "Số giao điểm chính là số nghiệm của phương trình ax² = m. Với a > 0: m > 0 cho 2 nghiệm đối nhau, m = 0 cho đúng 1 nghiệm x = 0, còn m < 0 thì vô nghiệm vì ax² luôn không âm. Khi a < 0 mọi kết luận đảo ngược lại."
+      "explanation": "Số giao điểm chính là số nghiệm của phương trình ax² = m. Với a > 0: m > 0 cho 2 nghiệm đối nhau, m = 0 cho đúng 1 nghiệm x = 0, còn m < 0 thì vô nghiệm vì ax² luôn không âm. Với a < 0 thì ngược lại: m < 0 cho 2 nghiệm, m > 0 thì vô nghiệm."
     }
   }
 }

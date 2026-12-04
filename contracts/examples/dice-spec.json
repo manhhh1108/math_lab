@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "title": "Gieo xúc xắc 10.000 lần",
-  "description": "Gieo càng nhiều lần thì tần số của mỗi mặt thay đổi thế nào?",
+  "description": "Gieo càng nhiều lần thì tần số tương đối của mỗi mặt thay đổi thế nào?",
   "grade": 8,
-  "curriculumRef": "Toán 8 - Xác suất thực nghiệm và xác suất lý thuyết",
+  "curriculumRef": "Toán 8 - Mối liên hệ giữa xác suất thực nghiệm và xác suất",
   "tags": [
     "xác suất",
     "xúc xắc",
@@ -71,14 +71,14 @@
       }
     },
     "experiment": {
-      "prompt": "Gieo 10 lần, 100 lần rồi 1.000 lần. Mỗi lần, ghi lại để so sánh. Chạm vào cột của mặt 6 để xem đường tần số của nó.",
+      "prompt": "Gieo 10 lần, 100 lần rồi 1.000 lần. Sau mỗi lượt, ghi lại để so sánh. Chạm vào cột của mặt 6 để xem đường tần số của nó.",
       "gate": {
         "type": "minInteractions",
         "count": 5
       }
     },
     "observe": {
-      "prompt": "Gieo ít nhất 1.000 lần rồi đọc tần số của mặt 6.",
+      "prompt": "Gieo ít nhất 1.000 lần rồi đọc tần số tương đối của mặt 6. Trong sách, số này còn gọi là xác suất thực nghiệm.",
       "question": {
         "id": "observeFrequency",
         "prompt": "Tần số tương đối của mặt 6 gần với bao nhiêu phần trăm?",

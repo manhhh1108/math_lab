@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ConstructionStep } from '../../contracts/index.ts'
+import { PARALLELOGRAM_AREA_SPEC } from '../../contracts/fixtures-geometry.ts'
 import { GeometryModel } from './construction.ts'
 
 const step = (
@@ -241,5 +242,40 @@ describe('GeometryModel', () => {
     model.reset()
     expectPoint(model, 'A', 0, 4)
     expectPoint(model, 'M', -1.5, 2)
+  })
+})
+
+describe('bài mẫu diện tích hình bình hành', () => {
+  const build = () => {
+    const { scene } = PARALLELOGRAM_AREA_SPEC
+    if (scene.engine !== 'geometry2d') throw new Error('sai loại mô phỏng')
+    return new GeometryModel(scene.construction)
+  }
+
+  it('kéo D theo hàng ngang thì cạnh bên dài ra mà diện tích không đổi', () => {
+    const model = build()
+    expectPoint(model, 'C', 7, 5)
+    expect(measured(model, 'dienTich')).toBeCloseTo(20)
+
+    model.drag('D', { x: 5, y: 5 })
+    expectPoint(model, 'C', 10, 5)
+    expect(measured(model, 'doDaiAD')).toBeCloseTo(Math.sqrt(32))
+    expect(measured(model, 'doDaiCH')).toBeCloseTo(4)
+    expect(measured(model, 'dienTich')).toBeCloseTo(20)
+  })
+
+  it('hạ chiều cao xuống 3 cm thì diện tích còn 15 cm², đúng đáp án bước Quan sát', () => {
+    const model = build()
+    model.drag('D', { x: 3, y: 4 })
+    expect(measured(model, 'doDaiCH')).toBeCloseTo(3)
+    expect(measured(model, 'dienTich')).toBeCloseTo(15)
+  })
+
+  it('A và B bị khoá nên đáy luôn dài 5 cm', () => {
+    const model = build()
+    expect(model.isDraggable('A')).toBe(false)
+    expect(model.isDraggable('B')).toBe(false)
+    expect(model.isDraggable('C')).toBe(false)
+    expect(model.isDraggable('D')).toBe(true)
   })
 })

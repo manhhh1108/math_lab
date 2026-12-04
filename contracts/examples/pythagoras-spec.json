@@ -109,7 +109,7 @@
       "prompt": "Một chiếc thang dài 5 m dựa vào tường, chân thang cách tường 3 m.",
       "question": {
         "id": "concludeLadder",
-        "prompt": "Đầu thang cao bao nhiêu mét?",
+        "prompt": "Đầu thang cách mặt đất bao nhiêu mét?",
         "type": "numeric",
         "unit": "m",
         "expectedAnswer": {

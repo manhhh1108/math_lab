@@ -42,7 +42,7 @@
   ],
   "steps": {
     "predict": {
-      "prompt": "Một hình lập phương có cạnh 2 cm. Ta kéo dài cạnh thành 4 cm.",
+      "prompt": "Một hình lập phương có cạnh 2 cm. Ta tăng cạnh lên thành 4 cm.",
       "question": {
         "id": "predictVolume",
         "prompt": "Thể tích mới gấp mấy lần thể tích cũ?",
@@ -103,7 +103,7 @@
           "tolerance": 0
         }
       },
-      "explanation": "Cạnh gấp k lần thì mỗi mặt gấp k² lần, còn thể tích gấp k³ lần, vì cả chiều dài, chiều rộng và chiều cao đều gấp k lần."
+      "explanation": "Cạnh gấp k lần thì diện tích mỗi mặt gấp k² lần, còn thể tích gấp k³ lần, vì cả chiều dài, chiều rộng và chiều cao đều gấp k lần."
     }
   }
 }

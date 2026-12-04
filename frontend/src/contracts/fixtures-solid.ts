@@ -43,7 +43,7 @@ export const CUBE_SCALING_SPEC: ExperimentSpec = {
   ],
   steps: {
     predict: {
-      prompt: 'Một hình lập phương có cạnh 2 cm. Ta kéo dài cạnh thành 4 cm.',
+      prompt: 'Một hình lập phương có cạnh 2 cm. Ta tăng cạnh lên thành 4 cm.',
       question: {
         id: 'predictVolume',
         type: 'multipleChoice',
@@ -82,7 +82,7 @@ export const CUBE_SCALING_SPEC: ExperimentSpec = {
         expectedAnswer: { value: 27, tolerance: 0 },
       },
       explanation:
-        'Cạnh gấp k lần thì mỗi mặt gấp k² lần, còn thể tích gấp k³ lần, vì cả chiều dài, chiều rộng và chiều cao đều gấp k lần.',
+        'Cạnh gấp k lần thì diện tích mỗi mặt gấp k² lần, còn thể tích gấp k³ lần, vì cả chiều dài, chiều rộng và chiều cao đều gấp k lần.',
     },
   },
 }
@@ -185,7 +185,10 @@ export const CYLINDER_NET_SPEC: ExperimentSpec = {
 }
 
 /**
- * Lớp 6 — Trải hộp chữ nhật để tự tìm ra công thức diện tích xung quanh.
+ * Lớp 7 — Trải hộp chữ nhật để tự tìm ra công thức diện tích xung quanh.
+ *
+ * Chương trình 2018 dạy hình hộp chữ nhật (diện tích xung quanh, thể tích) ở
+ * lớp 7; hình học lớp 6 chỉ có các hình phẳng.
  *
  * Ý tưởng sư phạm: học sinh thường học thuộc "Sxq = chu vi đáy × chiều cao" mà
  * không hiểu vì sao. Khi trải hộp ra, bốn mặt bên ghép lại thành **đúng một
@@ -200,8 +203,8 @@ export const CUBOID_NET_SPEC: ExperimentSpec = {
   title: 'Trải hộp chữ nhật: bốn mặt bên ghép thành hình gì?',
   description:
     'Mở hộp chữ nhật ra mặt phẳng để tìm công thức diện tích xung quanh.',
-  grade: 6,
-  curriculumRef: 'Toán 6 - Hình hộp chữ nhật, diện tích xung quanh và thể tích',
+  grade: 7,
+  curriculumRef: 'Toán 7 - Hình hộp chữ nhật và hình lập phương',
   tags: ['hình hộp chữ nhật', 'diện tích xung quanh', 'trải hình'],
   scene: {
     engine: 'solid3d',
