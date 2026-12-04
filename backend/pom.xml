@@ -49,6 +49,12 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
+		<!-- ADR-0004 §2.4: trình chiếu đồng bộ qua WebSocket STOMP. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
+
 		<!--
 			ADR-0004 §2.2. Dùng bộ mã hoá/giải mã JWT của Spring Security (Nimbus)
 			thay vì tự ghép thư viện riêng: nhờ vậy @PreAuthorize, Authentication
@@ -71,6 +77,15 @@
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>
 			<artifactId>spring-modulith-starter-core</artifactId>
+		</dependency>
+		<!--
+			Chỉ lấy phần API sự kiện (@ApplicationModuleListener), KHÔNG lấy
+			spring-modulith-starter-jpa: gói đó tự sinh bảng event_publication
+			nằm ngoài tầm kiểm soát của Flyway (ADR-0003 §2.2).
+		-->
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-events-api</artifactId>
 		</dependency>
 
 		<!-- ADR-0001: Backend kiểm tra ExperimentSpec bằng chính JSON Schema

@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -31,11 +32,13 @@ class SubmissionService {
 	private final CurrentUser currentUser;
 	private final Clock clock;
 	private final ContractSchema payloadSchema;
+	private final ApplicationEventPublisher events;
 
 	SubmissionService(SubmissionRepository submissions, AssignmentAccess assignments,
 			ExperimentCatalog experiments, CurrentUser currentUser, Clock clock,
-			ResourceLoader resourceLoader,
+			ApplicationEventPublisher events, ResourceLoader resourceLoader,
 			@Value("${mathlab.contracts.location}") String contractsLocation) {
+		this.events = events;
 		this.submissions = submissions;
 		this.assignments = assignments;
 		this.experiments = experiments;
@@ -59,9 +62,16 @@ class SubmissionService {
 		requireValid(payload);
 		GradingResult result = AutoGrader
 				.grade(experiments.specWithAnswers(assignment.experimentVersionId()), payload);
+		UUID studentId = currentUser.requireId();
 		try {
-			return Result.of(submissions.saveAndFlush(new Submission(assignmentId,
-					currentUser.requireId(), payload, result, now)));
+			Submission saved = submissions.saveAndFlush(
+					new Submission(assignmentId, studentId, payload, result, now));
+			// Phát sau khi đã lưu thành công. Bên nhận dùng
+			// @ApplicationModuleListener nên chỉ chạy khi giao dịch đã commit:
+			// không bao giờ báo "có bài mới" cho một bài bị cuốn ngược.
+			events.publishEvent(new SubmissionCreatedEvent(assignmentId, studentId,
+					result.predictionCorrect(), now));
+			return Result.of(saved);
 		}
 		catch (DataIntegrityViolationException exception) {
 			// Ràng buộc UNIQUE (bài, học sinh) chặn cả khi bấm nộp hai lần cùng lúc. Kiểm

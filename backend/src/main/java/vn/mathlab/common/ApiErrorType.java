@@ -19,6 +19,7 @@ public enum ApiErrorType {
 	UNAUTHENTICATED("unauthenticated", "Cần đăng nhập để tiếp tục"),
 	INVALID_REFRESH_TOKEN("invalid-refresh-token", "Phiên đăng nhập không còn hiệu lực"),
 	ACCESS_DENIED("access-denied", "Không có quyền thực hiện thao tác này"),
+	TOO_MANY_REQUESTS("too-many-requests", "Gọi quá nhiều lần trong thời gian ngắn"),
 	CONFLICT("conflict", "Dữ liệu đã bị thay đổi bởi thao tác khác"),
 	INTERNAL_ERROR("internal-error", "Lỗi không mong muốn ở máy chủ");
 

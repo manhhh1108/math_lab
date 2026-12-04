@@ -1,6 +1,9 @@
 package vn.mathlab.auth;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import javax.crypto.SecretKey;
@@ -21,8 +24,10 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import vn.mathlab.common.ProblemDetailSecurityHandler;
+import vn.mathlab.common.RateLimitFilter;
 
 /**
  * Chuỗi filter bảo mật của toàn hệ thống (ADR-0004 §2.2).
@@ -39,6 +44,8 @@ import vn.mathlab.common.ProblemDetailSecurityHandler;
 // test lát cắt ở module khác `@Import` được đúng chuỗi filter thật. Nếu không,
 // @WebMvcTest sẽ chạy mà không có bảo mật và cho cảm giác an toàn giả tạo.
 public class SecurityConfig {
+
+	private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
 	/** Thuật toán ký access token, dùng chung với {@link AccessTokenService}. */
 	static final MacAlgorithm JWS_ALGORITHM = MacAlgorithm.HS256;
@@ -59,8 +66,9 @@ public class SecurityConfig {
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder,
-			ProblemDetailSecurityHandler problemDetailHandler) throws Exception {
-		return http
+			ProblemDetailSecurityHandler problemDetailHandler,
+			ObjectProvider<RateLimitFilter> rateLimitFilter) throws Exception {
+		http
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -78,8 +86,22 @@ public class SecurityConfig {
 				// Bắt cả trường hợp yêu cầu không hề mang token.
 				.exceptionHandling(handling -> handling
 						.authenticationEntryPoint(problemDetailHandler)
-						.accessDeniedHandler(problemDetailHandler))
-				.build();
+						.accessDeniedHandler(problemDetailHandler));
+
+		// Đặt SAU khi JWT đã được giải mã: nhờ vậy bộ đếm theo tài khoản biết
+		// được ai đang gọi, thay vì gộp cả phòng máy vào một IP NAT.
+		//
+		// ObjectProvider vì các test lát cắt (@WebMvcTest) nạp SecurityConfig mà
+		// không có Redis. Thiếu bộ lọc thì ghi log cảnh báo chứ không im lặng:
+		// mất rate limit ngoài production là chuyện phải biết ngay.
+		RateLimitFilter filter = rateLimitFilter.getIfAvailable();
+		if (filter == null) {
+			log.warn("Không có RateLimitFilter: API đang chạy mà KHÔNG giới hạn tốc độ gọi.");
+		}
+		else {
+			http.addFilterAfter(filter, BearerTokenAuthenticationFilter.class);
+		}
+		return http.build();
 	}
 
 	@Bean
