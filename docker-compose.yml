@@ -52,6 +52,7 @@ services:
       MATHLAB_DB_USER: ${MATHLAB_DB_USER:-mathlab}
       MATHLAB_DB_PASSWORD: ${MATHLAB_DB_PASSWORD:-mathlab}
       MATHLAB_REDIS_HOST: redis
+      MATHLAB_TEACHER_CODE: ${MATHLAB_TEACHER_CODE:-giao-vien}
     ports:
       - "${MATHLAB_PORT:-8080}:8080"
     depends_on:

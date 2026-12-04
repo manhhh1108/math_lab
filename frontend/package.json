@@ -16,10 +16,13 @@
     "contracts:check": "tsx scripts/build-contracts.ts --check"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.0",
+    "@fontsource-variable/lexend": "^5.3.0",
     "jsxgraph": "^1.14.3",
     "mathjs": "^15.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -30,6 +33,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^29.1.1",

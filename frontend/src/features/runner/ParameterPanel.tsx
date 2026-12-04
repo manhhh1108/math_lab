@@ -1,6 +1,7 @@
 import type { Parameter } from '../../contracts/index.ts'
 import { useProperty } from '../../core/react/useProperty.ts'
 import type { ExperimentRunner } from '../../core/runner/ExperimentRunner.ts'
+import { inputClass } from '../ui.ts'
 
 /**
  * Bảng điều khiển tham số – các thanh trượt / công tắc học sinh kéo ở bước
@@ -21,9 +22,11 @@ export function ParameterPanel({
   return (
     <fieldset
       disabled={disabled}
-      className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 disabled:opacity-50 dark:border-slate-700"
+      className="flex flex-col gap-4 rounded-xl border border-rule bg-sheet p-5 disabled:opacity-50"
     >
-      <legend className="px-1 text-sm font-semibold">Tham số thí nghiệm</legend>
+      <legend className="float-left mb-1 w-full font-display text-lg font-semibold">
+        Thay đổi thử xem
+      </legend>
       {runner.spec.parameters.map((parameter) => (
         <ParameterControl
           key={parameter.key}
@@ -51,7 +54,7 @@ function ParameterControl({
         <div className="flex flex-col gap-1">
           <label htmlFor={controlId} className="flex justify-between text-sm">
             <span>{parameter.label}</span>
-            <span className="font-mono tabular-nums">
+            <span className="text-base font-semibold text-accent tabular-nums">
               {formatNumber(Number(value))}
               {parameter.unit ? ` ${parameter.unit}` : ''}
             </span>
@@ -72,7 +75,7 @@ function ParameterControl({
 
     case 'boolean':
       return (
-        <label htmlFor={controlId} className="flex items-center gap-2 text-sm">
+        <label htmlFor={controlId} className="flex items-center gap-3 text-sm">
           <input
             id={controlId}
             type="checkbox"
@@ -97,7 +100,7 @@ function ParameterControl({
             onChange={(event) =>
               runner.setParameter(parameter.key, event.target.value)
             }
-            className="rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600"
+            className={inputClass}
           >
             {parameter.options.map((option) => (
               <option key={option.value} value={option.value}>

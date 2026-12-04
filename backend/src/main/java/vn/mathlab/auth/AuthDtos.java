@@ -23,7 +23,8 @@ final class AuthDtos {
 	 * @param email       email đăng nhập
 	 * @param password    mật khẩu, tối thiểu 8 ký tự
 	 * @param fullName    họ tên hiển thị
-	 * @param role        vai trò đăng ký (GĐ2 cho tự chọn; GĐ4 sẽ siết bằng joinCode)
+	 * @param role        vai trò đăng ký
+	 * @param teacherCode bắt buộc khi đăng ký giáo viên
 	 */
 	record RegisterRequest(
 			@NotBlank(message = "Vui lòng nhập email.")
@@ -41,7 +42,9 @@ final class AuthDtos {
 			String fullName,
 
 			@Schema(description = "TEACHER hoặc STUDENT")
-			UserRole role) {
+			UserRole role,
+
+			String teacherCode) {
 	}
 
 	/**

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "title": "Gấp đôi cạnh hình lập phương",
+  "description": "Cạnh dài gấp đôi thì diện tích và thể tích lớn gấp mấy lần?",
+  "grade": 7,
+  "curriculumRef": "Toán 7 - Hình hộp chữ nhật và hình lập phương",
+  "tags": [
+    "hình lập phương",
+    "thể tích",
+    "hình không gian"
+  ],
+  "scene": {
+    "engine": "solid3d",
+    "solid": "cube",
+    "dimensions": {
+      "edge": 2
+    },
+    "allowNetAnimation": true,
+    "showMeasurements": true
+  },
+  "parameters": [
+    {
+      "key": "edge",
+      "label": "Cạnh hình lập phương",
+      "kind": "number",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "defaultValue": 2,
+      "unit": "cm"
+    },
+    {
+      "key": "unfold",
+      "label": "Trải hình",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Một hình lập phương có cạnh 2 cm. Ta kéo dài cạnh thành 4 cm.",
+      "question": {
+        "id": "predictVolume",
+        "prompt": "Thể tích mới gấp mấy lần thể tích cũ?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "x2",
+            "label": "Gấp 2 lần"
+          },
+          {
+            "id": "x4",
+            "label": "Gấp 4 lần"
+          },
+          {
+            "id": "x6",
+            "label": "Gấp 6 lần"
+          },
+          {
+            "id": "x8",
+            "label": "Gấp 8 lần"
+          }
+        ],
+        "expectedAnswer": "x8"
+      }
+    },
+    "experiment": {
+      "prompt": "Đổi cạnh từ 2 cm thành 4 cm và so sánh thể tích. Sau đó kéo \"Trải hình\" để thấy sáu mặt của hình lập phương.",
+      "gate": {
+        "type": "parametersTouched",
+        "keys": [
+          "edge",
+          "unfold"
+        ]
+      }
+    },
+    "observe": {
+      "prompt": "So sánh hai hình lập phương cạnh 2 cm và cạnh 4 cm.",
+      "question": {
+        "id": "observeArea",
+        "prompt": "Diện tích toàn phần gấp lên mấy lần?",
+        "type": "numeric",
+        "unit": "lần",
+        "expectedAnswer": {
+          "value": 4,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Dùng quy luật vừa tìm được cho trường hợp mới.",
+      "question": {
+        "id": "concludeVolume",
+        "prompt": "Nếu cạnh gấp 3 lần thì thể tích gấp mấy lần?",
+        "type": "numeric",
+        "unit": "lần",
+        "expectedAnswer": {
+          "value": 27,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Cạnh gấp k lần thì mỗi mặt gấp k² lần, còn thể tích gấp k³ lần, vì cả chiều dài, chiều rộng và chiều cao đều gấp k lần."
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package vn.mathlab.user;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -95,6 +96,12 @@ public class UserService {
 	public UserAccount getById(UUID id) {
 		return findById(id).orElseThrow(
 				() -> ApiException.notFound("Không tìm thấy người dùng " + id + "."));
+	}
+
+	/** Lấy nhiều hồ sơ bằng <strong>một</strong> truy vấn, tránh N+1 khi hiện danh sách lớp. */
+	@Transactional(readOnly = true)
+	public List<UserAccount> findAllById(Collection<UUID> ids) {
+		return repository.findAllById(ids).stream().map(User::toAccount).toList();
 	}
 
 	private static String normalizeEmail(String email) {

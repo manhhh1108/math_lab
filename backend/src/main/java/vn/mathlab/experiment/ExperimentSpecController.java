@@ -15,7 +15,6 @@ import tools.jackson.databind.JsonNode;
  *
  * <p>Trình soạn bài ở Frontend gọi API này trước khi lưu, để giáo viên thấy lỗi
  * cấu trúc ngay trên màn hình thay vì phát hiện lúc học sinh đã vào làm bài.
- * CRUD đầy đủ của module {@code experiment} được bổ sung ở GĐ3.
  */
 @RestController
 @RequestMapping("/api/experiments")

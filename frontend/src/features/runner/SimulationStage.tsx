@@ -64,20 +64,20 @@ export function SimulationStage({ runner }: { runner: ExperimentRunner }) {
   return (
     <section
       aria-label="Khu vực mô phỏng"
-      className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+      className="relative overflow-hidden rounded-xl border border-rule"
     >
       {/* Giữ sẵn tỉ lệ khung để nội dung bên dưới không nhảy khi mô phỏng tải xong. */}
       <div
         ref={containerRef}
         data-testid="simulation-container"
-        className="aspect-[3/2] w-full touch-none"
+        className="aspect-[3/2] w-full touch-none bg-white"
       />
 
       {state.status !== 'ready' && (
         <p
           role="status"
           className={`absolute inset-0 flex items-center justify-center px-4 text-center text-sm ${
-            state.status === 'error' ? 'text-amber-600' : 'text-slate-500'
+            state.status === 'error' ? 'text-[#9a4a00]' : 'text-[#5c567f]'
           }`}
         >
           {state.status === 'loading' ? 'Đang tải mô phỏng…' : state.message}

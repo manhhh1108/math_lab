@@ -1,5 +1,8 @@
 package vn.mathlab.auth;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,6 +15,7 @@ import vn.mathlab.auth.AuthDtos.UserSummary;
 import vn.mathlab.auth.RefreshTokenService.RotatedToken;
 import vn.mathlab.common.ApiErrorType;
 import vn.mathlab.common.ApiException;
+import vn.mathlab.common.FieldError;
 import vn.mathlab.user.RegisterUserCommand;
 import vn.mathlab.user.UserAccount;
 import vn.mathlab.user.UserRole;
@@ -29,12 +33,14 @@ class AuthService {
 	private final UserService userService;
 	private final AccessTokenService accessTokenService;
 	private final RefreshTokenService refreshTokenService;
+	private final AuthProperties properties;
 
 	AuthService(UserService userService, AccessTokenService accessTokenService,
-			RefreshTokenService refreshTokenService) {
+			RefreshTokenService refreshTokenService, AuthProperties properties) {
 		this.userService = userService;
 		this.accessTokenService = accessTokenService;
 		this.refreshTokenService = refreshTokenService;
+		this.properties = properties;
 	}
 
 	@Transactional
@@ -44,6 +50,12 @@ class AuthService {
 			// Không ai được tự phong mình làm quản trị viên qua API công khai.
 			throw new ApiException(ApiErrorType.ACCESS_DENIED, HttpStatus.FORBIDDEN,
 					"Không thể tự đăng ký tài khoản quản trị viên.");
+		}
+		// Giáo viên xem được đáp án, nên học sinh không được tự phong mình làm giáo viên.
+		if (role == UserRole.TEACHER && !isTeacherCode(request.teacherCode())) {
+			throw new ApiException(ApiErrorType.VALIDATION_FAILED, HttpStatus.BAD_REQUEST,
+					"Mã giáo viên không đúng.",
+					List.of(new FieldError("teacherCode", "Hãy hỏi nhà trường để lấy mã.")));
 		}
 
 		UserAccount account = userService.register(new RegisterUserCommand(
@@ -99,6 +111,14 @@ class AuthService {
 	@Transactional(readOnly = true)
 	UserSummary currentUser(UUID userId) {
 		return summarize(userService.getById(userId));
+	}
+
+	/** So sánh mất thời gian như nhau dù đúng hay sai, để không dò được từng ký tự. */
+	private boolean isTeacherCode(String given) {
+		String expected = properties.teacherCode();
+		return given != null && expected != null && !expected.isBlank()
+				&& MessageDigest.isEqual(given.strip().getBytes(StandardCharsets.UTF_8),
+						expected.getBytes(StandardCharsets.UTF_8));
 	}
 
 	private TokenResponse issueSession(UserAccount account, String device) {

@@ -170,4 +170,4 @@ flowchart TD
 ---
 
 ## 5. Kỹ thuật đã áp dụng
-*(Sẽ cập nhật tự động ở các giai đoạn GĐ2, GĐ3 hoặc khi đào sâu)*
+- **GĐ3 – Cập nhật theo phụ thuộc khi kéo thả:** [`DependencyGraph.ts`](../../frontend/src/core/geometry/DependencyGraph.ts). Khác JSXGraph ở chỗ chỉ duyệt nhánh bị ảnh hưởng, không duyệt mọi đối tượng trên bảng.

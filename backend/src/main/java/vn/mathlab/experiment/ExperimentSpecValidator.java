@@ -1,11 +1,6 @@
 package vn.mathlab.experiment;
 
 import com.networknt.schema.Error;
-import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SpecificationVersion;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -20,8 +15,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 import vn.mathlab.common.ApiException;
+import vn.mathlab.common.ContractSchema;
 import vn.mathlab.common.FieldError;
 
 /**
@@ -37,41 +32,20 @@ import vn.mathlab.common.FieldError;
 @Component
 public class ExperimentSpecValidator {
 
-	/** Dịch từ khoá JSON Schema sang câu nhắc tiếng Việt cho giáo viên. */
-	private static final Map<String, String> KEYWORD_MESSAGES = Map.ofEntries(
-			Map.entry("required", "Thiếu trường bắt buộc."),
-			Map.entry("type", "Sai kiểu dữ liệu."),
-			Map.entry("enum", "Giá trị không nằm trong danh sách cho phép."),
-			Map.entry("const", "Giá trị phải đúng bằng hằng số đã quy định."),
-			Map.entry("pattern", "Giá trị không đúng định dạng quy định."),
-			Map.entry("minimum", "Giá trị nhỏ hơn mức tối thiểu cho phép."),
-			Map.entry("maximum", "Giá trị lớn hơn mức tối đa cho phép."),
-			Map.entry("minLength", "Chuỗi quá ngắn."),
-			Map.entry("maxLength", "Chuỗi quá dài."),
-			Map.entry("minItems", "Danh sách có quá ít phần tử."),
-			Map.entry("maxItems", "Danh sách có quá nhiều phần tử."),
-			Map.entry("additionalProperties", "Có trường lạ không thuộc hợp đồng dữ liệu."),
-			Map.entry("oneOf", "Không khớp với bất kỳ dạng hợp lệ nào."),
-			Map.entry("anyOf", "Không khớp với bất kỳ dạng hợp lệ nào."));
-
 	/** Bắt chỉ số nhánh trong {@code #/properties/scene/oneOf/<i>/...}. */
 	private static final Pattern SCENE_BRANCH =
 			Pattern.compile("/properties/scene/oneOf/(\\d+)");
 
-	private static final JsonMapper MAPPER = JsonMapper.builder().build();
-
-	private final Schema schema;
+	private final ContractSchema schema;
 
 	/** Ánh xạ {@code engine → chỉ số nhánh oneOf} của trường {@code scene}. */
 	private final Map<String, Integer> sceneBranchByEngine;
 
 	ExperimentSpecValidator(ResourceLoader resourceLoader,
 			@Value("${mathlab.contracts.location}") String contractsLocation) {
-		JsonNode schemaNode =
-				readSchema(resourceLoader, contractsLocation + "experiment-spec.schema.json");
-		this.schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
-				.getSchema(schemaNode);
-		this.sceneBranchByEngine = indexSceneBranches(schemaNode);
+		this.schema =
+				new ContractSchema(resourceLoader, contractsLocation + "experiment-spec.schema.json");
+		this.sceneBranchByEngine = indexSceneBranches(schema.source());
 	}
 
 	/**
@@ -100,7 +74,7 @@ public class ExperimentSpecValidator {
 
 		List<FieldError> errors = schema.validate(spec).stream()
 				.filter(error -> keepForEngine(error, branch))
-				.map(ExperimentSpecValidator::toFieldError)
+				.map(ContractSchema::toFieldError)
 				.distinct()
 				.sorted(Comparator.comparing(FieldError::field).thenComparing(FieldError::message))
 				.collect(Collectors.toCollection(ArrayList::new));
@@ -112,7 +86,7 @@ public class ExperimentSpecValidator {
 					"Trường engine phải là một trong: "
 							+ String.join(", ", sceneBranchByEngine.keySet()) + "."));
 		}
-		return List.copyOf(errors);
+		return errors.isEmpty() ? ExperimentSpecRules.check(spec) : List.copyOf(errors);
 	}
 
 	/**
@@ -140,15 +114,6 @@ public class ExperimentSpecValidator {
 				: OptionalInt.empty();
 	}
 
-	private static FieldError toFieldError(Error error) {
-		String path = error.getInstanceLocation().toString();
-		String field = path.isEmpty() || "$".equals(path) ? "(gốc)" : path;
-		String translated = KEYWORD_MESSAGES.get(error.getKeyword());
-		String detail = translated == null ? error.getMessage()
-				: translated + " (" + error.getMessage() + ")";
-		return new FieldError(field, detail);
-	}
-
 	private static Map<String, Integer> indexSceneBranches(JsonNode schemaNode) {
 		JsonNode branches = schemaNode.path("properties").path("scene").path("oneOf");
 		Map<String, Integer> index = new LinkedHashMap<>();
@@ -165,17 +130,5 @@ public class ExperimentSpecValidator {
 		}
 		// Giữ thứ tự khai báo để câu nhắc liệt kê engine luôn ổn định.
 		return Collections.unmodifiableMap(index);
-	}
-
-	private static JsonNode readSchema(ResourceLoader resourceLoader, String location) {
-		try (InputStream input = resourceLoader.getResource(location).getInputStream()) {
-			return MAPPER.readTree(input);
-		}
-		catch (IOException exception) {
-			throw new IllegalStateException(
-					"Không đọc được JSON Schema tại " + location
-							+ ". Hãy chạy `npm run contracts:build` trong /frontend rồi build lại backend.",
-					exception);
-		}
 	}
 }

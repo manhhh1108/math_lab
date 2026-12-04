@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "title": "Đường trung bình của tam giác",
+  "description": "So sánh đoạn nối hai trung điểm với cạnh thứ ba của tam giác.",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Đường trung bình của tam giác",
+  "tags": [
+    "tam giác",
+    "trung điểm",
+    "song song"
+  ],
+  "scene": {
+    "engine": "geometry2d",
+    "viewport": {
+      "xMin": -6,
+      "xMax": 6,
+      "yMin": -4,
+      "yMax": 4
+    },
+    "showGrid": true,
+    "snapToGrid": true,
+    "construction": [
+      {
+        "id": "A",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": -1,
+          "y": 3
+        },
+        "locked": false
+      },
+      {
+        "id": "B",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": -3,
+          "y": -2
+        },
+        "locked": false
+      },
+      {
+        "id": "C",
+        "type": "point",
+        "inputs": [],
+        "options": {
+          "x": 3,
+          "y": -2
+        },
+        "locked": false
+      },
+      {
+        "id": "ABC",
+        "type": "polygon",
+        "inputs": [
+          "A",
+          "B",
+          "C"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "M",
+        "type": "midpoint",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "N",
+        "type": "midpoint",
+        "inputs": [
+          "A",
+          "C"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "MN",
+        "type": "segment",
+        "inputs": [
+          "M",
+          "N"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "doDaiMN",
+        "type": "distance",
+        "inputs": [
+          "M",
+          "N"
+        ],
+        "options": {},
+        "label": "MN",
+        "locked": false
+      },
+      {
+        "id": "doDaiBC",
+        "type": "distance",
+        "inputs": [
+          "B",
+          "C"
+        ],
+        "options": {},
+        "label": "BC",
+        "locked": false
+      },
+      {
+        "id": "gocM",
+        "type": "angle",
+        "inputs": [
+          "A",
+          "M",
+          "N"
+        ],
+        "options": {},
+        "locked": false
+      },
+      {
+        "id": "gocB",
+        "type": "angle",
+        "inputs": [
+          "A",
+          "B",
+          "C"
+        ],
+        "options": {},
+        "locked": false
+      }
+    ]
+  },
+  "parameters": [],
+  "steps": {
+    "predict": {
+      "prompt": "M là trung điểm của AB, N là trung điểm của AC. Hãy dự đoán trước khi đo.",
+      "question": {
+        "id": "predictRatio",
+        "prompt": "Độ dài MN so với BC thì",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "third",
+            "label": "Bằng một phần ba"
+          },
+          {
+            "id": "half",
+            "label": "Bằng một nửa"
+          },
+          {
+            "id": "equal",
+            "label": "Bằng nhau"
+          },
+          {
+            "id": "depends",
+            "label": "Tuỳ hình dạng tam giác"
+          }
+        ],
+        "expectedAnswer": "half"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo các đỉnh A, B, C. So sánh MN với BC, và so sánh góc tại M với góc tại B.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 3
+      }
+    },
+    "observe": {
+      "prompt": "Kéo B và C sao cho BC = 8 rồi đọc độ dài MN.",
+      "question": {
+        "id": "observeMN",
+        "prompt": "Khi BC = 8 thì MN bằng bao nhiêu?",
+        "type": "numeric",
+        "expectedAnswer": {
+          "value": 4,
+          "tolerance": 0.05
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Hãy phát biểu điều em vừa khám phá.",
+      "question": {
+        "id": "concludeMidline",
+        "prompt": "Đoạn MN có quan hệ gì với cạnh BC về phương và độ dài?",
+        "type": "text",
+        "maxLength": 500,
+        "expectedAnswer": {
+          "keywords": [
+            "song song",
+            "một nửa"
+          ]
+        }
+      },
+      "explanation": "Đường trung bình của tam giác song song với cạnh thứ ba và bằng nửa cạnh ấy. Góc tại M luôn bằng góc tại B, hai góc này ở vị trí đồng vị nên MN song song với BC."
+    }
+  }
+}

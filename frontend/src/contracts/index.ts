@@ -35,6 +35,8 @@ export {
   QUADRATIC_FUNCTION_SPEC,
   SAMPLE_SPECS,
 } from './fixtures.ts'
+export { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from './fixtures-geometry.ts'
+export { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from './fixtures-solid.ts'
 
 export {
   BooleanParameterSchema,
@@ -52,12 +54,14 @@ export {
   Graph2DSceneSchema,
   ProbabilitySceneSchema,
   SceneSchema,
+  SOLID_DIMENSIONS,
   SOLIDS,
   Solid3DSceneSchema,
   StatisticsSceneSchema,
   TRIAL_KINDS,
+  UNFOLD_PARAMETER,
 } from './scenes.ts'
-export type { Scene } from './scenes.ts'
+export type { ConstructionStep, Scene, SolidKind } from './scenes.ts'
 
 export {
   ConcludeStepSchema,

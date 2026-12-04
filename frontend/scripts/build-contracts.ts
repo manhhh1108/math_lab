@@ -21,6 +21,9 @@ import {
   LINEAR_FUNCTION_SPEC,
   QUADRATIC_FUNCTION_SPEC,
 } from '../src/contracts/fixtures.ts'
+import { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from '../src/contracts/fixtures-geometry.ts'
+import { NUMERIC_ANSWER_CASES } from '../src/contracts/fixtures-numeric.ts'
+import { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from '../src/contracts/fixtures-solid.ts'
 
 const CONTRACTS_DIR = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -94,6 +97,24 @@ const EXAMPLES: { fileName: string; value: unknown }[] = [
     fileName: 'quadratic-function-spec.json',
     value: ExperimentSpecSchema.parse(QUADRATIC_FUNCTION_SPEC),
   },
+  {
+    fileName: 'triangle-angle-sum-spec.json',
+    value: ExperimentSpecSchema.parse(TRIANGLE_ANGLE_SUM_SPEC),
+  },
+  {
+    fileName: 'midline-spec.json',
+    value: ExperimentSpecSchema.parse(MIDLINE_SPEC),
+  },
+  {
+    fileName: 'cube-scaling-spec.json',
+    value: ExperimentSpecSchema.parse(CUBE_SCALING_SPEC),
+  },
+  {
+    fileName: 'cylinder-net-spec.json',
+    value: ExperimentSpecSchema.parse(CYLINDER_NET_SPEC),
+  },
+  // Bộ đọc số viết hai lần (TypeScript và Java) nên phải chung một bảng đáp án.
+  { fileName: 'numeric-answers.json', value: NUMERIC_ANSWER_CASES },
 ]
 
 async function main(): Promise<void> {

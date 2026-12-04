@@ -1,4 +1,6 @@
 import type { ExperimentSpec } from './experiment-spec.ts'
+import { MIDLINE_SPEC, TRIANGLE_ANGLE_SUM_SPEC } from './fixtures-geometry.ts'
+import { CUBE_SCALING_SPEC, CYLINDER_NET_SPEC } from './fixtures-solid.ts'
 
 /**
  * Ba bài mẫu `graph2d` của GĐ2, mỗi khối lớp một bài, bám yêu cầu cần đạt của
@@ -324,9 +326,13 @@ export const QUADRATIC_FUNCTION_SPEC: ExperimentSpec = {
   },
 }
 
-/** Toàn bộ bài mẫu của GĐ2, dùng cho thư viện bài và cho kiểm thử. */
+/** Toàn bộ bài mẫu, dùng cho thư viện bài và cho kiểm thử. */
 export const SAMPLE_SPECS = [
   DIRECT_PROPORTION_SPEC,
   LINEAR_FUNCTION_SPEC,
   QUADRATIC_FUNCTION_SPEC,
+  TRIANGLE_ANGLE_SUM_SPEC,
+  MIDLINE_SPEC,
+  CUBE_SCALING_SPEC,
+  CYLINDER_NET_SPEC,
 ] as const

@@ -48,7 +48,7 @@ class RefreshTokenServiceTests {
 	void setUp() {
 		AuthProperties properties = new AuthProperties(
 				"khoa-bi-mat-chi-dung-trong-test-du-32-ky-tu", "https://test.mathlab.vn",
-				Duration.ofMinutes(15), Duration.ofDays(7));
+				Duration.ofMinutes(15), Duration.ofDays(7), null);
 		service = new RefreshTokenService(repository, revoker, properties,
 				Clock.fixed(NOW, ZoneOffset.UTC));
 	}

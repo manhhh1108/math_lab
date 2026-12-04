@@ -1,25 +1,20 @@
-import { useMemo, useState } from 'react'
-import { ExperimentSpecSchema, SAMPLE_SPECS } from './contracts/index.ts'
 import { AuthPanel } from './features/auth/AuthPanel.tsx'
 import { AuthProvider } from './features/auth/AuthProvider.tsx'
 import { useAuth } from './features/auth/authContext.ts'
-import { ExperimentRunnerView } from './features/runner/ExperimentRunnerView.tsx'
+import { ThalesDemo } from './features/auth/ThalesDemo.tsx'
+import { Library } from './features/library/Library.tsx'
+import { SharedExperiment } from './features/library/SharedExperiment.tsx'
+import { buttonClass } from './features/ui.ts'
 
-/**
- * GĐ2 — màn hình thư viện bài mẫu.
- *
- * Từ GĐ3 danh sách này sẽ lấy từ `GET /api/experiments` thay cho hằng số, nhưng
- * `ExperimentSpecSchema.parse` vẫn giữ nguyên vai trò: dữ liệu vào ứng dụng
- * phải đi qua hợp đồng, bất kể đến từ hằng số hay từ mạng.
- */
-const SPECS = SAMPLE_SPECS.map((spec) => ExperimentSpecSchema.parse(spec))
+/** Cả ứng dụng chỉ có một đường dẫn riêng nên chưa cần thư viện định tuyến. */
+const SHARE_TOKEN = /^\/share\/([\w-]+)$/.exec(window.location.pathname)?.[1]
 
 export default function App() {
   return (
     <AuthProvider>
-      <div className="min-h-svh bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+      <div className="paper-grid min-h-svh">
         <TopBar />
-        <Library />
+        {SHARE_TOKEN ? <SharedExperiment token={SHARE_TOKEN} /> : <Home />}
       </div>
     </AuthProvider>
   )
@@ -29,28 +24,22 @@ function TopBar() {
   const { status, user, logout } = useAuth()
 
   return (
-    <header className="border-b border-slate-200 dark:border-slate-700">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <span className="font-semibold">MathLab VN</span>
-        {status === 'authenticated' && user ? (
+    <header className="border-b-2 border-margin bg-sheet">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+        <a href="/" className="font-display text-2xl font-bold text-accent">
+          MathLab VN
+        </a>
+        {status === 'authenticated' && user && (
           <span className="flex items-center gap-3 text-sm">
             <span>
               {user.fullName}
-              <span className="ml-1 text-slate-500">
-                ({user.role === 'TEACHER' ? 'Giáo viên' : 'Học sinh'})
+              <span className="ml-1 text-muted">
+                ({user.role === 'STUDENT' ? 'Học sinh' : 'Giáo viên'})
               </span>
             </span>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600"
-            >
+            <button type="button" onClick={() => void logout()} className={buttonClass}>
               Đăng xuất
             </button>
-          </span>
-        ) : (
-          <span className="text-sm text-slate-500">
-            {status === 'loading' ? 'Đang kiểm tra phiên…' : 'Chưa đăng nhập'}
           </span>
         )}
       </div>
@@ -58,14 +47,12 @@ function TopBar() {
   )
 }
 
-function Library() {
+function Home() {
   const { status } = useAuth()
-  const [chiSo, setChiSo] = useState(1)
-  const spec = useMemo(() => SPECS[chiSo] ?? SPECS[0]!, [chiSo])
 
   if (status === 'loading') {
     return (
-      <p role="status" className="px-4 py-10 text-center text-slate-500">
+      <p role="status" className="px-4 py-10 text-center text-muted">
         Đang kiểm tra phiên đăng nhập…
       </p>
     )
@@ -73,38 +60,12 @@ function Library() {
 
   if (status === 'anonymous') {
     return (
-      <div className="px-4 py-10">
+      <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-8 md:grid-cols-[1.3fr_1fr] md:py-14">
+        <ThalesDemo />
         <AuthPanel />
-      </div>
+      </main>
     )
   }
 
-  return (
-    <>
-      <nav
-        aria-label="Chọn bài thí nghiệm"
-        className="mx-auto flex max-w-3xl flex-wrap gap-2 px-4 pt-6"
-      >
-        {SPECS.map((item, index) => (
-          <button
-            key={item.title}
-            type="button"
-            aria-current={index === chiSo ? 'true' : undefined}
-            onClick={() => setChiSo(index)}
-            className={`rounded-full px-3 py-1 text-sm ${
-              index === chiSo
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'border border-slate-300 dark:border-slate-600'
-            }`}
-          >
-            Lớp {item.grade}
-          </button>
-        ))}
-      </nav>
-
-      {/* `key` buộc React dựng lại Runner khi đổi bài: mỗi bài là một phiên làm
-          việc riêng, không được mang dự đoán của bài trước sang bài sau. */}
-      <ExperimentRunnerView key={spec.title} spec={spec} />
-    </>
-  )
+  return <Library />
 }

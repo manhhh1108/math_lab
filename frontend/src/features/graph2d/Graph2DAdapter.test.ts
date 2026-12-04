@@ -70,6 +70,21 @@ describe('Graph2DAdapter', () => {
     expect(intersections[0]!.y).toBeCloseTo(0, 6)
   })
 
+  it('ẩn giao điểm khi học sinh chưa dự đoán xong', () => {
+    adapter.mount(container, scene())
+    const shown = () =>
+      [...container.querySelectorAll('ellipse[fill="#16a34a"]')].filter(
+        (node) => node.getAttribute('display') !== 'none',
+      ).length
+
+    adapter.setAccess({ canInteract: false, showResults: false })
+    adapter.update({ a: 2, b: -4 })
+    expect(shown()).toBe(0)
+
+    adapter.setAccess({ canInteract: true, showResults: true })
+    expect(shown()).toBe(1)
+  })
+
   it('không tính giao điểm nếu đề không bật tính năng đó', () => {
     adapter.mount(container, scene({ showIntersections: false }))
 
@@ -156,5 +171,17 @@ describe('Graph2DAdapter', () => {
         }),
       ),
     ).toThrow(/Không hiểu biểu thức/)
+  })
+
+  it('không dựng nhãn do người khác soạn thành HTML', () => {
+    const label = '<img src=x onerror=alert(1)>'
+    adapter.mount(
+      container,
+      scene({
+        functions: [{ id: 'f', expression: 'x', label, visible: true, trace: false }],
+        markedPoints: [{ id: 'P', x: 1, y: 1, label }],
+      }),
+    )
+    expect(container.querySelector('img')).toBeNull()
   })
 })

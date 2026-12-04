@@ -144,4 +144,4 @@ flowchart LR
 ---
 
 ## 5. Kỹ thuật đã áp dụng
-*(Sẽ cập nhật tự động ở các giai đoạn tiếp theo hoặc khi đào sâu)*
+- **GĐ3 – Lưu các bước dựng thay vì tọa độ:** [`contracts/construction.ts`](../../frontend/src/contracts/construction.ts) và [`core/geometry/construction.ts`](../../frontend/src/core/geometry/construction.ts). Đồ thị hình thoi được tính đúng một lần, có test.

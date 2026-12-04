@@ -47,6 +47,8 @@ const OPEN_MESSAGE = 'Em đã khám phá đủ, hãy sang bước Quan sát.'
 export function evaluateInteractionGate(
   gate: InteractionGate,
   trace: GateTrace,
+  /** Đổi khoá tham số thành tên hiển thị cho học sinh. */
+  labelOf: (key: string) => string = (key) => key,
 ): GateResult {
   switch (gate.type) {
     case 'none':
@@ -76,7 +78,7 @@ export function evaluateInteractionGate(
         ? { open: true, message: OPEN_MESSAGE, progress }
         : {
             open: false,
-            message: `Em chưa thử thay đổi: ${missing.join(', ')}.`,
+            message: `Em chưa thử thay đổi: ${missing.map(labelOf).join(', ')}.`,
             progress,
           }
     }
@@ -94,7 +96,7 @@ export function evaluateInteractionGate(
         ? { open: true, message: OPEN_MESSAGE }
         : {
             open: false,
-            message: `Hãy kéo ${gate.key} tới khoảng từ ${gate.min} đến ${gate.max} rồi quan sát.`,
+            message: `Hãy kéo "${labelOf(gate.key)}" tới khoảng từ ${gate.min} đến ${gate.max} rồi quan sát.`,
           }
     }
   }

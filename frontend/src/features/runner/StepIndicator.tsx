@@ -21,7 +21,7 @@ export function StepIndicator({ current }: { current: RunnerStep }) {
     current === 'done' ? STEP_IDS.length : STEP_IDS.indexOf(current)
 
   return (
-    <ol className="flex flex-wrap items-center gap-2" aria-label="Tiến trình 4 bước">
+    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Tiến trình 4 bước">
       {STEP_IDS.map((stepId, index) => {
         const done = index < currentIndex
         const active = index === currentIndex
@@ -30,12 +30,12 @@ export function StepIndicator({ current }: { current: RunnerStep }) {
             key={stepId}
             aria-current={active ? 'step' : undefined}
             className={[
-              'flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium transition-colors',
+              'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
               active
                 ? `${STEP_COLORS[stepId]} text-white`
                 : done
-                  ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                  : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500',
+                  ? 'border border-ok bg-sheet text-ok'
+                  : 'border border-rule bg-sheet text-muted',
             ].join(' ')}
           >
             <span aria-hidden="true">{done ? '✓' : index + 1}</span>

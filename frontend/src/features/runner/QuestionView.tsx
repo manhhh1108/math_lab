@@ -1,4 +1,5 @@
 import type { AnswerValue, Question } from '../../contracts/index.ts'
+import { inputClass } from '../ui.ts'
 
 /**
  * Hiển thị một câu hỏi của bước hiện tại.
@@ -20,11 +21,14 @@ export function QuestionView({
 }) {
   return (
     <fieldset disabled={disabled} className="flex flex-col gap-3">
-      <legend className="text-base font-medium">{question.prompt}</legend>
+      <legend className="mb-3 text-base font-semibold">{question.prompt}</legend>
 
       {question.type === 'multipleChoice' &&
         question.options.map((option) => (
-          <label key={option.id} className="flex items-center gap-2">
+          <label
+            key={option.id}
+            className="flex cursor-pointer items-center gap-3 rounded-lg border border-rule px-3 py-2.5 hover:border-accent has-checked:border-accent has-checked:bg-accent/10"
+          >
             <input
               type="radio"
               name={question.id}
@@ -47,7 +51,7 @@ export function QuestionView({
               onAnswer({ type: 'numeric', raw: event.target.value })
             }
             placeholder="Ví dụ: 3,5 hoặc 7/2"
-            className="w-40 rounded-md border border-slate-300 px-2 py-1 font-mono dark:border-slate-600"
+            className={`${inputClass} w-48 text-base`}
           />
           {question.unit && <span className="text-sm">{question.unit}</span>}
         </label>
@@ -60,7 +64,7 @@ export function QuestionView({
           rows={4}
           value={value?.type === 'text' ? value.text : ''}
           onChange={(event) => onAnswer({ type: 'text', text: event.target.value })}
-          className="rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600"
+          className={`${inputClass} text-base`}
         />
       )}
     </fieldset>

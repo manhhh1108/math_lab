@@ -1,23 +1,112 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/baloo-2/wght.css';
+@import '@fontsource-variable/lexend/wght.css';
 
+/*
+ * Màu lấy từ đồ dùng của học sinh Việt Nam: giấy ô ly và mực tím ban ngày,
+ * bảng xanh và phấn vàng ở chế độ tối. Giao diện chỉ dùng các biến này, nhờ vậy
+ * không phải viết lại từng màu cho chế độ tối.
+ */
 @theme {
-  --font-sans:
-    system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Lexend Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Baloo 2 Variable', 'Lexend Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, Consolas, 'Cascadia Code', monospace;
 
-  /* Bảng màu 4 bước của quy trình thí nghiệm (xem ExperimentRunner) */
-  --color-step-predict: oklch(0.62 0.17 258);
-  --color-step-experiment: oklch(0.64 0.16 155);
-  --color-step-observe: oklch(0.72 0.16 73);
-  --color-step-conclude: oklch(0.58 0.2 300);
+  --color-page: #f4f6ff;
+  --color-sheet: #ffffff;
+  --color-rule: #cbd4f2;
+  --color-ink: #2b2350;
+  --color-muted: #5c567f;
+  --color-accent: #5b3fc4;
+  --color-on-accent: #ffffff;
+  --color-margin: #e4576b;
+  --color-ok: #0b6e4f;
+  --color-warn: #9a4a00;
+  --color-danger: #b3243b;
+
+  /* Màu bìa vở theo khối lớp; chữ và hình trên bìa luôn màu trắng. */
+  --color-grade-6: #147a5c;
+  --color-grade-7: #2563c9;
+  --color-grade-8: #b8336a;
+  --color-grade-9: #5b3fc4;
+
+  /* Màu 4 bước của quy trình thí nghiệm (xem ExperimentRunner) */
+  --color-step-predict: #2563c9;
+  --color-step-experiment: #147a5c;
+  --color-step-observe: #a85400;
+  --color-step-conclude: #b8336a;
 }
 
-html {
-  color-scheme: light dark;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #17382e;
+    --color-sheet: #1f483b;
+    --color-rule: #3f6b5b;
+    --color-ink: #f3f6ea;
+    --color-muted: #b9d0c4;
+    --color-accent: #ffd65a;
+    --color-on-accent: #17382e;
+    --color-margin: #ff9a8f;
+    --color-ok: #9be3b4;
+    --color-warn: #ffc98a;
+    --color-danger: #ffb0a8;
+  }
 }
 
-body {
-  margin: 0;
-  /* Chặn kéo-thả làm cuộn trang khi học sinh thao tác trên bảng vẽ cảm ứng */
-  overscroll-behavior: none;
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    color: var(--color-ink);
+    background-color: var(--color-page);
+    /* Chặn kéo-thả làm cuộn trang khi học sinh thao tác trên bảng vẽ cảm ứng */
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input[type='range'],
+  input[type='radio'],
+  input[type='checkbox'] {
+    accent-color: var(--color-accent);
+  }
+
+  svg text {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Giấy ô ly: ô lớn nét rõ, ô nhỏ nét mờ. */
+@utility paper-grid {
+  --fine: color-mix(in srgb, var(--color-rule) 35%, transparent);
+  --bold: color-mix(in srgb, var(--color-rule) 80%, transparent);
+  background-image:
+    linear-gradient(var(--bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bold) 1px, transparent 1px),
+    linear-gradient(var(--fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fine) 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    16px 16px,
+    16px 16px;
 }

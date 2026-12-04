@@ -1,5 +1,6 @@
 package vn.mathlab.common;
 
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -32,6 +33,17 @@ public class CurrentUser {
 			return Optional.of(UUID.fromString(jwt.getSubject()));
 		}
 		return Optional.empty();
+	}
+
+	/**
+	 * @param roles tên vai trò không kèm tiền tố {@code ROLE_}
+	 * @return người đang thao tác có ít nhất một trong các vai trò; khách luôn {@code false}
+	 */
+	public boolean hasAnyRole(String... roles) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		return authentication != null && authentication.getAuthorities().stream()
+				.anyMatch(granted -> Arrays.stream(roles)
+						.anyMatch(role -> ("ROLE_" + role).equals(granted.getAuthority())));
 	}
 
 	/**

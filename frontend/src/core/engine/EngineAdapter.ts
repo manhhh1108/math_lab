@@ -1,5 +1,12 @@
 import type { Engine, ParameterValues } from '../../contracts/index.ts'
 
+/** Những gì học sinh được làm với hình ở bước hiện tại. */
+export interface AdapterAccess {
+  canInteract: boolean
+  /** Số đo phải ẩn khi chưa dự đoán, nếu không hình sẽ lộ luôn đáp án. */
+  showResults: boolean
+}
+
 /**
  * Hợp đồng chung cho mọi bộ mô phỏng (ADR-0002 §2.3).
  *
@@ -22,6 +29,10 @@ export interface EngineAdapter<TSpec = unknown, TSnapshot = unknown> {
    * **Bắt buộc** gọi trong `useEffect` cleanup khi học sinh chuyển bài.
    */
   destroy(): void
+  /** Chỉ cần ở engine cho thao tác thẳng trên hình (kéo điểm), không qua thanh trượt. */
+  setAccess?(access: AdapterAccess): void
+  /** Đăng ký nhận báo mỗi khi học sinh làm xong **một** thao tác trên hình. */
+  onInteraction?(listener: () => void): void
 }
 
 /** Hàm tải lười một adapter – đăng ký trong bảng ánh xạ theo `engine`. */

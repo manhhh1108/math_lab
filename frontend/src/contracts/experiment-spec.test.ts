@@ -21,8 +21,8 @@ describe('ExperimentSpecSchema', () => {
     })
   }
 
-  it('có đúng một bài mẫu cho mỗi khối lớp 7, 8, 9', () => {
-    expect(SAMPLE_SPECS.map((spec) => spec.grade)).toEqual([7, 8, 9])
+  it('có bài mẫu cho mỗi khối lớp 7, 8, 9', () => {
+    expect(new Set(SAMPLE_SPECS.map((spec) => spec.grade))).toEqual(new Set([7, 8, 9]))
   })
 
   it('mọi bài mẫu đều giữ kín đáp án trong expectedAnswer của từng câu hỏi', () => {

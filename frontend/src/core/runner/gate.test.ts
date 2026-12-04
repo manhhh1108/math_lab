@@ -99,4 +99,20 @@ describe('evaluateInteractionGate', () => {
       expect(result.open).toBe(true)
     })
   })
+
+  it('gọi tham số bằng tên học sinh nhìn thấy, không dùng khoá trong mã', () => {
+    const label = (key: string) => (key === 'unfold' ? 'Trải hình' : key)
+    const touched = evaluateInteractionGate(
+      { type: 'parametersTouched', keys: ['unfold'] },
+      emptyGateTrace(),
+      label,
+    )
+    const ranged = evaluateInteractionGate(
+      { type: 'parameterReachedRange', key: 'unfold', min: 95, max: 100 },
+      emptyGateTrace(),
+      label,
+    )
+    expect(touched.message).toContain('Trải hình')
+    expect(ranged.message).toContain('Trải hình')
+  })
 })

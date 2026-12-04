@@ -1,6 +1,6 @@
-import JXG from 'jsxgraph'
+import JXG from '../jsxgraph.ts'
 import type { ParameterValues, Point2D, Scene } from '../../contracts/index.ts'
-import type { EngineAdapter } from '../../core/engine/EngineAdapter.ts'
+import type { AdapterAccess, EngineAdapter } from '../../core/engine/EngineAdapter.ts'
 import {
   compileExpression,
   findIntersections,
@@ -44,6 +44,7 @@ export class Graph2DAdapter implements EngineAdapter<Graph2DScene, Graph2DSnapsh
   private traces: JXG.Curve[] = []
   private intersectionPoints: JXG.Point[] = []
   private intersections: Point2D[] = []
+  private showResults = true
 
   mount(container: HTMLElement, scene: Graph2DScene): void {
     this.destroy()
@@ -118,6 +119,12 @@ export class Graph2DAdapter implements EngineAdapter<Graph2DScene, Graph2DSnapsh
     } finally {
       this.board.unsuspendUpdate()
     }
+  }
+
+  /** Giao điểm thường chính là đáp án nên phải ẩn khi học sinh đang dự đoán. */
+  setAccess({ showResults }: AdapterAccess): void {
+    this.showResults = showResults
+    for (const point of this.intersectionPoints) point.setAttribute({ visible: showResults })
   }
 
   /**
@@ -253,6 +260,7 @@ export class Graph2DAdapter implements EngineAdapter<Graph2DScene, Graph2DSnapsh
         board.create('point', [point.x, point.y], {
           name: '',
           fixed: true,
+          visible: this.showResults,
           size: 4,
           strokeColor: '#16a34a',
           fillColor: '#16a34a',

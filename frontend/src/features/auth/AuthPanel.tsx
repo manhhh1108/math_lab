@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ApiError } from './apiClient.ts'
+import { inputClass, panelClass, primaryButtonClass } from '../ui.ts'
 import { useAuth, type UserRole } from './authContext.ts'
 
 type Mode = 'login' | 'register'
@@ -18,6 +19,7 @@ export function AuthPanel() {
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<UserRole>('STUDENT')
+  const [teacherCode, setTeacherCode] = useState('')
   const [dangGui, setDangGui] = useState(false)
   const [loiChung, setLoiChung] = useState<string | null>(null)
   const [loiTruong, setLoiTruong] = useState<Record<string, string>>({})
@@ -31,7 +33,13 @@ export function AuthPanel() {
       if (mode === 'login') {
         await login(email, password)
       } else {
-        await register({ email, password, fullName, role })
+        await register({
+          email,
+          password,
+          fullName,
+          role,
+          ...(role === 'TEACHER' ? { teacherCode } : {}),
+        })
       }
     } catch (error) {
       if (error instanceof ApiError) {
@@ -49,9 +57,9 @@ export function AuthPanel() {
     <form
       onSubmit={submit}
       aria-label={mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
-      className="mx-auto flex w-full max-w-sm flex-col gap-4 rounded-xl border border-slate-200 p-6 dark:border-slate-700"
+      className={`${panelClass} mx-auto flex w-full max-w-sm flex-col gap-4 md:p-7`}
     >
-      <h2 className="text-lg font-semibold">
+      <h2 className="text-2xl font-bold">
         {mode === 'login' ? 'Đăng nhập MathLab VN' : 'Tạo tài khoản mới'}
       </h2>
 
@@ -95,7 +103,7 @@ export function AuthPanel() {
             id="role"
             value={role}
             onChange={(event) => setRole(event.target.value as UserRole)}
-            className="rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600"
+            className={inputClass}
           >
             <option value="STUDENT">Học sinh</option>
             <option value="TEACHER">Giáo viên</option>
@@ -103,8 +111,18 @@ export function AuthPanel() {
         </div>
       )}
 
+      {mode === 'register' && role === 'TEACHER' && (
+        <Field
+          id="teacherCode"
+          label="Mã giáo viên do nhà trường cấp"
+          value={teacherCode}
+          onChange={setTeacherCode}
+          error={loiTruong.teacherCode}
+        />
+      )}
+
       {loiChung && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {loiChung}
         </p>
       )}
@@ -112,7 +130,7 @@ export function AuthPanel() {
       <button
         type="submit"
         disabled={dangGui}
-        className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900"
+        className={primaryButtonClass}
       >
         {dangGui ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
       </button>
@@ -124,7 +142,7 @@ export function AuthPanel() {
           setLoiChung(null)
           setLoiTruong({})
         }}
-        className="text-sm text-slate-600 underline dark:text-slate-400"
+        className="text-sm text-muted underline"
       >
         {mode === 'login' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
       </button>
@@ -162,10 +180,10 @@ function Field({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600"
+        className={inputClass}
       />
       {error && (
-        <p id={`${id}-error`} className="text-xs text-red-600">
+        <p id={`${id}-error`} className="text-xs text-danger">
           {error}
         </p>
       )}

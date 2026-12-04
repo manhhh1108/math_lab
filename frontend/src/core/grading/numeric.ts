@@ -65,7 +65,8 @@ export function isNumericAnswerCorrect(
   }
   const parsed = parseNumericAnswer(raw)
   if (parsed === null) return false
-  return Math.abs(parsed - expected) <= tolerance
+  // 3.6 - 3.5 trên máy tính lớn hơn 0.1 một chút; không để học sinh mất điểm vì thế.
+  return Math.abs(parsed - expected) <= tolerance + 1e-9
 }
 
 function parseSignedDecimal(token: string): number | null {

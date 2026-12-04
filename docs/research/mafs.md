@@ -146,4 +146,4 @@ flowchart TD
 ---
 
 ## 5. Kỹ thuật đã áp dụng
-*(Sẽ cập nhật tự động ở các giai đoạn tiếp theo hoặc khi đào sâu)*
+- **GĐ3 – Ràng buộc điểm kéo bằng hàm thuần túy:** [`constraints.ts`](../../frontend/src/core/geometry/constraints.ts). Lưu vị trí tương đối trên đường để điểm không bị trôi khi chính đường đó di chuyển.

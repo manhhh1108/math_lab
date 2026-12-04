@@ -31,6 +31,8 @@ export interface AuthState {
     password: string
     fullName: string
     role: UserRole
+    /** Bắt buộc khi đăng ký làm giáo viên. */
+    teacherCode?: string
   }) => Promise<void>
   logout: () => Promise<void>
 }

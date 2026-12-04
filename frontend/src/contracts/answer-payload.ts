@@ -28,7 +28,7 @@ const AnswerEntrySchema = z.object({
 
 /**
  * Bằng chứng học sinh đã thực sự khám phá ở bước Thử nghiệm, do
- * `ExperimentRunner` thu thập từ `adapter.getState()` để chấm cổng trên server.
+ * `ExperimentRunner` thu thập. Máy chủ lưu lại để giáo viên xem, không kiểm tra lại cổng.
  */
 export const InteractionTraceSchema = z.object({
   interactionCount: z.int().min(0).default(0),

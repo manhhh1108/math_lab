@@ -7,6 +7,7 @@ import {
   SeedSchema,
   ViewportSchema,
 } from './common.ts'
+import { CONSTRUCTION_TYPES, findConstructionIssues } from './construction.ts'
 
 /**
  * Phần `scene` – mô tả **nội dung toán học** của thí nghiệm, đa hình theo
@@ -74,8 +75,8 @@ export const Graph2DSceneSchema = z.object({
  */
 export const ConstructionStepSchema = z.object({
   id: IdentifierSchema,
-  /** `point`, `segment`, `line`, `circle`, `midpoint`, `perpendicular`, … */
-  type: IdentifierSchema,
+  /** Xem luật của từng loại trong `construction.ts`. */
+  type: z.enum(CONSTRUCTION_TYPES),
   /** Id các đối tượng đầu vào, theo đúng thứ tự dựng. */
   inputs: z.array(IdentifierSchema).max(8).default([]),
   /** Tham số riêng của bước dựng (toạ độ điểm tự do, bán kính, …). */
@@ -84,6 +85,7 @@ export const ConstructionStepSchema = z.object({
   /** Khoá lại để học sinh không kéo được (giáo viên cố định dữ kiện đề bài). */
   locked: z.boolean().default(false),
 })
+export type ConstructionStep = z.infer<typeof ConstructionStepSchema>
 
 export const Geometry2DSceneSchema = z.object({
   engine: z.literal('geometry2d'),
@@ -91,32 +93,60 @@ export const Geometry2DSceneSchema = z.object({
   showGrid: z.boolean().default(true),
   /** Hút điểm về mắt lưới – giúp học sinh dựng hình chính xác trên điện thoại. */
   snapToGrid: z.boolean().default(false),
-  construction: z.array(ConstructionStepSchema).min(1).max(200),
+  construction: z
+    .array(ConstructionStepSchema)
+    .min(1)
+    .max(200)
+    .superRefine((steps, ctx) => {
+      for (const { index, message } of findConstructionIssues(steps)) {
+        ctx.addIssue({ code: 'custom', path: [index], message })
+      }
+    }),
 })
 
 /* -------------------------------------------------------- solid3d (GĐ4) */
 
-/** 7 khối chuẩn của Toán 6–9. */
-export const SOLIDS = [
-  'cuboid',
-  'cube',
-  'prism',
-  'pyramid',
-  'cylinder',
-  'cone',
-  'sphere',
-] as const
+/**
+ * 7 khối chuẩn của Toán 6–9 và các kích thước bắt buộc của từng khối. Đáy của
+ * lăng trụ và hình chóp là đa giác đều có `sides` cạnh.
+ */
+export const SOLID_DIMENSIONS = {
+  cuboid: ['length', 'width', 'height'],
+  cube: ['edge'],
+  prism: ['sides', 'edge', 'height'],
+  pyramid: ['sides', 'edge', 'height'],
+  cylinder: ['radius', 'height'],
+  cone: ['radius', 'height'],
+  sphere: ['radius'],
+} as const
+export type SolidKind = keyof typeof SOLID_DIMENSIONS
+export const SOLIDS = Object.keys(SOLID_DIMENSIONS) as [SolidKind, ...SolidKind[]]
 export const SolidKindSchema = z.enum(SOLIDS)
 
-export const Solid3DSceneSchema = z.object({
-  engine: z.literal('solid3d'),
-  solid: SolidKindSchema,
-  /** Kích thước theo khối: `{ length, width, height }`, `{ radius }`, … */
-  dimensions: z.record(IdentifierSchema, z.number().positive()),
-  /** Cho phép chạy hoạt ảnh trải hình phẳng (net). */
-  allowNetAnimation: z.boolean().default(true),
-  showMeasurements: z.boolean().default(true),
-})
+/** Tham số điều khiển trải hình: số 0–100 (phần trăm) hoặc công tắc. */
+export const UNFOLD_PARAMETER = 'unfold'
+
+export const Solid3DSceneSchema = z
+  .object({
+    engine: z.literal('solid3d'),
+    solid: SolidKindSchema,
+    /** Kích thước ban đầu. Tham số cùng tên sẽ thay thế kích thước này. */
+    dimensions: z.record(IdentifierSchema, z.number().positive()),
+    /** Cho phép chạy hoạt ảnh trải hình phẳng (net). */
+    allowNetAnimation: z.boolean().default(true),
+    showMeasurements: z.boolean().default(true),
+  })
+  .superRefine(({ solid, dimensions }, ctx) => {
+    for (const key of SOLID_DIMENSIONS[solid] ?? []) {
+      if (dimensions[key] === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dimensions'],
+          message: `Khối "${solid}" thiếu kích thước "${key}".`,
+        })
+      }
+    }
+  })
 
 /* ----------------------------------------------------- statistics (GĐ5) */
 

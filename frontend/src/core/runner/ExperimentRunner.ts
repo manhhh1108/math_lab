@@ -127,6 +127,8 @@ export class ExperimentRunner {
       { name: 'isComplete' },
     )
 
+    this.step.subscribe(() => this.syncAccess())
+
     this.gate = gate
     this.isComplete = isComplete
     this.derived.push(
@@ -180,6 +182,8 @@ export class ExperimentRunner {
   attachAdapter(adapter: EngineAdapter): void {
     this.adapter = adapter
     adapter.update(this.parameterValues())
+    adapter.onInteraction?.(() => this.recordDirectInteraction())
+    this.syncAccess()
   }
 
   /**
@@ -330,6 +334,26 @@ export class ExperimentRunner {
 
   /* ------------------------------------------------------------- Nội bộ */
 
+  private get canInteract(): boolean {
+    return this.step.value !== 'predict' && this.step.value !== 'done'
+  }
+
+  private syncAccess(): void {
+    this.adapter.setAccess?.({
+      canInteract: this.canInteract,
+      showResults: this.step.value !== 'predict',
+    })
+  }
+
+  /** Thao tác thẳng trên hình (kéo điểm) không gắn với tham số nào. */
+  private recordDirectInteraction(): void {
+    if (!this.canInteract) return
+    batch(() => {
+      this.interactionCount.value = this.interactionCount.value + 1
+      this.traceRevision.value = this.traceRevision.value + 1
+    })
+  }
+
   private recordInteraction(key: string, value: ParameterValue): void {
     this.parametersTouched.add(key)
     this.interactionCount.value = this.interactionCount.value + 1
@@ -378,6 +402,7 @@ export class ExperimentRunner {
         return evaluateInteractionGate(
           this.spec.steps.experiment.gate,
           this.traceSnapshot(),
+          (key) => this.parameterSpecs.get(key)?.label ?? key,
         )
 
       case 'observe':
@@ -387,8 +412,8 @@ export class ExperimentRunner {
 
       case 'conclude':
         return answers.conclude
-          ? { open: true, message: 'Em có thể nộp bài.' }
-          : { open: false, message: 'Hãy viết kết luận của em.' }
+          ? { open: true, message: 'Em đã trả lời xong.' }
+          : { open: false, message: 'Hãy trả lời câu hỏi kết luận.' }
 
       case 'done':
         return { open: true, message: 'Em đã hoàn thành bài thí nghiệm.' }

@@ -1,6 +1,6 @@
 # ADR-0002: Kiến trúc Frontend – Lõi `Property` phản ứng, Đồ thị phụ thuộc tự viết, Engine Adapter & Cổng 4 bước
 
-- **Trạng thái**: Đề xuất (Chờ duyệt ở cuối GĐ0)
+- **Trạng thái**: Đã triển khai từ GĐ1; phần hình học động (§2.2) triển khai ở GĐ3
 - **Ngày**: 2026-12-02
 - **Nguồn học hỏi**:
   - `phetsims/axon` (`Property.ts`, `DerivedProperty.ts`), `phetsims/example-sim` (`MagnetsModel.ts`, `MagnetsScreenView.ts`) & `phetsims/dot` (`Random.ts`)
@@ -44,7 +44,8 @@ export interface EngineAdapter<TSpec = unknown, TSnapshot = unknown> {
 }
 ```
 - 5 cài đặt: `Graph2DAdapter`, `Geometry2DAdapter`, `Solid3DAdapter`, `StatisticsAdapter`, `ProbabilityAdapter`.
-- **Tải động (`dynamic import()`)**: Thư viện nặng `three` / `@react-three/fiber` chỉ được trình duyệt tải về khi học sinh thực sự mở bài `solid3d`, giữ dung lượng tải trang đầu cực nhẹ cho máy yếu!
+- **Tải động (`dynamic import()`)**: Thư viện nặng `three` chỉ được trình duyệt tải về khi học sinh thực sự mở bài `solid3d`, giữ dung lượng tải trang đầu cực nhẹ cho máy yếu!
+- **Bổ sung GĐ4**: không dùng `@react-three/fiber`. Adapter tự gắn hình vào một thẻ `div` nên lớp bọc React không giúp gì thêm.
 
 ### 2.4. Khung `ExperimentRunner` 4 bước có "Cổng" & `SeededRandom` (học từ Mathigon & PhET `dot`)
 - Máy trạng thái 4 bước cố định: **DỰ ĐOÁN (`predict`) → THỬ NGHIỆM (`experiment`) → QUAN SÁT (`observe`) → KẾT LUẬN (`conclude`)**.

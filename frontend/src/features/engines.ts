@@ -9,7 +9,7 @@ import type {
  *
  * <p>`import()` động là điểm mấu chốt cho mục tiêu "chạy được trên máy phòng
  * tin học cấu hình yếu": học sinh mở một bài đồ thị hàm số thì trình duyệt chỉ
- * tải JSXGraph và math.js; `three`/WebGL của bài hình không gian (GĐ4) nằm
+ * tải JSXGraph và math.js; `three`/WebGL của bài hình không gian nằm
  * trong gói riêng, không hề được tải về.
  */
 export const ENGINE_LOADERS: EngineAdapterRegistry = {
@@ -17,7 +17,15 @@ export const ENGINE_LOADERS: EngineAdapterRegistry = {
     const { Graph2DAdapter } = await import('./graph2d/Graph2DAdapter.ts')
     return new Graph2DAdapter()
   },
-  // geometry2d (GĐ3), solid3d (GĐ4), statistics & probability (GĐ5) bổ sung sau.
+  geometry2d: async () => {
+    const { Geometry2DAdapter } = await import('./geometry2d/Geometry2DAdapter.ts')
+    return new Geometry2DAdapter()
+  },
+  solid3d: async () => {
+    const { Solid3DAdapter } = await import('./solid3d/Solid3DAdapter.ts')
+    return new Solid3DAdapter()
+  },
+  // statistics & probability (GĐ5) bổ sung sau.
 }
 
 export class UnsupportedEngineError extends Error {

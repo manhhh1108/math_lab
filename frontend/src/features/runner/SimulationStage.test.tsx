@@ -53,7 +53,8 @@ function runnerFor(spec: ExperimentSpec = LINEAR_FUNCTION_SPEC): ExperimentRunne
  */
 const CHO_NAP_ADAPTER = { timeout: 10_000 } as const
 
-describe('SimulationStage', () => {
+// Giới hạn của cả bài test phải dài hơn thời gian chờ ở trên (mặc định chỉ 5 giây).
+describe('SimulationStage', { timeout: 15_000 }, () => {
   let traLaiKichThuoc: () => void
 
   beforeEach(() => {
@@ -109,13 +110,13 @@ describe('SimulationStage', () => {
 
   it('báo rõ cho người dùng khi engine chưa được hỗ trợ', async () => {
     const spec = structuredClone(LINEAR_FUNCTION_SPEC)
-    // solid3d thuộc GĐ4, chưa có cài đặt ở phiên bản này.
+    // statistics thuộc GĐ5, chưa có cài đặt ở phiên bản này.
     spec.scene = {
-      engine: 'solid3d',
-      solid: 'cube',
-      dimensions: { edge: 3 },
-      allowNetAnimation: true,
-      showMeasurements: true,
+      engine: 'statistics',
+      dataset: { label: 'Điểm', values: [7, 8] },
+      charts: ['bar'],
+      measures: [],
+      allowStudentInput: false,
     }
     spec.parameters = []
     spec.steps.experiment.gate = { type: 'none' }

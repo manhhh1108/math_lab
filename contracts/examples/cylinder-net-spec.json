@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "title": "Trải hình trụ ra mặt phẳng",
+  "description": "Cắt dọc hình trụ, trải phẳng và tìm công thức diện tích xung quanh.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Hình trụ",
+  "tags": [
+    "hình trụ",
+    "diện tích xung quanh",
+    "hình không gian"
+  ],
+  "scene": {
+    "engine": "solid3d",
+    "solid": "cylinder",
+    "dimensions": {
+      "radius": 2,
+      "height": 4
+    },
+    "allowNetAnimation": true,
+    "showMeasurements": true
+  },
+  "parameters": [
+    {
+      "key": "unfold",
+      "label": "Trải hình",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    },
+    {
+      "key": "radius",
+      "label": "Bán kính đáy r",
+      "kind": "number",
+      "min": 1,
+      "max": 4,
+      "step": 0.5,
+      "defaultValue": 2,
+      "unit": "cm"
+    },
+    {
+      "key": "height",
+      "label": "Chiều cao h",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 0.5,
+      "defaultValue": 4,
+      "unit": "cm"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Hãy tưởng tượng cắt vỏ một lon nước theo chiều dọc rồi trải phẳng ra bàn.",
+      "question": {
+        "id": "predictShape",
+        "prompt": "Mặt xung quanh của hình trụ trở thành hình gì?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "circle",
+            "label": "Hình tròn"
+          },
+          {
+            "id": "rectangle",
+            "label": "Hình chữ nhật"
+          },
+          {
+            "id": "trapezoid",
+            "label": "Hình thang"
+          },
+          {
+            "id": "sector",
+            "label": "Hình quạt tròn"
+          }
+        ],
+        "expectedAnswer": "rectangle"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo \"Trải hình\" tới 100% rồi gấp lại vài lần. Theo dõi xem vành đáy trở thành cạnh nào của hình vừa trải.",
+      "gate": {
+        "type": "parameterReachedRange",
+        "key": "unfold",
+        "min": 95,
+        "max": 100
+      }
+    },
+    "observe": {
+      "prompt": "Nhìn lại hình đã trải phẳng.",
+      "question": {
+        "id": "observeLength",
+        "prompt": "Chiều dài của hình vừa trải bằng",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "diameter",
+            "label": "Đường kính đáy"
+          },
+          {
+            "id": "circumference",
+            "label": "Chu vi đáy"
+          },
+          {
+            "id": "height",
+            "label": "Chiều cao hình trụ"
+          }
+        ],
+        "expectedAnswer": "circumference"
+      }
+    },
+    "conclude": {
+      "prompt": "Dùng điều vừa khám phá để tính, lấy π ≈ 3,14.",
+      "question": {
+        "id": "concludeArea",
+        "prompt": "Hình trụ có r = 5 cm, h = 10 cm. Diện tích xung quanh bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 314,
+          "tolerance": 0.5
+        }
+      },
+      "explanation": "Mặt xung quanh trải ra thành hình chữ nhật có một cạnh là chu vi đáy 2πr, cạnh kia là chiều cao h. Vì vậy diện tích xung quanh bằng 2πrh."
+    }
+  }
+}

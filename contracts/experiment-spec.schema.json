@@ -237,7 +237,23 @@
                   },
                   "type": {
                     "type": "string",
-                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+                    "enum": [
+                      "point",
+                      "pointOn",
+                      "segment",
+                      "line",
+                      "circle",
+                      "polygon",
+                      "midpoint",
+                      "perpendicular",
+                      "parallel",
+                      "angleBisector",
+                      "intersection",
+                      "distance",
+                      "angle",
+                      "area",
+                      "sum"
+                    ]
                   },
                   "inputs": {
                     "default": [],

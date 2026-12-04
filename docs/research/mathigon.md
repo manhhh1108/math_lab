@@ -153,4 +153,5 @@ flowchart TD
 ---
 
 ## 5. Kỹ thuật đã áp dụng
-*(Sẽ cập nhật tự động ở các giai đoạn tiếp theo hoặc khi đào sâu)*
+- **GĐ3 – Diện tích đa giác bằng công thức Shoelace:** [`measure.ts`](../../frontend/src/core/geometry/measure.ts).
+- **GĐ4 – Chấm đáp án số có dung sai, thực hiện ở máy chủ:** [`AutoGrader.java`](../../backend/src/main/java/vn/mathlab/submission/AutoGrader.java). Khác Mathigon ở chỗ đáp án không được gửi tới trình duyệt khi làm bài được giao.

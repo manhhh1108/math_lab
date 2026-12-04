@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -15,6 +16,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -63,6 +65,21 @@ public class GlobalExceptionHandler {
 	ProblemDetail handleNoResource(NoResourceFoundException exception) {
 		return problem(ApiErrorType.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND,
 				"Không tìm thấy đường dẫn " + exception.getResourcePath() + ".", List.of());
+	}
+
+	/** Ví dụ: id trên đường dẫn không phải UUID. */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
+		return problem(ApiErrorType.VALIDATION_FAILED, HttpStatus.BAD_REQUEST,
+				"Giá trị của \"" + exception.getName() + "\" không hợp lệ.", List.of());
+	}
+
+	/** Hai yêu cầu cùng sửa một bản ghi: {@code @Version} cho đúng một yêu cầu thắng. */
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	ProblemDetail handleOptimisticLock(OptimisticLockingFailureException exception) {
+		log.debug("Xung đột khoá lạc quan", exception);
+		return problem(ApiErrorType.CONFLICT, HttpStatus.CONFLICT,
+				"Dữ liệu vừa được sửa ở nơi khác. Hãy tải lại trước khi lưu.", List.of());
 	}
 
 	/**

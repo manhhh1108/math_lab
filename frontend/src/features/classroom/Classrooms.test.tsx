@@ -1,0 +1,137 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CUBE_SCALING_SPEC, ExperimentSpecSchema } from '../../contracts/index.ts'
+import { AuthContext, type AuthState, type UserRole } from '../auth/authContext.ts'
+import { AssignForm } from './AssignForm.tsx'
+import { Library } from '../library/Library.tsx'
+
+vi.mock('../runner/SimulationStage.tsx', () => ({ SimulationStage: () => null }))
+
+const spec = ExperimentSpecSchema.parse(CUBE_SCALING_SPEC)
+const result = {
+  id: 's1',
+  assignmentId: 'a1',
+  studentId: 'h1',
+  score: 5,
+  predictionCorrect: false,
+  status: 'GRADED',
+  answers: [
+    { step: 'predict', prompt: 'Gấp mấy lần?', answer: 'Gấp 2 lần', correct: false },
+    { step: 'observe', prompt: 'Diện tích?', answer: '4 lần', correct: true },
+  ],
+}
+
+describe('Classrooms', () => {
+  let routes: Record<string, unknown>
+  let calls: { route: string; body: unknown }[]
+
+  beforeEach(() => {
+    calls = []
+    routes = {
+      'GET /api/classrooms': [{ id: 'c1', name: '7A1', grade: 7, joinCode: 'K7MP2Q', studentCount: 1 }],
+      'GET /api/assignments': [{ id: 'a1', title: spec.title }],
+      'GET /api/assignments/a1': { spec },
+      'GET /api/submissions/mine': [],
+      'GET /api/submissions': [result],
+      'GET /api/classrooms/c1/students': [
+        { id: 'h1', fullName: 'Minh Anh' },
+        { id: 'h2', fullName: 'Lê Bình' },
+      ],
+    }
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const route = `${init.method ?? 'GET'} ${url.split('?')[0]}`
+      calls.push({ route, body: init.body ? JSON.parse(init.body as string) : null })
+      const found = routes[route]
+      return found === undefined
+        ? new Response(JSON.stringify({ detail: 'Máy chủ từ chối.' }), { status: 409 })
+        : new Response(JSON.stringify(found), { status: 200 })
+    })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  async function show(role: UserRole) {
+    const auth = {
+      status: 'authenticated',
+      user: { id: 'u1', email: 'a@b.vn', fullName: 'Lan', role },
+    } as AuthState
+    render(
+      <AuthContext value={auth}>
+        <Library />
+      </AuthContext>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Lớp học' }))
+  }
+
+  async function doExperiment() {
+    const next = () => userEvent.click(screen.getByRole('button', { name: 'Tiếp theo' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Làm bài' }))
+    await userEvent.click(await screen.findByLabelText('Gấp 2 lần'))
+    await next()
+    fireEvent.change(screen.getByRole('slider', { name: /Cạnh/ }), { target: { value: '4' } })
+    fireEvent.change(screen.getByRole('slider', { name: /Trải hình/ }), { target: { value: '100' } })
+    await next()
+    await userEvent.type(screen.getByRole('textbox'), '4')
+    await next()
+    await userEvent.type(screen.getByRole('textbox'), '9')
+    await userEvent.click(screen.getByRole('button', { name: 'Nộp bài' }))
+  }
+
+  it('học sinh làm bài, nộp và thấy kết quả chấm', async () => {
+    routes['POST /api/submissions'] = result
+    await show('STUDENT')
+    await doExperiment()
+
+    expect(await screen.findByText('5 điểm')).toBeInTheDocument()
+    expect(screen.getByText(/✗ Chưa đúng/)).toBeInTheDocument()
+    const sent = calls.find(({ route }) => route === 'POST /api/submissions')!.body
+    expect(sent).toMatchObject({
+      assignmentId: 'a1',
+      payload: { predict: { value: { optionId: 'x2' } }, conclude: { value: { raw: '9' } } },
+    })
+  })
+
+  it('nộp lỗi thì giữ bài làm và cho gửi lại', async () => {
+    await show('STUDENT')
+    await doExperiment()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Máy chủ từ chối.')
+
+    routes['POST /api/submissions'] = result
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi lại' }))
+    expect(await screen.findByText('5 điểm')).toBeInTheDocument()
+  })
+
+  it('bài đã nộp chỉ mở để luyện tập', async () => {
+    routes['GET /api/submissions/mine'] = [result]
+    await show('STUDENT')
+    expect(await screen.findByRole('button', { name: 'Luyện tập lại' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Làm bài' })).toBeNull()
+  })
+
+  it('giáo viên thấy mã lớp, ai chưa nộp, và sửa được điểm', async () => {
+    routes['PUT /api/submissions/s1/score'] = { ...result, score: 8 }
+    await show('TEACHER')
+    expect(await screen.findByText('K7MP2Q')).toBeInTheDocument()
+    expect(await screen.findByText('Lê Bình: chưa nộp')).toBeInTheDocument()
+
+    const student = screen.getByText(/Minh Anh:/).closest('li')!
+    const score = within(student).getByLabelText('Điểm')
+    await userEvent.clear(score)
+    await userEvent.type(score, '8')
+    await userEvent.click(within(student).getByRole('button', { name: 'Lưu điểm', hidden: true }))
+    expect(calls).toContainEqual({ route: 'PUT /api/submissions/s1/score', body: { score: 8 } })
+  })
+
+  it('giáo viên giao một bài đã lưu cho lớp', async () => {
+    routes['POST /api/assignments'] = { id: 'a2', title: spec.title }
+    render(<AssignForm experimentId="e1" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Giao cho lớp' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Giao bài' }))
+
+    expect(await screen.findByText('Đã giao cho lớp 7A1.')).toBeInTheDocument()
+    expect(calls).toContainEqual({
+      route: 'POST /api/assignments',
+      body: { classroomId: 'c1', experimentId: 'e1' },
+    })
+  })
+})

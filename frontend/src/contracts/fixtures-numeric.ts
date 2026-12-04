@@ -1,0 +1,35 @@
+/**
+ * Bảng đáp án chung cho hai bộ đọc số: `core/grading/numeric.ts` (trình duyệt) và
+ * `NumericAnswers.java` (chấm điểm trên máy chủ). `null` nghĩa là không phải số.
+ */
+export const NUMERIC_ANSWER_CASES: { raw: string; value: number | null }[] = [
+  { raw: '12', value: 12 },
+  { raw: '+12', value: 12 },
+  { raw: '-12', value: -12 },
+  { raw: '−3', value: -3 },
+  { raw: '3,5', value: 3.5 },
+  { raw: '-0,25', value: -0.25 },
+  { raw: '3.5', value: 3.5 },
+  { raw: '0.125', value: 0.125 },
+  { raw: ',5', value: 0.5 },
+  { raw: '  3 , 5  ', value: 3.5 },
+  { raw: '1.000', value: 1000 },
+  { raw: '1.000.000', value: 1_000_000 },
+  { raw: '1.234,5', value: 1234.5 },
+  { raw: '1,234.5', value: 1234.5 },
+  { raw: '7/2', value: 3.5 },
+  { raw: '-7/2', value: -3.5 },
+  { raw: '2,5/2', value: 1.25 },
+  { raw: '1/0', value: null },
+  { raw: '', value: null },
+  { raw: '   ', value: null },
+  { raw: 'ba phẩy năm', value: null },
+  { raw: '3,5,6', value: null },
+  { raw: '1.2.3', value: null },
+  { raw: '7/2/3', value: null },
+  { raw: '/2', value: null },
+  { raw: '7/', value: null },
+  { raw: '--3', value: null },
+  { raw: '3e5', value: null },
+  { raw: '3,', value: null },
+]
