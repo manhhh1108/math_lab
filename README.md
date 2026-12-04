@@ -56,7 +56,7 @@ MathLab/
 - [x] **GĐ3 – Hình học phẳng + Quản lý bài**: Đồ thị phụ thuộc DAG tự viết + `Geometry2DAdapter`; Experiment CRUD, JSONB, Schema Validator, Phiên bản, Fork, ShareLink, `@Version`.
 - [x] **GĐ4 – Hình không gian + Lớp học**: `Solid3DAdapter` + trải hình 3D; Classroom, Enrollment, Assignment, Submission chấm tự động `@Transactional`.
 - [x] **GĐ5 – Thống kê, Xác suất, Đại số + Phân tích**: `StatisticsAdapter`, `ProbabilityAdapter` (PRNG có seed), `AlgebraAdapter`; nhật ký thử nghiệm; Analytics, Redis Cache-aside, tối ưu N+1 & Index.
-- [ ] **GĐ6 – Trình tạo bài + Trình chiếu**: `ExperimentBuilder`, chế độ trình chiếu realtime; WebSocket STOMP, Rate limit, Testcontainers, CI.
+- [x] **GĐ6 – Trình tạo bài + Trình chiếu**: `ExperimentBuilder`, chế độ trình chiếu realtime; WebSocket STOMP, Rate limit, Testcontainers, CI.
 - [ ] **GĐ7 – Hoàn thiện & Thực nghiệm sư phạm**: 10–15 bài mẫu bám SGK Toán 6–9, tối ưu di động, hướng dẫn triển khai & bộ hồ sơ KHKT.
 
 ---
@@ -86,7 +86,8 @@ cd frontend && npm install && npm run dev
 
 | Địa chỉ | Nội dung |
 |---|---|
-| <http://localhost:5173> | Giao diện: bài mẫu, thư viện chung, bài của tôi, lớp học |
+| <http://localhost:5173> | Giao diện: bài mẫu, thư viện chung, bài của tôi, lớp học, soạn bài |
+| <http://localhost:5173/trinh-chieu/MÃ> | Học sinh vào xem giáo viên trình chiếu |
 | <http://localhost:8080/api/docs> | Swagger UI |
 | <http://localhost:8080/api/openapi.json> | Đặc tả OpenAPI để sinh client TypeScript |
 | <http://localhost:8080/actuator/modulith> | Cấu trúc 9 module nghiệp vụ đọc từ mã nguồn thật |

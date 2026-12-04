@@ -62,6 +62,13 @@ public class SecurityConfig {
 			"/swagger-ui/**",
 			"/actuator/health",
 			"/actuator/health/**",
+			// Bắt tay WebSocket phải đi qua được tầng HTTP: trình duyệt KHÔNG cho
+			// đặt header Authorization khi mở WebSocket, nên chặn ở đây là chặn
+			// luôn mọi kết nối trình chiếu. Việc xác thực diễn ra ngay sau đó, ở
+			// khung STOMP CONNECT — xem StompAuthInterceptor, nơi token sai hoặc
+			// thiếu sẽ làm kết nối bị từ chối trước khi gửi/nhận được gì.
+			"/ws",
+			"/ws/**",
 	};
 
 	@Bean

@@ -53,6 +53,8 @@ services:
       MATHLAB_DB_PASSWORD: ${MATHLAB_DB_PASSWORD:-mathlab}
       MATHLAB_REDIS_HOST: redis
       MATHLAB_TEACHER_CODE: ${MATHLAB_TEACHER_CODE:-giao-vien}
+      # Trình duyệt gọi qua nginx ở cổng 5173, nên nguồn đó phải được cho phép.
+      MATHLAB_ALLOWED_ORIGINS: ${MATHLAB_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost}
     ports:
       - "${MATHLAB_PORT:-8080}:8080"
     depends_on:

@@ -19,6 +19,13 @@ export default defineConfig({
         target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080',
         changeOrigin: true,
       },
+      // Trình chiếu đồng bộ chạy trên WebSocket; thiếu `ws: true` thì bắt tay
+      // nâng cấp giao thức không tới được backend và cả lớp không nhận được gì.
+      '/ws': {
+        target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   test: {

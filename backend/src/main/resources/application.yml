@@ -81,6 +81,11 @@ mathlab:
     share-per-ip: 120
     # Đếm theo tài khoản, không theo IP, nên siết chặt hơn được.
     user-requests: 300
+  realtime:
+    # Nguồn được phép mở WebSocket trình chiếu. Mặc định chỉ hợp cho máy cá
+    # nhân; khi triển khai thật BẮT BUỘC đặt MATHLAB_ALLOWED_ORIGINS thành tên
+    # miền của trường, nếu không trình duyệt sẽ bị từ chối 403 lúc bắt tay.
+    allowed-origins: ${MATHLAB_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173,http://localhost}
   auth:
     # CẢNH BÁO: giá trị mặc định chỉ dùng khi chạy thử trên máy cá nhân.
     # Khi triển khai thật BẮT BUỘC đặt biến môi trường MATHLAB_JWT_SECRET.

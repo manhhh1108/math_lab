@@ -1,5 +1,6 @@
 package vn.mathlab.realtime;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
@@ -22,16 +23,29 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	private final StompAuthInterceptor authInterceptor;
+	private final String[] allowedOrigins;
 
-	WebSocketConfig(StompAuthInterceptor authInterceptor) {
+	WebSocketConfig(StompAuthInterceptor authInterceptor,
+			@Value("${mathlab.realtime.allowed-origins}") String[] allowedOrigins) {
 		this.authInterceptor = authInterceptor;
+		this.allowedOrigins = allowedOrigins;
 	}
 
+	/**
+	 * Khai báo rõ các nguồn được phép mở WebSocket.
+	 *
+	 * <p>Spring mặc định chỉ cho cùng nguồn, và so sánh theo nguồn mà
+	 * <em>máy chủ</em> nhìn thấy. Điều đó hỏng ở cả hai môi trường: khi dev,
+	 * trình duyệt ở cổng 5173 còn máy chủ ở 8080; khi chạy thật sau nginx, trình
+	 * duyệt gửi tên miền công khai còn máy chủ chỉ biết mình là localhost:8080.
+	 * Cả hai trường hợp đều bị từ chối 403 ngay ở bước bắt tay.
+	 *
+	 * <p>Vì vậy danh sách nguồn phải cấu hình được, và khi triển khai thật bắt
+	 * buộc đặt {@code MATHLAB_ALLOWED_ORIGINS} thành tên miền của trường.
+	 */
 	@Override
 	public void registerStompEndpoints(StompEndpointRegistry registry) {
-		// Cùng nguồn với trang web (Vite proxy khi dev, nginx khi chạy thật),
-		// nên không cần mở CORS cho nguồn khác.
-		registry.addEndpoint("/ws");
+		registry.addEndpoint("/ws").setAllowedOriginPatterns(allowedOrigins);
 	}
 
 	@Override

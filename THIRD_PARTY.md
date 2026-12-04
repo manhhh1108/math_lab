@@ -26,7 +26,7 @@ Cột **GĐ** cho biết thư viện đã được cài đặt thật (ghi rõ g
 | `katex` | Hiển thị ký hiệu, công thức toán học chất lượng in ấn | MIT | GĐ2 |
 | `three` | Chỉ vẽ hình 3D bằng WebGL; phép trải hình do dự án tự tính | MIT | **GĐ4 ✔** |
 | `@fontsource-variable/baloo-2`, `@fontsource-variable/lexend` | Phông chữ tiêu đề và nội dung, có đủ dấu tiếng Việt | OFL-1.1 | **GĐ4 ✔** |
-| `@stomp/stompjs` | Kết nối WebSocket STOMP cho chế độ trình chiếu đồng bộ | Apache-2.0 | GĐ6 |
+| `@stomp/stompjs` | Kết nối WebSocket STOMP cho chế độ trình chiếu đồng bộ (nhập động, không nằm trong gói tải trang đầu) | Apache-2.0 | **GĐ6 ✔** |
 | `openapi-typescript`, `openapi-fetch` | Sinh client TypeScript tự động từ đặc tả OpenAPI của Backend | MIT | GĐ2 |
 
 > **Đã loại khỏi kế hoạch**: `@react-three/fiber`, `@react-three/drei` — `Solid3DAdapter` gọi thẳng `three` nên không cần lớp bọc React.
@@ -48,7 +48,7 @@ Cột **GĐ** cho biết thư viện đã được cài đặt thật (ghi rõ g
 | `spring-boot-starter-security`, `spring-boot-starter-oauth2-resource-server` | Chuỗi filter bảo mật, ký/xác thực JWT bằng Nimbus (không dùng `jjwt` nữa — xem ADR-0004 mục 4.2) | Apache-2.0 | **GĐ2 ✔** |
 | `spring-security-test` | Kiểm thử phân quyền theo vai trò ở tầng web | Apache-2.0 | **GĐ2 ✔** |
 | `org.mapstruct:mapstruct` | Ánh xạ biên dịch tĩnh giữa JPA Entity và Java `record` DTO | Apache-2.0 | Chưa cần |
-| `spring-boot-starter-websocket` | Trình chiếu đồng bộ qua STOMP | Apache-2.0 | GĐ6 |
+| `spring-boot-starter-websocket` | Trình chiếu đồng bộ qua STOMP | Apache-2.0 | **GĐ6 ✔** |
 | `testcontainers-postgresql`, `spring-boot-testcontainers` | Kiểm thử tích hợp với PostgreSQL và Redis thật | MIT / Apache-2.0 | **GĐ3 ✔** |
 
 ### 1.3. Ảnh Docker

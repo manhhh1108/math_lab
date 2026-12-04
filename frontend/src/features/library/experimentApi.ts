@@ -41,6 +41,11 @@ export const experimentApi = {
   },
   open: (id: string) => checked(apiFetch(at(id))),
   create: (spec: ExperimentSpec) => checked(apiFetch('/api/experiments', post({ spec }))),
+  /** Lưu bản sửa. `version` là khoá lạc quan: Backend từ chối nếu tab khác đã ghi trước. */
+  save: ({ id, version, visibility }: SavedExperiment, spec: ExperimentSpec) =>
+    checked(
+      apiFetch(at(id), { method: 'PUT', body: JSON.stringify({ spec, version, visibility }) }),
+    ),
   fork: (id: string) => checked(apiFetch(at(id, '/fork'), post())),
   setVisibility: ({ id, spec, version }: SavedExperiment, visibility: Visibility) =>
     checked(

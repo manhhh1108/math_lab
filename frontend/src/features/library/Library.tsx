@@ -10,6 +10,7 @@ import {
   type Scope,
 } from './experimentApi.ts'
 import { ExperimentCard } from './ExperimentCard.tsx'
+import { ExperimentBuilder } from '../builder/ExperimentBuilder.tsx'
 import { PresentationControl } from '../presentation/PresentationControl.tsx'
 import { TeacherTools } from './TeacherTools.tsx'
 import { buttonClass, errorMessage, inputClass } from '../ui.ts'
@@ -39,6 +40,20 @@ export function Library() {
   const [tab, setTab] = useState<Tab>('SAMPLES')
   const [opened, setOpened] = useState<Opened | null>(null)
   const [presentCode, setPresentCode] = useState<string | null>(null)
+  const [building, setBuilding] = useState<{ initial?: SavedExperiment } | null>(null)
+
+  if (building) {
+    return (
+      <ExperimentBuilder
+        initial={building.initial}
+        onCancel={() => setBuilding(null)}
+        onSaved={(saved) => {
+          setBuilding(null)
+          setOpened({ spec: saved.spec, saved })
+        }}
+      />
+    )
+  }
 
   if (opened) {
     const close = () => {
@@ -53,6 +68,15 @@ export function Library() {
           </button>
           {isTeacher && (
             <TeacherTools spec={opened.spec} initial={opened.saved} onRemoved={close} />
+          )}
+          {isTeacher && opened.saved?.canEdit && (
+            <button
+              type="button"
+              onClick={() => setBuilding({ initial: opened.saved })}
+              className={buttonClass}
+            >
+              Sửa bài
+            </button>
           )}
           {isTeacher && (
             <PresentationControl
@@ -73,7 +97,14 @@ export function Library() {
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-      <h1 className="text-4xl font-bold">Hôm nay em thí nghiệm gì?</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl font-bold">Hôm nay em thí nghiệm gì?</h1>
+        {isTeacher && (
+          <button type="button" onClick={() => setBuilding({})} className={buttonClass}>
+            Soạn bài mới
+          </button>
+        )}
+      </div>
       <nav aria-label="Nguồn bài thí nghiệm" className="flex flex-wrap gap-2">
         {TABS.filter(({ teacherOnly }) => isTeacher || !teacherOnly).map(({ id, label }) => (
           <button

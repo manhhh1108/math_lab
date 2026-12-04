@@ -115,3 +115,36 @@ Mục 2.3 dự định cache cả bài rồi xóa bằng `@CacheEvict` khi bài 
 - Redis hỏng thì đọc thẳng PostgreSQL, chờ tối đa 300 ms.
 
 Cái giá: mỗi lần mở bài vẫn cần truy vấn PostgreSQL để kiểm tra quyền.
+
+---
+
+## 5. Bổ sung ngày 2026-12-04 — Những gì chỉ lộ ra khi dựng trình chiếu thật (GĐ6)
+
+Mục 2.4 mô tả đúng kiến trúc, nhưng thiếu bốn chi tiết mà không chạy thử hai trình duyệt thì không thấy được.
+
+### 5.1. Bắt tay WebSocket phải đi qua được tầng HTTP
+
+Trình duyệt **không cho đặt header khi mở WebSocket**, nên access token chỉ có thể nằm trong khung STOMP `CONNECT`. Nhưng chuỗi filter của Spring Security xét yêu cầu nâng cấp giao thức như mọi yêu cầu HTTP khác và trả **401 trước khi** khung `CONNECT` kịp gửi đi. Vì vậy `/ws` phải nằm trong danh sách đường dẫn công khai, còn việc xác thực do `StompAuthInterceptor` đảm nhiệm ở khung `CONNECT`: token sai hoặc thiếu thì kết nối bị từ chối trước khi gửi/nhận được gì.
+
+### 5.2. Kiểm tra nguồn (Origin) phải cấu hình được
+
+Spring mặc định chỉ cho WebSocket cùng nguồn, và so theo nguồn mà **máy chủ** nhìn thấy. Điều đó hỏng ở cả hai môi trường:
+
+| | Trình duyệt gửi Origin | Máy chủ tự thấy mình là | Kết quả |
+|---|---|---|---|
+| Khi dev | `http://localhost:5173` | `localhost:8080` | 403 |
+| Sau nginx | tên miền của trường | `localhost:8080` | 403 |
+
+Do đó có `mathlab.realtime.allowed-origins`, và khi triển khai thật **bắt buộc** đặt `MATHLAB_ALLOWED_ORIGINS`.
+
+### 5.3. Proxy cũng phải chuyển tiếp WebSocket
+
+Cả proxy của Vite (khi dev) lẫn nginx (khi chạy thật) đều cần khai báo riêng cho `/ws`: Vite cần `ws: true`, nginx cần chuyển tiếp hai header `Upgrade` và `Connection`. Thiếu, thì mọi thứ khác đúng hết mà cả lớp vẫn không nhận được gì.
+
+### 5.4. Gói cuối quan trọng hơn tần suất
+
+Mục 2.4 nói "throttle ~15–20 gói/giây". Chi tiết không được bỏ: bộ tiết lưu phải **luôn gửi giá trị cuối cùng**. Cắt bớt theo kiểu thông thường sẽ đánh rơi đúng gói ở vị trí giáo viên dừng tay, và cả lớp đứng ở một con số khác với màn hình trên bảng — lỗi mà người xem nhận ra ngay lập tức.
+
+### 5.5. Giới hạn tốc độ: thứ tự trong chuỗi filter là bản chất
+
+Mọi bean kiểu `Filter` đều được Spring Boot tự gắn vào chuỗi servlet, vốn chạy **trước** Spring Security. Bộ đếm khi đó thấy `SecurityContext` rỗng nên mọi yêu cầu đều trông như của khách, và hạn mức theo tài khoản chết lặng. Vì vậy phải tắt đăng ký tự động và đặt bộ lọc ngay sau bước giải mã JWT.
