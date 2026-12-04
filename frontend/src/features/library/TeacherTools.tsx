@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ExperimentSpec } from '../../contracts/index.ts'
 import { AssignForm } from '../classroom/AssignForm.tsx'
 import { experimentApi, type SavedExperiment, type Visibility } from './experimentApi.ts'
+import { VersionHistory } from './VersionHistory.tsx'
 import { buttonClass, errorMessage, inputClass } from '../ui.ts'
 
 /** Lưu, sao chép, chia sẻ và xoá bài đang mở. */
@@ -9,12 +10,20 @@ export function TeacherTools({
   spec,
   initial,
   onRemoved,
+  onChange,
 }: {
   spec: ExperimentSpec
   initial?: SavedExperiment
   onRemoved: () => void
+  /** Bài vừa được lưu, đổi chế độ xem hoặc khôi phục; `restored` nghĩa là nội dung đã đổi. */
+  onChange: (saved: SavedExperiment, restored: boolean) => void
 }) {
-  const [saved, setSaved] = useState(initial)
+  const [saved, keep] = useState(initial)
+  const [showHistory, setShowHistory] = useState(false)
+  const setSaved = (next: SavedExperiment, restored = false) => {
+    keep(next)
+    onChange(next, restored)
+  }
   const [link, setLink] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -74,6 +83,14 @@ export function TeacherTools({
             await experimentApi.revokeShares(saved.id)
             setLink('')
           })}
+          <button
+            type="button"
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory(!showHistory)}
+            className={buttonClass}
+          >
+            Lịch sử
+          </button>
           {button('Xoá bài', async () => {
             if (!window.confirm('Xoá bài này cùng mọi phiên bản?')) return
             await experimentApi.remove(saved.id)
@@ -83,6 +100,10 @@ export function TeacherTools({
       )}
 
       {saved && <AssignForm experimentId={saved.id} />}
+
+      {saved?.canEdit && showHistory && (
+        <VersionHistory saved={saved} onRestored={(restored) => setSaved(restored, true)} />
+      )}
 
       {link && (
         <input

@@ -141,5 +141,5 @@ Spec sai cấu trúc sẽ nhận lỗi RFC 7807 kèm danh sách `errors` tiếng
 - Tổng hợp so sánh & khoảng trống nghiên cứu: [`docs/research/00-tong-hop.md`](docs/research/00-tong-hop.md)
 - Phân tích từng nền tảng: [`jsxgraph.md`](docs/research/jsxgraph.md), [`mafs.md`](docs/research/mafs.md), [`phetsims.md`](docs/research/phetsims.md), [`mathigon.md`](docs/research/mathigon.md), [`geogebra.md`](docs/research/geogebra.md)
 - Quyết định kiến trúc (ADR): [`docs/adr/`](docs/adr/) — ADR-0001 và ADR-0003 có phần **bổ sung ghi lại các quyết định phát sinh khi triển khai GĐ1**
-- Câu hỏi hội đồng giám khảo KHKT: [GĐ0](docs/khkt/gd0-nghien-cuu.md), [GĐ3](docs/khkt/gd3-hinh-hoc-phang.md), [GĐ4](docs/khkt/gd4-hinh-khong-gian-lop-hoc.md), [GĐ5](docs/khkt/gd5-thong-ke-xac-suat-dai-so.md)
-- Ôn phỏng vấn Backend: [GĐ0](docs/interview/gd0-kien-truc.md), [GĐ3](docs/interview/gd3-quan-ly-bai.md), [GĐ4](docs/interview/gd4-lop-hoc-nop-bai.md), [GĐ5](docs/interview/gd5-thong-ke-cache.md)
+- Câu hỏi hội đồng giám khảo KHKT: [GĐ0](docs/khkt/gd0-nghien-cuu.md), [GĐ3](docs/khkt/gd3-hinh-hoc-phang.md), [GĐ4](docs/khkt/gd4-hinh-khong-gian-lop-hoc.md), [GĐ5](docs/khkt/gd5-thong-ke-xac-suat-dai-so.md), [GĐ6](docs/khkt/gd6-trinh-tao-bai-trinh-chieu.md)
+- Ôn phỏng vấn Backend: [GĐ0](docs/interview/gd0-kien-truc.md), [GĐ3](docs/interview/gd3-quan-ly-bai.md), [GĐ4](docs/interview/gd4-lop-hoc-nop-bai.md), [GĐ5](docs/interview/gd5-thong-ke-cache.md), [GĐ6](docs/interview/gd6-websocket-rate-limit.md)

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { AuthPanel } from './features/auth/AuthPanel.tsx'
 import { AuthProvider } from './features/auth/AuthProvider.tsx'
 import { useAuth } from './features/auth/authContext.ts'
@@ -19,7 +20,9 @@ export default function App() {
         {SHARE_TOKEN ? (
           <SharedExperiment token={SHARE_TOKEN} />
         ) : PRESENT_CODE !== undefined ? (
-          <FollowPresentation initialCode={PRESENT_CODE || undefined} />
+          <SignedIn reason="Em đăng nhập để vào xem thầy cô trình chiếu.">
+            <FollowPresentation initialCode={PRESENT_CODE || undefined} />
+          </SignedIn>
         ) : (
           <Home />
         )}
@@ -53,6 +56,30 @@ function TopBar() {
       </div>
     </header>
   )
+}
+
+/**
+ * Chỉ hiện nội dung khi đã đăng nhập. Đăng nhập xong thì ở lại đúng trang đang mở,
+ * nên học sinh bấm link trình chiếu không phải nhập lại mã.
+ */
+function SignedIn({ reason, children }: { reason: string; children: ReactNode }) {
+  const { status } = useAuth()
+  if (status === 'loading') {
+    return (
+      <p role="status" className="px-4 py-10 text-center text-muted">
+        Đang kiểm tra phiên đăng nhập…
+      </p>
+    )
+  }
+  if (status === 'anonymous') {
+    return (
+      <main className="mx-auto flex max-w-sm flex-col gap-4 px-4 py-10">
+        <p className="text-center">{reason}</p>
+        <AuthPanel />
+      </main>
+    )
+  }
+  return children
 }
 
 function Home() {

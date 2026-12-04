@@ -6,10 +6,10 @@ Ví dụ lấy từ ba module [`classroom`](../../backend/src/main/java/vn/mathl
 
 | Khái niệm | Ở đâu trong code |
 |---|---|
-| Một giao dịch cho cả kiểm tra, chấm và lưu | [SubmissionService.java:52](../../backend/src/main/java/vn/mathlab/submission/SubmissionService.java#L52) |
+| Một giao dịch cho cả kiểm tra, chấm và lưu | [SubmissionService.java:55](../../backend/src/main/java/vn/mathlab/submission/SubmissionService.java#L55) |
 | Chống nộp trùng bằng ràng buộc `UNIQUE` | [V1__khoi_tao_luoc_do.sql:154](../../backend/src/main/resources/db/migration/V1__khoi_tao_luoc_do.sql#L154) |
 | `INSERT ... ON CONFLICT DO NOTHING` | [ClassroomRepository.java:42](../../backend/src/main/java/vn/mathlab/classroom/ClassroomRepository.java#L42) |
-| Tự phát hiện thay đổi (dirty checking) | [SubmissionService.java:83](../../backend/src/main/java/vn/mathlab/submission/SubmissionService.java#L83) |
+| Tự phát hiện thay đổi (dirty checking) | [SubmissionService.java:93](../../backend/src/main/java/vn/mathlab/submission/SubmissionService.java#L93) |
 | Đếm ngay trong truy vấn để tránh N+1 | [ClassroomRepository.java:25](../../backend/src/main/java/vn/mathlab/classroom/ClassroomRepository.java#L25) |
 | Cổng giữa các module | [AssignmentAccess.java:33](../../backend/src/main/java/vn/mathlab/assignment/AssignmentAccess.java#L33) |
 
@@ -63,7 +63,7 @@ Dự án từng gặp đúng lỗi này. `SummaryRow` có hàm `default` trả v
 
 ## 4. Lỗi cố tình: tự quan sát và sửa
 
-1. Mở [SubmissionService.java:63](../../backend/src/main/java/vn/mathlab/submission/SubmissionService.java#L63), đổi `saveAndFlush` thành `save`.
+1. Mở [SubmissionService.java:67](../../backend/src/main/java/vn/mathlab/submission/SubmissionService.java#L67), đổi `saveAndFlush` thành `save`.
 2. Bật Docker, đứng ở thư mục `backend/` và chạy:
 
    ```bash

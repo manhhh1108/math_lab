@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { buttonClass, inputClass } from '../ui.ts'
 import { useRemote } from '../useRemote.ts'
 import {
@@ -15,8 +15,11 @@ import { thinkingSigns } from './thinking.ts'
 export function AssignmentReport({
   assignmentId,
   students,
+  revision,
 }: {
   assignmentId: string
+  /** Tăng lên mỗi khi có bài mới nộp, để tải lại. */
+  revision: number
   students: Student[]
 }) {
   const load = useCallback(async () => {
@@ -26,7 +29,10 @@ export function AssignmentReport({
     ])
     return { report, submissions }
   }, [assignmentId])
-  const { data, error, run } = useRemote(load)
+  const { data, error, run, reload } = useRemote(load)
+  useEffect(() => {
+    if (revision > 0) reload()
+  }, [revision, reload])
 
   const missing = students.filter(({ id }) => data?.report.missingStudentIds.includes(id))
   return (

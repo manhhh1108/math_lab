@@ -31,13 +31,13 @@ export interface StompConnection {
 }
 
 /**
- * @param topic     đích cần nghe, ví dụ `/topic/presentations/ABC123`; để
+ * @param topic     đích cần nghe (một hoặc nhiều), ví dụ `/topic/presentations/ABC123`; để
  *                  `null` khi chỉ gửi — máy giáo viên không nghe lại chính
  *                  mình, nếu không sẽ tự áp lại gói vừa gửi thành một vòng lặp
  * @param onMessage nhận từng gói đã giải mã JSON
  */
 export function connectStomp<T>(
-  topic: string | null,
+  topic: string | readonly string[] | null,
   onMessage: (payload: T) => void,
   handlers: StompHandlers = {},
 ): StompConnection {
@@ -57,8 +57,8 @@ export function connectStomp<T>(
       heartbeatIncoming: 10_000,
       heartbeatOutgoing: 10_000,
       onConnect: () => {
-        if (topic !== null) {
-          client?.subscribe(topic, (message: IMessage) => {
+        for (const each of topic === null ? [] : [topic].flat()) {
+          client?.subscribe(each, (message: IMessage) => {
             try {
               onMessage(JSON.parse(message.body) as T)
             } catch {

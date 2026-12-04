@@ -47,5 +47,5 @@ export function useRemote<T>(load: () => Promise<T>) {
     [reload],
   )
 
-  return { data, error, run }
+  return { data, error, run, reload }
 }

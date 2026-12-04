@@ -9,6 +9,7 @@ import {
   type Classroom,
   type Student,
 } from './classroomApi.ts'
+import { useSubmissionNotices } from './useSubmissionNotices.ts'
 import { dueLabel, summaryLabel } from './labels.ts'
 
 export function TeacherClassrooms() {
@@ -66,7 +67,12 @@ function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Cla
     ])
     return { students, assignments, summaries }
   }, [id])
-  const { data, error, run } = useRemote(load)
+  const { data, error, run, reload } = useRemote(load)
+  const [revision, setRevision] = useState(0)
+  useSubmissionNotices(data?.assignments.map((assignment) => assignment.id) ?? [], () => {
+    reload()
+    setRevision((current) => current + 1)
+  })
 
   return (
     <section className={panelClass}>
@@ -104,6 +110,7 @@ function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Cla
                 assignment={assignment}
                 summary={data.summaries.find(({ assignmentId }) => assignmentId === assignment.id)}
                 students={data.students}
+                revision={revision}
                 onCancel={() => {
                   if (window.confirm('Huỷ giao bài này và xoá mọi bài đã nộp?')) {
                     void run(() => classroomApi.cancelAssignment(assignment.id))
@@ -122,11 +129,13 @@ function GivenAssignment({
   assignment: { id, title, dueAt },
   summary,
   students,
+  revision,
   onCancel,
 }: {
   assignment: Assignment
   summary?: AssignmentSummary
   students: Student[]
+  revision: number
   onCancel: () => void
 }) {
   const [open, setOpen] = useState(false)
@@ -155,7 +164,7 @@ function GivenAssignment({
           </button>
         </span>
       </div>
-      {open && <AssignmentReport assignmentId={id} students={students} />}
+      {open && <AssignmentReport assignmentId={id} students={students} revision={revision} />}
     </li>
   )
 }

@@ -67,7 +67,15 @@ export function Library() {
             {tab === 'CLASSES' ? 'Về lớp học' : 'Về thư viện'}
           </button>
           {isTeacher && (
-            <TeacherTools spec={opened.spec} initial={opened.saved} onRemoved={close} />
+            <TeacherTools
+              spec={opened.spec}
+              initial={opened.saved}
+              onRemoved={close}
+              // Giữ nguyên đề đang mở trừ khi nội dung thật sự đổi, để không mất bài đang làm dở.
+              onChange={(saved, restored) =>
+                setOpened({ ...opened, saved, ...(restored ? { spec: saved.spec } : {}) })
+              }
+            />
           )}
           {isTeacher && opened.saved?.canEdit && (
             <button

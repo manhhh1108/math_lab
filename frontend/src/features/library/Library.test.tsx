@@ -57,6 +57,34 @@ describe('Library', () => {
     )
   }
 
+  it('giáo viên xem lịch sử và khôi phục phiên bản cũ', async () => {
+    routes['GET /api/experiments'] = page([{ id: 'e1', title: spec.title, grade: 8, engine: 'geometry2d' }])
+    routes['GET /api/experiments/e1'] = detail({ version: 4, versionNumber: 2 })
+    routes['GET /api/experiments/e1/versions'] = [
+      { versionNumber: 2, createdAt: '2026-12-04T02:00:00Z' },
+      { versionNumber: 1, changeNote: 'Bản đầu', createdAt: '2026-12-03T02:00:00Z' },
+    ]
+    routes['POST /api/experiments/e1/versions/1/restore'] = detail({
+      version: 5,
+      versionNumber: 3,
+      spec: { ...spec, title: 'Đề cũ' },
+    })
+    show('TEACHER')
+    await userEvent.click(screen.getByRole('button', { name: 'Bài của tôi' }))
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(spec.title) }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Lịch sử' }))
+
+    expect(await screen.findByText('Đang dùng')).toBeVisible()
+    expect(screen.getByText(/Bản đầu/)).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Khôi phục phiên bản 1' }))
+
+    expect(await screen.findByRole('heading', { name: 'Đề cũ' })).toBeVisible()
+    expect(calls).toContainEqual({
+      route: 'POST /api/experiments/e1/versions/1/restore',
+      body: { version: 4 },
+    })
+  })
+
   it('mở bài mẫu rồi quay lại danh sách', async () => {
     show('STUDENT')
     await userEvent.click(screen.getByRole('button', { name: /Đường trung bình/ }))

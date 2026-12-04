@@ -49,10 +49,12 @@ final class RealtimeDtos {
 	}
 
 	/**
-	 * @param assignmentId   bài tập đang theo dõi
-	 * @param submitted      số bài đã nộp
-	 * @param predictedRight số học sinh dự đoán ban đầu đúng
+	 * Chỉ báo "bài này vừa có người nộp". Số liệu thì giáo viên tải lại từ
+	 * {@code /api/analytics}, nơi đếm thẳng trong database nên luôn đúng, kể cả
+	 * sau khi máy chủ khởi động lại.
+	 *
+	 * @param assignmentId bài vừa có người nộp
 	 */
-	record SubmissionStats(UUID assignmentId, long submitted, long predictedRight) {
+	record SubmissionNotice(UUID assignmentId) {
 	}
 }

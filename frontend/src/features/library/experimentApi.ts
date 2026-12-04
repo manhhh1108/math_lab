@@ -12,11 +12,19 @@ export interface ExperimentSummary {
   engine: Engine
 }
 
+export interface VersionSummary {
+  versionNumber: number
+  changeNote?: string
+  createdAt: string
+}
+
 export interface SavedExperiment {
   id: string
   visibility: Visibility
   /** Khoá lạc quan: gửi lại khi lưu để Backend phát hiện tab khác đã sửa. */
   version: number
+  /** Số thứ tự của phiên bản nội dung đang dùng. */
+  versionNumber: number
   canEdit: boolean
   spec: ExperimentSpec
 }
@@ -51,6 +59,10 @@ export const experimentApi = {
     checked(
       apiFetch(at(id), { method: 'PUT', body: JSON.stringify({ spec, version, visibility }) }),
     ),
+  history: (id: string) => apiFetch<VersionSummary[]>(at(id, '/versions')),
+  /** Chép nội dung một phiên bản cũ thành phiên bản mới nhất. */
+  restore: ({ id, version }: SavedExperiment, versionNumber: number) =>
+    checked(apiFetch(at(id, `/versions/${versionNumber}/restore`), post({ version }))),
   remove: (id: string) => apiFetch<void>(at(id), { method: 'DELETE' }),
   share: (id: string) => apiFetch<{ token: string }>(at(id, '/share-links'), post()),
   revokeShares: (id: string) => apiFetch<void>(at(id, '/share-links'), { method: 'DELETE' }),

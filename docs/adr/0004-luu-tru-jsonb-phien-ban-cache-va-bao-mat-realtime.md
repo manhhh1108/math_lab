@@ -148,3 +148,13 @@ Mục 2.4 nói "throttle ~15–20 gói/giây". Chi tiết không được bỏ: 
 ### 5.5. Giới hạn tốc độ: thứ tự trong chuỗi filter là bản chất
 
 Mọi bean kiểu `Filter` đều được Spring Boot tự gắn vào chuỗi servlet, vốn chạy **trước** Spring Security. Bộ đếm khi đó thấy `SecurityContext` rỗng nên mọi yêu cầu đều trông như của khách, và hạn mức theo tài khoản chết lặng. Vì vậy phải tắt đăng ký tự động và đặt bộ lọc ngay sau bước giải mã JWT.
+
+---
+
+## Bổ sung ngày 2026-12-04 — Kênh báo bài nộp ở GĐ6
+
+Mục 2.4 dự định kênh `/topic/assignments/{assignmentId}/stats` mang theo số bài đã nộp. Khi triển khai, kênh đổi thành `/topic/assignments/{assignmentId}/submissions` và chỉ mang tín hiệu "có bài mới":
+
+- Bộ đếm trong bộ nhớ về 0 mỗi khi máy chủ khởi động lại, nên lệch với database. Trình duyệt giáo viên nhận tín hiệu rồi tải lại số liệu từ `/api/analytics`.
+- Broker đơn giản không kiểm tra quyền khi `SUBSCRIBE`. `StompAuthInterceptor` tự kiểm tra: chỉ giáo viên của lớp được nghe kênh này.
+- Trình duyệt gom các tín hiệu đến trong một giây thành một lần tải lại, để cuối giờ cả lớp nộp dồn dập không gây hàng chục lượt tải.

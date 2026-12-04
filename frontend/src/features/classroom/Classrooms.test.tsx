@@ -6,6 +6,16 @@ import { AuthContext, type AuthState, type UserRole } from '../auth/authContext.
 import { AssignForm } from './AssignForm.tsx'
 import { Library } from '../library/Library.tsx'
 
+// Giữ lại hàm nhận tin để test tự đóng vai máy chủ báo "có bài mới".
+const stomp = vi.hoisted(() => ({ topics: [] as string[], notify: () => {} }))
+vi.mock('../presentation/stompClient.ts', () => ({
+  connectStomp: (topics: string[], onMessage: () => void) => {
+    stomp.topics = topics
+    stomp.notify = onMessage
+    return { publish: () => {}, disconnect: async () => {} }
+  },
+}))
+
 vi.mock('../runner/SimulationStage.tsx', () => ({ SimulationStage: () => null }))
 
 const spec = ExperimentSpecSchema.parse(CUBE_SCALING_SPEC)
@@ -147,6 +157,22 @@ describe('Classrooms', () => {
     await userEvent.type(score, '8')
     await userEvent.click(within(student).getByRole('button', { name: 'Lưu điểm', hidden: true }))
     expect(calls).toContainEqual({ route: 'PUT /api/submissions/s1/score', body: { score: 8 } })
+  })
+
+  it('có em vừa nộp thì trang giáo viên tự cập nhật', async () => {
+    await show('TEACHER')
+    expect(await screen.findByText(/Đã nộp 1\/2/)).toBeVisible()
+    expect(stomp.topics).toEqual(['/topic/assignments/a1/submissions'])
+
+    routes['GET /api/analytics/classrooms/c1'] = [
+      { assignmentId: 'a1', submitted: 2, predicted: 2, predictedRight: 1, changedMind: 1 },
+    ]
+    stomp.notify()
+    stomp.notify()
+    const before = calls.length
+    expect(await screen.findByText(/Đã nộp 2\/2/, {}, { timeout: 3000 })).toBeVisible()
+    // Hai tin dồn dập chỉ gây một lượt tải lại (3 yêu cầu của trang lớp).
+    expect(calls.length - before).toBe(3)
   })
 
   it('giáo viên giao một bài đã lưu cho lớp', async () => {
