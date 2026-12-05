@@ -1,18 +1,50 @@
 import type { ReactNode } from 'react'
 import { AuthPanel } from './features/auth/AuthPanel.tsx'
 import { AuthProvider } from './features/auth/AuthProvider.tsx'
-import { useAuth } from './features/auth/authContext.ts'
+import { AuthContext, useAuth, type AuthState } from './features/auth/authContext.ts'
 import { ThalesDemo } from './features/auth/ThalesDemo.tsx'
 import { Library } from './features/library/Library.tsx'
 import { SharedExperiment } from './features/library/SharedExperiment.tsx'
+import { TryOut } from './features/library/TryOut.tsx'
 import { FollowPresentation } from './features/presentation/FollowPresentation.tsx'
+import { SAMPLE_SPECS } from './contracts/index.ts'
 import { buttonClass } from './features/ui.ts'
 
 /** Cả ứng dụng chỉ có vài đường dẫn riêng nên chưa cần thư viện định tuyến. */
 const SHARE_TOKEN = /^\/share\/([\w-]+)$/.exec(window.location.pathname)?.[1]
 const PRESENT_CODE = /^\/trinh-chieu\/?([A-Za-z0-9]*)$/.exec(window.location.pathname)?.[1]
+const TRY_OUT_PATH = /^\/dung-thu\/?$/.test(window.location.pathname)
+
+/**
+ * Bản dựng chỉ để dùng thử (`npm run build:dung-thu`), đặt trên trang tĩnh
+ * không có backend. Mọi đường dẫn đều vào thẳng thư viện bài mẫu.
+ */
+const TRY_OUT_BUILD = import.meta.env.VITE_DUNG_THU === 'true'
+
+/**
+ * Bản dựng tĩnh không dùng AuthProvider: nó sẽ thử phục hồi phiên cũ nếu trình
+ * duyệt còn lưu refresh token, tức là gọi tới một máy chủ không tồn tại.
+ */
+const GUEST: AuthState = {
+  status: 'anonymous',
+  user: null,
+  login: () => Promise.reject(new Error('Bản dùng thử không có đăng nhập.')),
+  register: () => Promise.reject(new Error('Bản dùng thử không có đăng nhập.')),
+  logout: () => Promise.resolve(),
+}
 
 export default function App() {
+  if (TRY_OUT_BUILD) {
+    return (
+      <AuthContext value={GUEST}>
+        <div className="paper-grid min-h-svh">
+          <TopBar />
+          <TryOut canSignIn={false} />
+        </div>
+      </AuthContext>
+    )
+  }
+
   return (
     <AuthProvider>
       <div className="paper-grid min-h-svh">
@@ -23,6 +55,8 @@ export default function App() {
           <SignedIn reason="Em đăng nhập để vào xem thầy cô trình chiếu.">
             <FollowPresentation initialCode={PRESENT_CODE || undefined} />
           </SignedIn>
+        ) : TRY_OUT_PATH ? (
+          <TryOutPage />
         ) : (
           <Home />
         )}
@@ -56,6 +90,12 @@ function TopBar() {
       </div>
     </header>
   )
+}
+
+/** Đã đăng nhập thì vào thư viện đầy đủ, chưa thì dùng thử ngay, không chờ. */
+function TryOutPage() {
+  const { status } = useAuth()
+  return status === 'authenticated' ? <Library /> : <TryOut canSignIn />
 }
 
 /**
@@ -97,7 +137,13 @@ function Home() {
     return (
       <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-8 md:grid-cols-[1.3fr_1fr] md:py-14">
         <ThalesDemo />
-        <AuthPanel />
+        {/* Cùng bề rộng với khung đăng nhập (max-w-sm) để hai khối thẳng hàng. */}
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
+          <AuthPanel />
+          <a href="/dung-thu" className={`${buttonClass} text-center`}>
+            Dùng thử {SAMPLE_SPECS.length} bài mẫu, không cần tài khoản
+          </a>
+        </div>
       </main>
     )
   }

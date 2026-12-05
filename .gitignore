@@ -28,3 +28,4 @@ backups/
 
 # Gói ảnh Docker cho buổi trình diễn (vài trăm MB, chép bằng USB)
 deploy/demo/*.tar
+dist-dung-thu/

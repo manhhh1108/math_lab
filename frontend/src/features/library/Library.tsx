@@ -34,9 +34,12 @@ interface Opened {
   assignmentId?: string
 }
 
-export function Library() {
+/**
+ * @param guest dùng thử không tài khoản: chỉ có bài mẫu, không có gì cần máy chủ
+ */
+export function Library({ guest = false }: { guest?: boolean }) {
   const { user } = useAuth()
-  const isTeacher = user?.role === 'TEACHER' || user?.role === 'ADMIN'
+  const isTeacher = !guest && (user?.role === 'TEACHER' || user?.role === 'ADMIN')
   const [tab, setTab] = useState<Tab>('SAMPLES')
   const [opened, setOpened] = useState<Opened | null>(null)
   const [presentCode, setPresentCode] = useState<string | null>(null)
@@ -114,7 +117,9 @@ export function Library() {
         )}
       </div>
       <nav aria-label="Nguồn bài thí nghiệm" className="flex flex-wrap gap-2">
-        {TABS.filter(({ teacherOnly }) => isTeacher || !teacherOnly).map(({ id, label }) => (
+        {TABS.filter(({ id, teacherOnly }) =>
+          guest ? id === 'SAMPLES' : isTeacher || !teacherOnly,
+        ).map(({ id, label }) => (
           <button
             key={id}
             type="button"

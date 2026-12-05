@@ -5,8 +5,14 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
+  // `npm run build:dung-thu` dựng bản chỉ có bài mẫu, không cần backend, để đặt
+  // trên Cloudflare Pages (docs/dua-len-mang.md). Gắn cờ ở đây thay vì dùng file
+  // .env.dung-thu vì .gitignore cố ý bỏ qua mọi file .env.*.
+  ...(mode === 'dung-thu' && {
+    define: { 'import.meta.env.VITE_DUNG_THU': JSON.stringify('true') },
+  }),
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -50,4 +56,4 @@ export default defineConfig({
       include: ['src/core/**'],
     },
   },
-})
+}))
