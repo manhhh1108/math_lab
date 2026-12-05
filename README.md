@@ -98,6 +98,8 @@ Redis chỉ giúp mở bài nhanh hơn. Nếu Redis ngừng, web vẫn chạy nh
 
 Chạy thật trên một máy chủ, có HTTPS và sao lưu: xem [`docs/trien-khai.md`](docs/trien-khai.md).
 
+Trình diễn ở hội thi trên một laptop Windows, không cần Internet: bấm đúp `deploy\demo\chay.cmd`, chi tiết ở [`docs/trinh-dien-offline.md`](docs/trinh-dien-offline.md).
+
 Chạy trọn gói trong Docker (không cần cài Node/JDK trên máy):
 
 ```bash
@@ -146,4 +148,5 @@ Spec sai cấu trúc sẽ nhận lỗi RFC 7807 kèm danh sách `errors` tiếng
 - Câu hỏi hội đồng giám khảo KHKT: [GĐ0](docs/khkt/gd0-nghien-cuu.md), [GĐ3](docs/khkt/gd3-hinh-hoc-phang.md), [GĐ4](docs/khkt/gd4-hinh-khong-gian-lop-hoc.md), [GĐ1](docs/khkt/gd1-nen-tang.md), [GĐ2](docs/khkt/gd2-do-thi-dang-nhap.md), [GĐ5](docs/khkt/gd5-thong-ke-xac-suat-dai-so.md), [GĐ6](docs/khkt/gd6-trinh-tao-bai-trinh-chieu.md), [GĐ7](docs/khkt/gd7-hoan-thien.md)
 - Hồ sơ dự thi: [dàn ý báo cáo](docs/khkt/ho-so/bao-cao-dan-y.md), [poster](docs/khkt/ho-so/poster.md), [kịch bản trình diễn](docs/khkt/ho-so/kich-ban-trinh-dien.md), [kế hoạch thực nghiệm](docs/khkt/ho-so/thuc-nghiem-su-pham.md)
 - Đưa lên máy chủ thật: [`docs/trien-khai.md`](docs/trien-khai.md)
+- Trình diễn không cần mạng: [`docs/trinh-dien-offline.md`](docs/trinh-dien-offline.md)
 - Ôn phỏng vấn Backend: [GĐ0](docs/interview/gd0-kien-truc.md), [GĐ3](docs/interview/gd3-quan-ly-bai.md), [GĐ4](docs/interview/gd4-lop-hoc-nop-bai.md), [GĐ1](docs/interview/gd1-nen-tang.md), [GĐ2](docs/interview/gd2-xac-thuc-jwt.md), [GĐ5](docs/interview/gd5-thong-ke-cache.md), [GĐ6](docs/interview/gd6-websocket-rate-limit.md), [GĐ7](docs/interview/gd7-trien-khai.md)

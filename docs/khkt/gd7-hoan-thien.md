@@ -20,7 +20,7 @@ Máy kể được như vậy vì mỗi bài hình học vốn được lưu th�
 
 ## Câu 4: Học sinh dùng điện thoại có làm được không?
 
-Được. Chúng em mở cả 18 bài ở khổ màn hình 360 px bằng một kịch bản tự động và kiểm tra ba điều: trang không tràn ngang, không có lỗi, và mọi nút cao ít nhất 44 px để ngón tay bấm trúng. Lần đo đầu, các nút chỉ cao 38 px và thanh trượt 16 px; chúng em đã sửa.
+Được. Chúng em mở cả 23 bài ở khổ màn hình 360 px bằng một kịch bản tự động và kiểm tra ba điều: trang không tràn ngang, không có lỗi, và mọi nút cao ít nhất 44 px để ngón tay bấm trúng. Lần đo đầu, các nút chỉ cao 38 px và thanh trượt 16 px; chúng em đã sửa.
 
 Phần chưa làm: thử trên điện thoại thật của nhiều hãng. Kịch bản tự động chỉ giả lập kích thước màn hình.
 

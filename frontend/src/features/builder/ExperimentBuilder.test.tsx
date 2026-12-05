@@ -30,6 +30,10 @@ describe('ExperimentBuilder', () => {
     vi.unstubAllGlobals()
   })
 
+  // Gõ tiêu đề bằng user.paste (một sự kiện) thay cho user.type (mỗi ký tự một
+  // sự kiện): mỗi lần đổi tiêu đề, bản xem trước dựng lại cả bài thí nghiệm.
+  // Gõ 11 ký tự là 11 lần dựng; lúc máy bận, test vượt 20 giây, bị cắt ngang mà
+  // user.type vẫn chạy tiếp và gõ nhầm sang ô của test sau.
   function open() {
     return render(
       <ExperimentBuilder onSaved={vi.fn()} onCancel={vi.fn()} />,
@@ -50,7 +54,7 @@ describe('ExperimentBuilder', () => {
 
     const title = screen.getByLabelText('Tiêu đề')
     await user.clear(title)
-    await user.type(title, 'Thử hệ số a')
+    await user.paste('Thử hệ số a')
 
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Thử hệ số a' })).toBeVisible(),
@@ -74,7 +78,7 @@ describe('ExperimentBuilder', () => {
 
     const title = screen.getByLabelText('Tiêu đề')
     await user.clear(title)
-    await user.type(title, 'Bài của cô Lan')
+    await user.paste('Bài của cô Lan')
     await user.selectOptions(screen.getByLabelText('Bộ mô phỏng'), 'probability')
 
     expect(screen.getByLabelText('Tiêu đề')).toHaveValue('Bài của cô Lan')
@@ -92,7 +96,7 @@ describe('ExperimentBuilder', () => {
 
     const title = screen.getByLabelText('Tiêu đề')
     await user.clear(title)
-    await user.type(title, 'Bài mới toanh')
+    await user.paste('Bài mới toanh')
     await user.click(screen.getByRole('button', { name: 'Lưu bài mới' }))
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())

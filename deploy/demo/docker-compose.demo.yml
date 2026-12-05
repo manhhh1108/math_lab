@@ -1,0 +1,30 @@
+# Lớp phủ cho buổi trình diễn trên một laptop, không cần Internet.
+# Không gọi trực tiếp file này; dùng deploy/demo/chuan-bi.ps1 và deploy/demo/chay.ps1.
+# Hướng dẫn: docs/trinh-dien-offline.md
+#
+# Khác với bản phát triển:
+# - Ảnh Docker có tên cố định (mathlab-*:demo) để đóng gói được vào một file .tar
+#   và nạp lại trên máy không có mạng.
+# - Database, Redis và backend không mở cổng ra ngoài. Chỉ có trang web ở cổng
+#   MATHLAB_WEB_PORT, nên laptop không bị trùng cổng với phần mềm khác như PostgreSQL.
+# - Đây vẫn là chế độ chạy thử: khoá JWT và mã giáo viên là giá trị mặc định,
+#   tuyệt đối không dùng lớp phủ này cho máy chủ thật.
+
+services:
+  db:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  backend:
+    image: mathlab-backend:demo
+    ports: !reset []
+    environment:
+      # chay.ps1 điền địa chỉ wifi của laptop vào đây để điện thoại mở được
+      # WebSocket trình chiếu (máy chủ chặn nguồn lạ lúc bắt tay).
+      MATHLAB_ALLOWED_ORIGINS: ${MATHLAB_ALLOWED_ORIGINS:-http://localhost:5173}
+      MATHLAB_TEACHER_CODE: giao-vien-trinh-dien
+
+  frontend:
+    image: mathlab-frontend:demo

@@ -34,7 +34,7 @@ Liệt kê theo mục 3 của `THIRD_PARTY.md`. Với mỗi phần, chỉ ra fil
 
 ## 6. Kết quả
 
-- Kĩ thuật: số bài kiểm tra tự động, kết quả quét 18 bài ở khổ điện thoại, thử triển khai bằng Docker.
+- Kĩ thuật: số bài kiểm tra tự động, kết quả quét 23 bài ở khổ điện thoại, thử triển khai bằng Docker.
 - Sư phạm: **[cần số liệu]** bảng ở mục 6 của kế hoạch thực nghiệm.
 
 ## 7. Hạn chế
