@@ -19,7 +19,7 @@ npm ci
 npm run build:dung-thu
 ```
 
-Kết quả nằm trong thư mục `frontend/dist-dung-thu` (không đưa vào git). Thử trên máy trước khi đưa lên:
+Kết quả nằm trong thư mục `frontend/dist-dung-thu` (không đưa vào git). Lệnh này tạo thêm file `dung-thu/index.html` để đường dẫn `/dung-thu` trên mã QR mở được ở mọi kiểu trang tĩnh, kể cả khi Cloudflare tạo Worker thay vì Pages. Lệnh cũng tạo file `_headers` để điện thoại giữ sẵn các file JavaScript (tên file đổi theo nội dung mỗi lần dựng, nên cập nhật bài mới vẫn hiện ngay); kéo thả cả thư mục là Cloudflare tự đọc file này. Thử trên máy trước khi đưa lên:
 
 ```powershell
 npx vite preview --outDir dist-dung-thu
@@ -27,8 +27,8 @@ npx vite preview --outDir dist-dung-thu
 
 ## 2. Đưa lên lần đầu (kéo thả, dễ nhất)
 
-1. Tạo tài khoản miễn phí tại `dash.cloudflare.com`. Dùng email của giáo viên hướng dẫn hoặc email chung của nhóm, đừng dùng email cá nhân của một học sinh.
-2. Vào **Workers & Pages** → **Create** → tab **Pages** → **Upload assets**.
+1. Tạo tài khoản miễn phí tại `dash.cloudflare.com`. Người đứng tên nên là giáo viên hướng dẫn hoặc phụ huynh (điều khoản của Cloudflare yêu cầu đủ tuổi tự ký hợp đồng). Nên bật xác thực hai bước.
+2. Menu trái: **Compute** → **Workers & Pages** → **Create application** → **Upload your static files**. (Giao diện Cloudflare hay đổi; không thấy thì gõ "Pages" vào ô Search.)
 3. Đặt tên dự án, ví dụ `mathlab-vn`. Tên này thành địa chỉ trang: `https://mathlab-vn.pages.dev`. Nếu tên đã có người dùng, chọn tên khác.
 4. Kéo cả thư mục `frontend/dist-dung-thu` vào ô tải lên rồi bấm **Deploy site**.
 5. Mở địa chỉ vừa nhận được trên điện thoại để kiểm tra.
