@@ -202,7 +202,11 @@ function cone(base: Base, height: number): Solid {
   const bottom = ([x, z]: [number, number]): Vec3 => [x, -height / 2, z]
   const faces = lateralChain(base, true, (left, right) => [bottom(left), bottom(right), apex])
   faces.push(baseFace(base.map(bottom).reverse(), [bottom(base[0]!), bottom(base[1]!)]))
-  return { faces, standUp: 0 }
+  // Mặt gốc (tam giác phía trước) ngả ra sau chứ không đứng thẳng như mặt bên của
+  // trụ. Phải dựng nó lên đúng góc ngả này thì hình quạt trải xong mới nhìn thẳng.
+  // Cạnh đáy phía trước đối xứng qua trục z nên khoảng cách từ tâm tới nó là z.
+  const toFront = (base[0]![1] + base[1]![1]) / 2
+  return { faces, standUp: Math.atan2(toFront, height) }
 }
 
 /** Hình chóp đều trải thành hình sao: đáy ở giữa, các mặt bên bật ra xung quanh. */

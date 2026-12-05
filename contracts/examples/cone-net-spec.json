@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "title": "Trải mặt xung quanh hình nón ra thì được hình gì?",
+  "description": "Cắt hình nón dọc theo một đường sinh, trải phẳng và tìm công thức diện tích.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Hình nón",
+  "tags": [
+    "hình nón",
+    "diện tích xung quanh",
+    "hình quạt tròn"
+  ],
+  "scene": {
+    "engine": "solid3d",
+    "solid": "cone",
+    "dimensions": {
+      "radius": 3,
+      "height": 4
+    },
+    "allowNetAnimation": true,
+    "showMeasurements": true
+  },
+  "parameters": [
+    {
+      "key": "unfold",
+      "label": "Trải hình",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    },
+    {
+      "key": "radius",
+      "label": "Bán kính đáy r",
+      "kind": "number",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "defaultValue": 3,
+      "unit": "cm"
+    },
+    {
+      "key": "height",
+      "label": "Chiều cao h",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 0.5,
+      "defaultValue": 4,
+      "unit": "cm"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Hãy tưởng tượng cắt chiếc mũ hình nón dọc theo một đường từ đỉnh xuống vành rồi trải phẳng ra bàn.",
+      "question": {
+        "id": "predictShape",
+        "prompt": "Mặt xung quanh của hình nón trở thành hình gì?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "triangle",
+            "label": "Hình tam giác"
+          },
+          {
+            "id": "semicircle",
+            "label": "Nửa hình tròn"
+          },
+          {
+            "id": "sector",
+            "label": "Hình quạt tròn"
+          },
+          {
+            "id": "circle",
+            "label": "Hình tròn"
+          }
+        ],
+        "expectedAnswer": "sector"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo \"Trải hình\" tới 100% rồi gấp lại vài lần. Sau đó đổi bán kính đáy và chiều cao, trải lại xem hình quạt rộng ra hay hẹp lại.",
+      "gate": {
+        "type": "parameterReachedRange",
+        "key": "unfold",
+        "min": 95,
+        "max": 100
+      }
+    },
+    "observe": {
+      "prompt": "Nhìn lại hình đã trải phẳng. Bán kính của hình quạt chính là đường sinh l của hình nón.",
+      "question": {
+        "id": "observeArc",
+        "prompt": "Cung tròn của hình quạt dài bằng",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "slant",
+            "label": "Đường sinh của hình nón"
+          },
+          {
+            "id": "circumference",
+            "label": "Chu vi đáy"
+          },
+          {
+            "id": "diameter",
+            "label": "Đường kính đáy"
+          }
+        ],
+        "expectedAnswer": "circumference"
+      }
+    },
+    "conclude": {
+      "prompt": "Dùng điều vừa khám phá để tính, lấy π ≈ 3,14.",
+      "question": {
+        "id": "concludeArea",
+        "prompt": "Hình nón có bán kính đáy 6 cm, đường sinh 10 cm. Diện tích xung quanh bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 188.4,
+          "tolerance": 0.5
+        }
+      },
+      "explanation": "Mặt xung quanh trải ra thành hình quạt tròn có bán kính là đường sinh l và cung dài bằng chu vi đáy 2πr. Diện tích hình quạt bằng nửa độ dài cung nhân bán kính, nên diện tích xung quanh của hình nón là ½ × 2πr × l = πrl. Với r = 6 cm, l = 10 cm: 3,14 × 6 × 10 = 188,4 cm²."
+    }
+  }
+}

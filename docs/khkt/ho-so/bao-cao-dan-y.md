@@ -23,7 +23,7 @@ Chỗ ghi **[cần số liệu]** phải chờ kết quả thực nghiệm, khô
 
 ## 4. Sản phẩm
 
-- 19 bài mẫu cho lớp 6–9.
+- 23 bài mẫu cho lớp 6–9, trong đó 7 bài hình không gian 3D.
 - Nhật ký thử nghiệm và dấu hiệu tư duy cho giáo viên.
 - Lớp học, giao bài, chấm tự động, thống kê dự đoán.
 - Công cụ soạn bài, lịch sử phiên bản, trình chiếu đồng bộ.

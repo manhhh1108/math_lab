@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "title": "Hình chóp chiếm mấy phần hình hộp cùng đáy, cùng chiều cao?",
+  "description": "So thể tích hình chóp tứ giác đều với hình hộp có cùng đáy và chiều cao.",
+  "grade": 8,
+  "curriculumRef": "Toán 8 - Hình chóp tam giác đều, hình chóp tứ giác đều",
+  "tags": [
+    "hình chóp",
+    "thể tích",
+    "hình không gian"
+  ],
+  "scene": {
+    "engine": "solid3d",
+    "solid": "pyramid",
+    "dimensions": {
+      "sides": 4,
+      "edge": 6,
+      "height": 6
+    },
+    "allowNetAnimation": true,
+    "showMeasurements": true
+  },
+  "parameters": [
+    {
+      "key": "edge",
+      "label": "Cạnh đáy",
+      "kind": "number",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 6,
+      "unit": "cm"
+    },
+    {
+      "key": "height",
+      "label": "Chiều cao",
+      "kind": "number",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 6,
+      "unit": "cm"
+    },
+    {
+      "key": "unfold",
+      "label": "Trải hình",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Một hình chóp tứ giác đều và một hình hộp chữ nhật có cùng đáy là hình vuông, cùng chiều cao.",
+      "question": {
+        "id": "predictRatio",
+        "prompt": "Thể tích hình chóp bằng bao nhiêu phần thể tích hình hộp?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "half",
+            "label": "Một nửa"
+          },
+          {
+            "id": "third",
+            "label": "Một phần ba"
+          },
+          {
+            "id": "quarter",
+            "label": "Một phần tư"
+          },
+          {
+            "id": "depends",
+            "label": "Tuỳ hình chóp cao hay thấp"
+          }
+        ],
+        "expectedAnswer": "third"
+      }
+    },
+    "experiment": {
+      "prompt": "Đổi cạnh đáy và chiều cao vài lần. Mỗi lần, ghi lại thể tích hình chóp và tự tính thể tích hình hộp cùng đáy, cùng chiều cao (cạnh đáy × cạnh đáy × chiều cao) để so sánh. Kéo \"Trải hình\" để xem bốn mặt bên.",
+      "gate": {
+        "type": "parametersTouched",
+        "keys": [
+          "edge",
+          "height"
+        ]
+      }
+    },
+    "observe": {
+      "prompt": "Đặt cạnh đáy 6 cm, chiều cao 6 cm. Hình hộp cùng đáy, cùng chiều cao có thể tích 6 × 6 × 6 = 216 cm³.",
+      "question": {
+        "id": "observeVolume",
+        "prompt": "Thể tích hình chóp bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm³",
+        "expectedAnswer": {
+          "value": 72,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Một chiếc lều có dạng hình chóp tứ giác đều, cạnh đáy 3 m, chiều cao 2 m.",
+      "question": {
+        "id": "concludeTent",
+        "prompt": "Khoảng không bên trong lều bằng bao nhiêu mét khối?",
+        "type": "numeric",
+        "unit": "m³",
+        "expectedAnswer": {
+          "value": 6,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Thể tích hình chóp bằng một phần ba diện tích đáy nhân chiều cao, tức là bằng một phần ba hình hộp cùng đáy, cùng chiều cao: 216 : 3 = 72 cm³. Chiếc lều có thể tích 3 × 3 × 2 : 3 = 6 m³. Lưu ý khi tính diện tích xung quanh: mỗi mặt bên là tam giác có chiều cao là trung đoạn của hình chóp, không phải chiều cao của hình chóp, nên diện tích xung quanh bằng nửa chu vi đáy nhân trung đoạn."
+    }
+  }
+}

@@ -41,9 +41,13 @@ import {
 } from '../src/contracts/fixtures-geometry.ts'
 import { NUMERIC_ANSWER_CASES } from '../src/contracts/fixtures-numeric.ts'
 import {
+  CONE_NET_SPEC,
   CUBE_SCALING_SPEC,
   CUBOID_NET_SPEC,
   CYLINDER_NET_SPEC,
+  PRISM_NET_SPEC,
+  PYRAMID_VOLUME_SPEC,
+  SPHERE_AREA_SPEC,
 } from '../src/contracts/fixtures-solid.ts'
 
 const CONTRACTS_DIR = join(
@@ -181,6 +185,22 @@ const EXAMPLES: { fileName: string; value: unknown }[] = [
   {
     fileName: 'sine-ratio-spec.json',
     value: ExperimentSpecSchema.parse(SINE_RATIO_SPEC),
+  },
+  {
+    fileName: 'prism-net-spec.json',
+    value: ExperimentSpecSchema.parse(PRISM_NET_SPEC),
+  },
+  {
+    fileName: 'pyramid-volume-spec.json',
+    value: ExperimentSpecSchema.parse(PYRAMID_VOLUME_SPEC),
+  },
+  {
+    fileName: 'cone-net-spec.json',
+    value: ExperimentSpecSchema.parse(CONE_NET_SPEC),
+  },
+  {
+    fileName: 'sphere-area-spec.json',
+    value: ExperimentSpecSchema.parse(SPHERE_AREA_SPEC),
   },
   // Bộ đọc số viết hai lần (TypeScript và Java) nên phải chung một bảng đáp án.
   { fileName: 'numeric-answers.json', value: NUMERIC_ANSWER_CASES },

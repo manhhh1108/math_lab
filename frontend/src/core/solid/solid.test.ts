@@ -128,3 +128,48 @@ describe('unfold', () => {
     expect(unfold(solid, 1)).toEqual(unfold(solid, 0))
   })
 })
+
+describe('đáp án của các bài mẫu hình không gian khớp với số đo mô phỏng', () => {
+  it('lăng trụ tam giác cạnh 3, cao 5: ba mặt bên trải ra dài 9 cm', () => {
+    const { lateral } = measureSolid('prism', { sides: 3, edge: 3, height: 5 })
+    // Hình chữ nhật trải ra có diện tích = dài × cao, nên dài = lateral : cao.
+    expect(lateral / 5).toBeCloseTo(9)
+  })
+
+  it('chóp tứ giác đều cạnh 6, cao 6 có thể tích 72, đúng một phần ba hình hộp 216', () => {
+    const { volume } = measureSolid('pyramid', { sides: 4, edge: 6, height: 6 })
+    expect(volume).toBeCloseTo(72)
+    expect(volume / 216).toBeCloseTo(1 / 3)
+  })
+
+  it('mặt xung quanh hình nón trải ra là hình quạt có cung bằng chu vi đáy', () => {
+    const solid = buildSolid('cone', { radius: 3, height: 4 })
+    const flat = unfold(solid, 1)
+    const lateral = flat.filter((_, i) => solid.faces[i]!.part === 'lateral')
+    // Mọi mảnh bên chung một đỉnh, và đỉnh cách vành đúng bằng đường sinh 5.
+    const apex = lateral[0]![2]!
+    for (const piece of lateral) {
+      expect(Math.hypot(...sub(piece[2]!, apex))).toBeCloseTo(0)
+      expect(Math.hypot(...sub(piece[0]!, apex))).toBeCloseTo(5)
+    }
+    const arc = lateral.reduce((total, [a, b]) => total + Math.hypot(...sub(b!, a!)), 0)
+    expect(arc).toBeCloseTo(2 * Math.PI * 3, 1)
+  })
+
+  it('diện tích mặt cầu luôn gấp 4 lần hình tròn lớn', () => {
+    for (const radius of [1, 2, 5, 10]) {
+      const { total } = measureSolid('sphere', { radius })
+      expect(total / (Math.PI * radius ** 2)).toBeCloseTo(4)
+    }
+    expect(4 * 3.14 * 10 ** 2).toBeCloseTo(1256)
+  })
+})
+
+describe('hình trải xong nằm phẳng và quay thẳng về phía người xem', () => {
+  it.each(SOLIDS.filter((kind) => kind !== 'sphere'))('%s', (kind) => {
+    const flat = unfold(buildSolid(kind, DIMENSIONS[kind]), 1, { yaw: 0, pitch: 0 })
+    const depths = flat.flat().map((point) => point[2])
+    // Nhìn thẳng theo trục z: mọi điểm của hình trải phải cùng một độ sâu.
+    expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(0)
+  })
+})

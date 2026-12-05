@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "title": "Trải lăng trụ đứng tam giác: ba mặt bên ghép thành hình gì?",
+  "description": "Mở lăng trụ ra mặt phẳng và kiểm tra công thức diện tích xung quanh.",
+  "grade": 7,
+  "curriculumRef": "Toán 7 - Hình lăng trụ đứng tam giác, hình lăng trụ đứng tứ giác",
+  "tags": [
+    "lăng trụ đứng",
+    "diện tích xung quanh",
+    "trải hình"
+  ],
+  "scene": {
+    "engine": "solid3d",
+    "solid": "prism",
+    "dimensions": {
+      "sides": 3,
+      "edge": 3,
+      "height": 5
+    },
+    "allowNetAnimation": true,
+    "showMeasurements": true
+  },
+  "parameters": [
+    {
+      "key": "sides",
+      "label": "Số cạnh của đáy",
+      "kind": "number",
+      "min": 3,
+      "max": 4,
+      "step": 1,
+      "defaultValue": 3
+    },
+    {
+      "key": "edge",
+      "label": "Cạnh đáy",
+      "kind": "number",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "defaultValue": 3,
+      "unit": "cm"
+    },
+    {
+      "key": "height",
+      "label": "Chiều cao",
+      "kind": "number",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "defaultValue": 5,
+      "unit": "cm"
+    },
+    {
+      "key": "unfold",
+      "label": "Trải hình",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "defaultValue": 0,
+      "unit": "%"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Một lăng trụ đứng có đáy là tam giác đều cạnh 3 cm, chiều cao 5 cm. Ta cắt rời hai đáy rồi mở ba mặt bên ra cho phẳng.",
+      "question": {
+        "id": "predictNetShape",
+        "prompt": "Ba mặt bên trải phẳng sẽ ghép lại thành",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "rectangle",
+            "label": "Một hình chữ nhật"
+          },
+          {
+            "id": "triangle",
+            "label": "Một hình tam giác"
+          },
+          {
+            "id": "separate",
+            "label": "Ba hình rời nhau, không ghép khít được"
+          },
+          {
+            "id": "trapezoid",
+            "label": "Một hình thang"
+          }
+        ],
+        "expectedAnswer": "rectangle"
+      }
+    },
+    "experiment": {
+      "prompt": "Kéo \"Trải hình\" tới 100% để mở lăng trụ ra. Sau đó đổi số cạnh của đáy thành 4 và trải lại, so sánh hai lần.",
+      "gate": {
+        "type": "parameterReachedRange",
+        "key": "unfold",
+        "min": 100,
+        "max": 100
+      }
+    },
+    "observe": {
+      "prompt": "Đặt lại đáy tam giác cạnh 3 cm, chiều cao 5 cm và để hình trải hẳn. Đo chiều dài của hình chữ nhật do ba mặt bên ghép thành.",
+      "question": {
+        "id": "observeNetLength",
+        "prompt": "Hình chữ nhật đó dài bao nhiêu xăng-ti-mét?",
+        "type": "numeric",
+        "unit": "cm",
+        "expectedAnswer": {
+          "value": 9,
+          "tolerance": 0
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Quy luật không cần đáy là tam giác đều. Một lăng trụ đứng có đáy là tam giác với ba cạnh 3 cm, 4 cm, 5 cm và chiều cao 10 cm.",
+      "question": {
+        "id": "concludeLateralArea",
+        "prompt": "Diện tích xung quanh của lăng trụ này bằng bao nhiêu?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 120,
+          "tolerance": 0
+        }
+      },
+      "explanation": "Các mặt bên của lăng trụ đứng là những hình chữ nhật cùng chiều cao, trải ra ghép khít thành một hình chữ nhật dài bằng chu vi đáy. Vì vậy diện tích xung quanh bằng chu vi đáy nhân chiều cao, với mọi lăng trụ đứng chứ không riêng hình hộp. Lăng trụ trên có chu vi đáy 3 + 4 + 5 = 12 cm nên diện tích xung quanh là 12 × 10 = 120 cm²."
+    }
+  }
+}

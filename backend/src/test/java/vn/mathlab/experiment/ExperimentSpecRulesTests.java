@@ -33,7 +33,8 @@ class ExperimentSpecRulesTests {
 	@ValueSource(strings = { "triangle-angle-sum-spec.json", "midline-spec.json", "balance-spec.json",
 			"pythagoras-spec.json", "square-of-sum-spec.json", "dice-spec.json", "misleading-chart-spec.json",
 			"linear-system-spec.json", "inscribed-angle-spec.json", "sine-ratio-spec.json",
-			"parallelogram-area-spec.json" })
+			"parallelogram-area-spec.json", "prism-net-spec.json", "pyramid-volume-spec.json",
+			"cone-net-spec.json", "sphere-area-spec.json" })
 	void chapNhanBaiMau(String name) throws Exception {
 		assertThat(validator.collectErrors(example(name))).isEmpty();
 	}

@@ -101,6 +101,6 @@ Thay đổi cấu trúc database được Flyway tự chạy khi backend khởi 
 ## 8. Hạn chế đã biết
 
 - Refresh token lưu trong `localStorage` của trình duyệt, chưa chuyển sang cookie `HttpOnly` (ADR-0004 §4.4).
-- Đáp án của 19 bài mẫu nằm trong mã trang web. Khi lấy điểm, hãy giao bài tự soạn hoặc đã đổi số.
+- Đáp án của 23 bài mẫu nằm trong mã trang web. Khi lấy điểm, hãy giao bài tự soạn hoặc đã đổi số.
 - Phiên trình chiếu lưu trong bộ nhớ của một máy chủ: khởi động lại backend là các phiên đang mở bị đóng.
 - Chỉ chạy được một bản backend, chưa hỗ trợ nhiều máy chủ sau bộ cân bằng tải.

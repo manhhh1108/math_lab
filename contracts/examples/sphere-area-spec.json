@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "title": "Vỏ quả bóng phủ được mấy hình tròn lớn?",
+  "description": "So diện tích mặt cầu với diện tích hình tròn đi qua tâm của nó.",
+  "grade": 9,
+  "curriculumRef": "Toán 9 - Hình cầu",
+  "tags": [
+    "hình cầu",
+    "diện tích mặt cầu",
+    "hình không gian"
+  ],
+  "scene": {
+    "engine": "solid3d",
+    "solid": "sphere",
+    "dimensions": {
+      "radius": 2
+    },
+    "allowNetAnimation": false,
+    "showMeasurements": true
+  },
+  "parameters": [
+    {
+      "key": "radius",
+      "label": "Bán kính r",
+      "kind": "number",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "defaultValue": 2,
+      "unit": "cm"
+    }
+  ],
+  "steps": {
+    "predict": {
+      "prompt": "Cắt đôi quả bóng qua tâm, mặt cắt là một hình tròn lớn có cùng bán kính với quả bóng. Đường viền trên hình là chu vi của hình tròn lớn ấy.",
+      "question": {
+        "id": "predictRatio",
+        "prompt": "Vỏ quả bóng có diện tích gấp mấy lần hình tròn lớn?",
+        "type": "multipleChoice",
+        "options": [
+          {
+            "id": "two",
+            "label": "Gấp 2 lần, vì có hai nửa quả bóng"
+          },
+          {
+            "id": "three",
+            "label": "Gấp 3 lần"
+          },
+          {
+            "id": "four",
+            "label": "Gấp 4 lần"
+          },
+          {
+            "id": "pi",
+            "label": "Gấp π lần"
+          }
+        ],
+        "expectedAnswer": "four"
+      }
+    },
+    "experiment": {
+      "prompt": "Đổi bán kính r vài lần. Mỗi lần, ghi lại diện tích mặt cầu rồi tự tính diện tích hình tròn lớn πr² để chia thử.",
+      "gate": {
+        "type": "minInteractions",
+        "count": 3
+      }
+    },
+    "observe": {
+      "prompt": "Đặt r = 2 cm. Hình tròn lớn có diện tích π × 2² ≈ 12,57 cm².",
+      "question": {
+        "id": "observeRatio",
+        "prompt": "Diện tích mặt cầu gấp mấy lần diện tích hình tròn lớn?",
+        "type": "numeric",
+        "unit": "lần",
+        "expectedAnswer": {
+          "value": 4,
+          "tolerance": 0.05
+        }
+      }
+    },
+    "conclude": {
+      "prompt": "Một quả bóng có bán kính 10 cm. Lấy π ≈ 3,14.",
+      "question": {
+        "id": "concludeBall",
+        "prompt": "Cần bao nhiêu xăng-ti-mét vuông da để bọc kín quả bóng?",
+        "type": "numeric",
+        "unit": "cm²",
+        "expectedAnswer": {
+          "value": 1256,
+          "tolerance": 1
+        }
+      },
+      "explanation": "Diện tích mặt cầu luôn gấp 4 lần diện tích hình tròn lớn, dù bán kính là bao nhiêu: S = 4πr². Quả bóng bán kính 10 cm cần 4 × 3,14 × 10² = 1256 cm² da."
+    }
+  }
+}
