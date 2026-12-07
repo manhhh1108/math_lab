@@ -11,13 +11,15 @@ import type {
 } from '../../contracts/index.ts'
 import { MAX_TRIALS, STEP_IDS, UNFOLD_PARAMETER } from '../../contracts/index.ts'
 import { formatNumber } from '../format.ts'
+import { parseNumericAnswer } from '../grading/numeric.ts'
+import { RunnerSnapshotSchema, type RunnerSnapshot } from './snapshot.ts'
 import {
   NullEngineAdapter,
   type EngineAdapter,
 } from '../engine/EngineAdapter.ts'
 import { batch } from '../state/batch.ts'
 import { DerivedProperty } from '../state/DerivedProperty.ts'
-import { Property, type ReadOnlyProperty } from '../state/Property.ts'
+import { Property, type ReadOnlyProperty, type Unsubscribe } from '../state/Property.ts'
 import {
   evaluateInteractionGate,
   type GateResult,
@@ -80,7 +82,7 @@ export class ExperimentRunner {
 
   private readonly parametersTouched = new Set<string>()
   private readonly parameterRanges = new Map<string, ObservedRange>()
-  private readonly startedAt = Date.now()
+  private startedAt = Date.now()
 
   private adapter: EngineAdapter = new NullEngineAdapter()
   private readonly derived: DerivedProperty<never[], unknown>[] = []
@@ -124,7 +126,11 @@ export class ExperimentRunner {
         this.traceRevision,
       ],
       (step, predict, observe, conclude) =>
-        this.evaluateGate(step, { predict, observe, conclude }),
+        this.evaluateGate(step, {
+          predict: blankToNull(predict),
+          observe: blankToNull(observe),
+          conclude: blankToNull(conclude),
+        }),
       { name: 'gate' },
     )
     const isComplete = new DerivedProperty(
@@ -292,18 +298,31 @@ export class ExperimentRunner {
     return true
   }
 
-  /** Nút "Đặt lại thí nghiệm": về bước 1 với mọi tham số ở giá trị chuẩn. */
-  reset(): void {
+  /**
+   * Nút "Đặt lại thí nghiệm": mọi tham số về giá trị chuẩn.
+   *
+   * @param options.keepPrediction dùng cho **bài được giao**: dự đoán đã chốt
+   *   được giữ nguyên và em quay lại bước Thử nghiệm, không về bước 1. Nếu cho
+   *   đoán lại, em có thể xem kết quả xong mới "dự đoán" – tỉ lệ dự đoán đúng
+   *   trong số liệu thực nghiệm sư phạm sẽ không còn đáng tin. Luyện tập tự do
+   *   thì vẫn được làm lại từ đầu.
+   */
+  reset({ keepPrediction = false }: { keepPrediction?: boolean } = {}): void {
+    const keep = keepPrediction && this.step.value !== 'predict'
     batch(() => {
-      this.step.reset()
+      if (keep) {
+        this.step.value = 'experiment'
+      } else {
+        this.step.reset()
+        this.predictionReason.reset()
+      }
       this.interactionCount.reset()
       this.trials.reset()
-      this.predictionReason.reset()
       for (const property of this.parameters.values()) {
         property.reset()
       }
-      for (const property of this.answers.values()) {
-        property.reset()
+      for (const [stepId, property] of this.answers) {
+        if (!(keep && stepId === 'predict')) property.reset()
       }
       this.parametersTouched.clear()
       this.parameterRanges.clear()
@@ -321,6 +340,95 @@ export class ExperimentRunner {
       // định để mô phỏng khớp với các thanh trượt vừa được đưa về vị trí gốc.
       this.adapter.update(this.parameterValues())
     })
+  }
+
+  /* --------------------------------------------------------- Tự lưu bài */
+
+  /** Chụp lại toàn bộ bài đang làm để lưu (xem `RunnerSnapshot`). */
+  snapshot(): RunnerSnapshot {
+    return {
+      step: this.step.value,
+      answers: {
+        predict: this.answerOf('predict').value,
+        observe: this.answerOf('observe').value,
+        conclude: this.answerOf('conclude').value,
+      },
+      predictionReason: this.predictionReason.value,
+      parameters: this.parameterValues(),
+      trials: [...this.trials.value],
+      interactionCount: this.interactionCount.value,
+      parametersTouched: [...this.parametersTouched],
+      parameterRanges: Object.fromEntries(this.parameterRanges),
+      startedAt: this.startedAt,
+    }
+  }
+
+  /**
+   * Mở lại bài đang làm dở từ một ảnh chụp.
+   *
+   * Không tin dữ liệu đầu vào: ảnh chụp đọc từ bộ nhớ trình duyệt có thể hỏng
+   * hoặc thuộc một phiên bản đề cũ (tham số đã đổi tên). Khi đó trả `false` và
+   * giữ nguyên bài mới tinh, thay vì dựng một trạng thái nửa vời.
+   *
+   * Vị trí các điểm em kéo thẳng trên hình không nằm trong ảnh chụp: bộ vẽ hình
+   * chưa có cách đặt lại chúng. Thanh trượt và câu trả lời thì đầy đủ.
+   *
+   * @returns `true` nếu đã khôi phục
+   */
+  restore(input: unknown): boolean {
+    const parsed = RunnerSnapshotSchema.safeParse(input)
+    if (!parsed.success) return false
+    const saved = parsed.data
+    const known = (key: string) => this.parameters.has(key)
+    if (
+      !Object.keys(saved.parameters).every(known) ||
+      !saved.parametersTouched.every(known) ||
+      !Object.keys(saved.parameterRanges).every(known)
+    ) {
+      return false
+    }
+
+    batch(() => {
+      for (const [key, value] of Object.entries(saved.parameters)) {
+        this.parameter(key).value = value
+      }
+      for (const stepId of ANSWERABLE_STEPS) {
+        this.answerOf(stepId).value = saved.answers[stepId]
+      }
+      this.predictionReason.value = saved.predictionReason
+      this.trials.value = saved.trials
+      this.interactionCount.value = saved.interactionCount
+      this.parametersTouched.clear()
+      for (const key of saved.parametersTouched) this.parametersTouched.add(key)
+      this.parameterRanges.clear()
+      for (const [key, range] of Object.entries(saved.parameterRanges)) {
+        this.parameterRanges.set(key, range)
+      }
+      this.startedAt = saved.startedAt
+      this.step.value = saved.step
+      this.traceRevision.value = this.traceRevision.value + 1
+      this.adapter.update(this.parameterValues())
+    })
+    return true
+  }
+
+  /**
+   * Gọi `listener` mỗi khi bài làm đổi (bước, câu trả lời, lý do, tham số, nhật
+   * ký thử) – để tự lưu đúng lúc thay vì lưu theo đồng hồ.
+   */
+  onChange(listener: () => void): Unsubscribe {
+    const sources: ReadOnlyProperty<unknown>[] = [
+      this.step,
+      this.predictionReason,
+      this.trials,
+      this.traceRevision,
+      ...this.answers.values(),
+      ...this.parameters.values(),
+    ]
+    const stops = sources.map((source) => source.subscribe(() => listener()))
+    return () => {
+      for (const stop of stops) stop()
+    }
   }
 
   /** Giải phóng tài nguyên – gọi trong `useEffect` cleanup khi rời bài. */
@@ -450,6 +558,17 @@ export class ExperimentRunner {
     return question
   }
 
+  /**
+   * Đáp án số mà máy không đọc được thì chắc chắn bị chấm sai trên máy chủ, dù
+   * em đã tìm ra đúng giá trị. Giữ cổng đóng để em sửa cách gõ trước khi đi tiếp.
+   */
+  private isUnreadableNumber(stepId: AnswerableStep, answer: AnswerValue | null): boolean {
+    if (answer?.type !== 'numeric' || answer.raw.trim() === '') return false
+    const question = this.questionOf(stepId)
+    const unit = question?.type === 'numeric' ? question.unit : undefined
+    return parseNumericAnswer(answer.raw, unit) === null
+  }
+
   private evaluateGate(
     step: RunnerStep,
     answers: Record<AnswerableStep, AnswerValue | null>,
@@ -458,6 +577,7 @@ export class ExperimentRunner {
       case 'predict':
         // Cổng mở ngay khi học sinh chốt phương án – **không** tiết lộ đúng/sai,
         // để bước Thử nghiệm mới là nơi tự kiểm chứng (ADR-0002 §2.4).
+        if (this.isUnreadableNumber('predict', answers.predict)) return UNREADABLE_NUMBER
         return answers.predict
           ? { open: true, message: 'Em đã chốt dự đoán, hãy bắt tay thử nghiệm.' }
           : {
@@ -473,11 +593,13 @@ export class ExperimentRunner {
         )
 
       case 'observe':
+        if (this.isUnreadableNumber('observe', answers.observe)) return UNREADABLE_NUMBER
         return this.questionOf('observe') === undefined || answers.observe
           ? { open: true, message: 'Hãy sang bước Kết luận.' }
           : { open: false, message: 'Hãy trả lời câu hỏi quan sát.' }
 
       case 'conclude':
+        if (this.isUnreadableNumber('conclude', answers.conclude)) return UNREADABLE_NUMBER
         return answers.conclude
           ? { open: true, message: 'Em đã trả lời xong.' }
           : { open: false, message: 'Hãy trả lời câu hỏi kết luận.' }
@@ -486,6 +608,17 @@ export class ExperimentRunner {
         return { open: true, message: 'Em đã hoàn thành bài thí nghiệm.' }
     }
   }
+}
+
+/** Ô số đã xoá trắng thì coi như chưa trả lời, không phải một đáp án. */
+function blankToNull(answer: AnswerValue | null): AnswerValue | null {
+  return answer?.type === 'numeric' && answer.raw.trim() === '' ? null : answer
+}
+
+const UNREADABLE_NUMBER: GateResult = {
+  open: false,
+  // Câu hướng dẫn cách gõ đã nằm ngay dưới ô trả lời; ở đây chỉ nhắc ngắn, không lặp lại.
+  message: 'Hãy sửa đáp án để máy đọc được số.',
 }
 
 function describeValue(parameter: Parameter, value: ParameterValue): string {

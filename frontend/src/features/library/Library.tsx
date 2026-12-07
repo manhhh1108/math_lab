@@ -3,6 +3,7 @@ import { ExperimentSpecSchema, SAMPLE_SPECS, type ExperimentSpec } from '../../c
 import { useAuth } from '../auth/authContext.ts'
 import { Classrooms } from '../classroom/Classrooms.tsx'
 import { ExperimentRunnerView } from '../runner/ExperimentRunnerView.tsx'
+import { draftKey } from '../runner/draftStore.ts'
 import {
   experimentApi,
   type ExperimentSummary,
@@ -100,6 +101,9 @@ export function Library({ guest = false }: { guest?: boolean }) {
         <ExperimentRunnerView
           spec={opened.spec}
           assignmentId={opened.assignmentId}
+          draftKey={
+            opened.assignmentId && user ? draftKey(user.id, opened.assignmentId) : undefined
+          }
           presentation={presentCode ? { code: presentCode, role: 'host' } : undefined}
         />
       </>

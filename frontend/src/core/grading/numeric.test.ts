@@ -1,10 +1,12 @@
+// Bộ đọc số không đụng tới DOM: chạy trên Node cho nhanh, khỏi dựng jsdom.
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { NUMERIC_ANSWER_CASES } from '../../contracts/fixtures-numeric.ts'
 import { isNumericAnswerCorrect, parseNumericAnswer } from './numeric.ts'
 
 describe('parseNumericAnswer', () => {
-  it.each(NUMERIC_ANSWER_CASES)('"$raw" → $value', ({ raw, value }) => {
-    expect(parseNumericAnswer(raw)).toBe(value)
+  it.each(NUMERIC_ANSWER_CASES)('"$raw" ($unit) → $value', ({ raw, unit, value }) => {
+    expect(parseNumericAnswer(raw, unit)).toBe(value)
   })
 })
 
@@ -27,6 +29,11 @@ describe('isNumericAnswerCorrect', () => {
 
   it('trả false khi không đọc được số', () => {
     expect(isNumericAnswerCorrect('chịu', 3.5)).toBe(false)
+  })
+
+  it('nhận đáp án gõ kèm đơn vị của câu hỏi', () => {
+    expect(isNumericAnswerCorrect('9 cm', 9, 0, 'cm')).toBe(true)
+    expect(isNumericAnswerCorrect('9 m', 9, 0, 'cm')).toBe(false)
   })
 
   it('báo lỗi khi tolerance âm', () => {

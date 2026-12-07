@@ -1,5 +1,7 @@
 package vn.mathlab.submission;
 
+import java.text.Normalizer;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -17,9 +19,13 @@ final class NumericAnswers {
 	private NumericAnswers() {
 	}
 
-	/** @return {@code null} nếu không hiểu được */
-	static Double parse(String raw) {
-		String text = SPACES.matcher(MINUS_SIGNS.matcher(raw).replaceAll("-")).replaceAll("");
+	/**
+	 * @param unit đơn vị của câu hỏi, có thể {@code null}; học sinh gõ kèm đúng đơn vị này
+	 *             ("9 cm") thì vẫn đọc được số
+	 * @return {@code null} nếu không hiểu được
+	 */
+	static Double parse(String raw, String unit) {
+		String text = stripUnit(SPACES.matcher(MINUS_SIGNS.matcher(raw).replaceAll("-")).replaceAll(""), unit);
 		String[] parts = text.split("/", -1);
 		Double numerator = decimal(parts[0]);
 		if (parts.length == 1 || numerator == null) {
@@ -27,6 +33,32 @@ final class NumericAnswers {
 		}
 		Double denominator = parts.length == 2 ? decimal(parts[1]) : null;
 		return denominator == null || denominator == 0 ? null : numerator / denominator;
+	}
+
+	/**
+	 * Bỏ đơn vị ở cuối đáp án, chỉ khi đó đúng là đơn vị của câu hỏi: "9 m" ở câu đơn vị
+	 * cm là sai thật, không đoán hộ. So sánh trên dạng chuẩn hoá: chữ hoa/thường, cm²/cm2/cm^2,
+	 * °/độ, chữ có dấu gõ liền hay tách rời (NFC). Phải giống hệt {@code stripUnit} bên TS.
+	 */
+	private static String stripUnit(String answer, String unit) {
+		if (unit == null) {
+			return answer;
+		}
+		String wanted = canonicalUnit(unit);
+		String typed = canonicalUnit(answer);
+		if (wanted.isEmpty() || !typed.endsWith(wanted)) {
+			return answer;
+		}
+		return typed.substring(0, typed.length() - wanted.length());
+	}
+
+	private static String canonicalUnit(String text) {
+		String folded = Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+		return SPACES.matcher(folded).replaceAll("")
+				.replace("^", "")
+				.replace("²", "2")
+				.replace("³", "3")
+				.replace("độ", "°");
 	}
 
 	private static Double decimal(String token) {

@@ -29,6 +29,8 @@ export interface SubmissionResult {
   score?: number
   predictionCorrect?: boolean
   status: 'SUBMITTED' | 'GRADED'
+  /** Thời điểm nộp (ISO 8601). */
+  submittedAt?: string
   /** Lý do học sinh đưa ra khi dự đoán. */
   predictionReason?: string
   experiment?: Pick<InteractionTrace, 'interactionCount' | 'durationMs' | 'trials'>

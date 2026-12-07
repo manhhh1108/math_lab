@@ -9,9 +9,12 @@ import { SubmissionDetails } from './SubmissionDetails.tsx'
 export function SubmissionPanel({
   runner,
   assignmentId,
+  onSubmitted,
 }: {
   runner: ExperimentRunner
   assignmentId: string
+  /** Máy chủ đã nhận bài: lúc này mới được xoá bản lưu trên máy. */
+  onSubmitted?: () => void
 }) {
   const [result, setResult] = useState<SubmissionResult | null>(null)
   const [error, setError] = useState('')
@@ -26,9 +29,13 @@ export function SubmissionPanel({
       (found) => {
         setResult(found)
         setError('')
+        onSubmitted?.()
       },
       (reason: unknown) => setError(errorMessage(reason)),
     )
+    // onSubmitted cố ý không nằm trong danh sách phụ thuộc: đổi hàm gọi lại không
+    // được làm nộp bài thêm lần nữa.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [runner, assignmentId, attempt])
 
   if (result) {

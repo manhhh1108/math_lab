@@ -1,4 +1,6 @@
 import type { AnswerValue, Question } from '../../contracts/index.ts'
+import { formatNumber } from '../../core/format.ts'
+import { parseNumericAnswer } from '../../core/grading/numeric.ts'
 import { inputClass } from '../ui.ts'
 
 /**
@@ -41,20 +43,28 @@ export function QuestionView({
         ))}
 
       {question.type === 'numeric' && (
-        <label className="flex items-center gap-2">
-          <input
-            type="text"
-            inputMode="decimal"
-            aria-label={question.prompt}
-            value={value?.type === 'numeric' ? value.raw : ''}
-            onChange={(event) =>
-              onAnswer({ type: 'numeric', raw: event.target.value })
-            }
-            placeholder="Ví dụ: 3,5 hoặc 7/2"
-            className={`${inputClass} w-48 text-base`}
+        <div className="flex flex-col gap-1.5">
+          <label className="flex items-center gap-2">
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label={question.prompt}
+              aria-describedby={`${question.id}-doc-so`}
+              value={value?.type === 'numeric' ? value.raw : ''}
+              onChange={(event) =>
+                onAnswer({ type: 'numeric', raw: event.target.value })
+              }
+              placeholder="Ví dụ: 3,5 hoặc 7/2"
+              className={`${inputClass} w-48 text-base`}
+            />
+            {question.unit && <span className="text-sm">{question.unit}</span>}
+          </label>
+          <ReadBack
+            id={`${question.id}-doc-so`}
+            raw={value?.type === 'numeric' ? value.raw : ''}
+            unit={question.unit}
           />
-          {question.unit && <span className="text-sm">{question.unit}</span>}
-        </label>
+        </div>
       )}
 
       {question.type === 'text' && (
@@ -68,5 +78,26 @@ export function QuestionView({
         />
       )}
     </fieldset>
+  )
+}
+
+/**
+ * Đọc lại cho em nghe máy đã hiểu đáp án thành số nào.
+ *
+ * Em gõ "1.000" mà máy hiểu là một nghìn, hay gõ "9 m" ở câu đơn vị cm, thì em
+ * thấy ngay để sửa – thay vì nộp xong mới biết bị chấm sai vì cách gõ. Dòng này
+ * cố ý không nói đúng hay sai: đó là việc của em ở bước Quan sát.
+ */
+function ReadBack({ id, raw, unit }: { id: string; raw: string; unit?: string }) {
+  if (raw.trim() === '') return <span id={id} hidden />
+  const parsed = parseNumericAnswer(raw, unit)
+  return parsed === null ? (
+    <span id={id} className="text-sm text-warn">
+      Máy chưa đọc được số này. Em chỉ cần gõ số, ví dụ 9 hoặc 3,5.
+    </span>
+  ) : (
+    <span id={id} className="text-sm text-muted">
+      Máy đọc được: {`${formatNumber(parsed)} ${unit ?? ''}`.trim()}
+    </span>
   )
 }

@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import type { AnswerValue, ExperimentSpec, StepId } from '../../contracts/index.ts'
 import { useProperty } from '../../core/react/useProperty.ts'
 import type { ExperimentRunner } from '../../core/runner/ExperimentRunner.ts'
 import { buttonClass, inputClass, panelClass, primaryButtonClass } from '../ui.ts'
 import { SubmissionPanel } from '../classroom/SubmissionPanel.tsx'
 import { ParameterPanel } from './ParameterPanel.tsx'
+import { PredictionRecall } from './PredictionRecall.tsx'
 import { QuestionView } from './QuestionView.tsx'
 import { ConstructionPlayback } from './ConstructionPlayback.tsx'
 import { SimulationStage } from './SimulationStage.tsx'
@@ -13,6 +15,7 @@ import {
   usePresentationHost,
   usePresentationViewer,
 } from '../presentation/usePresentation.ts'
+import { useDraft } from './useDraft.ts'
 import { useExperimentRunner } from './useExperimentRunner.ts'
 
 type AnswerableStep = Extract<StepId, 'predict' | 'observe' | 'conclude'>
@@ -36,11 +39,14 @@ export interface PresentationLink {
 export function ExperimentRunnerView({
   spec,
   assignmentId,
+  draftKey,
   presentation,
 }: {
   spec: ExperimentSpec
   /** Bài được giao: làm xong thì nộp lên máy chủ để chấm. */
   assignmentId?: string
+  /** Ô lưu bài đang làm dở (xem `draftStore`); trống thì không tự lưu. */
+  draftKey?: string
   /** Đang tham gia một phiên trình chiếu đồng bộ (ADR-0004 §2.4). */
   presentation?: PresentationLink
 }) {
@@ -61,6 +67,7 @@ export function ExperimentRunnerView({
       runner={runner}
       spec={spec}
       assignmentId={assignmentId}
+      draftKey={draftKey}
       presentation={presentation}
     />
   )
@@ -70,11 +77,13 @@ function RunnerBody({
   runner,
   spec,
   assignmentId,
+  draftKey,
   presentation,
 }: {
   runner: ExperimentRunner
   spec: ExperimentSpec
   assignmentId?: string
+  draftKey?: string
   presentation?: PresentationLink
 }) {
   const step = useProperty(runner.step)
@@ -93,6 +102,8 @@ function RunnerBody({
   const linkState = hostState ?? viewerState
 
   const canTouchSimulation = step !== 'predict' && step !== 'done'
+  const [resetNotice, setResetNotice] = useState(false)
+  const draft = useDraft(runner, assignmentId ? draftKey : undefined)
 
   return (
     <article className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6">
@@ -102,6 +113,11 @@ function RunnerBody({
           <p className="mt-1 text-muted">{spec.curriculumRef ?? `Toán lớp ${spec.grade}`}</p>
         </div>
         <StepIndicator current={step} />
+        {draft.restored && step !== 'done' && (
+          <p role="status" className="text-sm text-muted">
+            Đã mở lại bài em đang làm dở.
+          </p>
+        )}
       </header>
 
       {/* Màn hình rộng: hình bên trái, câu hỏi bên phải, không phải cuộn qua lại. */}
@@ -137,7 +153,11 @@ function RunnerBody({
           >
             <StepPanel runner={runner} step={step} />
             {step === 'done' && assignmentId && (
-              <SubmissionPanel runner={runner} assignmentId={assignmentId} />
+              <SubmissionPanel
+                runner={runner}
+                assignmentId={assignmentId}
+                onSubmitted={draft.discard}
+              />
             )}
           </section>
 
@@ -155,9 +175,21 @@ function RunnerBody({
               </button>
             )}
             {!(step === 'done' && assignmentId) && (
-              <button type="button" onClick={() => runner.reset()} className={buttonClass}>
+              <button
+                type="button"
+                onClick={() => {
+                  runner.reset({ keepPrediction: Boolean(assignmentId) })
+                  if (assignmentId && step !== 'predict') setResetNotice(true)
+                }}
+                className={buttonClass}
+              >
                 Đặt lại thí nghiệm
               </button>
+            )}
+            {resetNotice && step === 'experiment' && (
+              <p className="w-full text-sm text-muted">
+                Thí nghiệm đã về ban đầu. Dự đoán đã chốt được giữ nguyên.
+              </p>
             )}
             <p
               role="status"
@@ -250,6 +282,7 @@ function AnswerableStepPanel({
 
   return (
     <div className="flex flex-col gap-4">
+      {step !== 'predict' && <PredictionRecall runner={runner} />}
       <p className="leading-relaxed">{prompt}</p>
       {question && (
         <QuestionView

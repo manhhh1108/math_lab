@@ -28,7 +28,8 @@ class AutoGraderTests {
 	@MethodSource("numericCases")
 	void docSoGiongFrontend(JsonNode each) {
 		Double expected = each.get("value").isNull() ? null : each.get("value").asDouble();
-		assertThat(NumericAnswers.parse(each.get("raw").asString())).isEqualTo(expected);
+		String unit = each.path("unit").asString(null);
+		assertThat(NumericAnswers.parse(each.get("raw").asString(), unit)).isEqualTo(expected);
 	}
 
 	private static final String SPEC = """
@@ -55,6 +56,15 @@ class AutoGraderTests {
 		assertThat(right.predictionCorrect()).isTrue();
 		assertThat(right.answers().getLast().answer()).isEqualTo("3,6 cm");
 		assertThat(grade(spec, "{\"type\":\"numeric\",\"raw\":\"3,7\"}").score()).isEqualByComparingTo("0");
+	}
+
+	@Test
+	void goKemDonViVanDuocChamDungVaKhongLapDonVi() {
+		String spec = SPEC.formatted("", "", NUMBER);
+		GradingResult result = grade(spec, "{\"type\":\"numeric\",\"raw\":\"3,5 cm\"}");
+		assertThat(result.score()).isEqualByComparingTo("10");
+		assertThat(result.answers().getLast().answer()).isEqualTo("3,5 cm");
+		assertThat(grade(spec, "{\"type\":\"numeric\",\"raw\":\"3,5 m\"}").score()).isEqualByComparingTo("0");
 	}
 
 	@Test

@@ -57,7 +57,7 @@ MathLab/
 - [x] **GĐ4 – Hình không gian + Lớp học**: `Solid3DAdapter` + trải hình 3D; Classroom, Enrollment, Assignment, Submission chấm tự động `@Transactional`.
 - [x] **GĐ5 – Thống kê, Xác suất, Đại số + Phân tích**: `StatisticsAdapter`, `ProbabilityAdapter` (PRNG có seed), `AlgebraAdapter`; nhật ký thử nghiệm; Analytics, Redis Cache-aside, tối ưu N+1 & Index.
 - [x] **GĐ6 – Trình tạo bài + Trình chiếu**: `ExperimentBuilder`, chế độ trình chiếu realtime; WebSocket STOMP, Rate limit, Testcontainers, CI.
-- [x] **GĐ7 – Hoàn thiện & Thực nghiệm sư phạm**: 23 bài mẫu Toán 6–9, phát lại cách dựng hình, tối ưu di động, hướng dẫn triển khai và bộ hồ sơ KHKT. *Số liệu thực nghiệm sư phạm chưa có: nhóm cần thu trên lớp học thật.*
+- [x] **GĐ7 – Hoàn thiện & Thực nghiệm sư phạm**: 23 bài mẫu Toán 6–9, phát lại cách dựng hình, tối ưu di động, hướng dẫn triển khai và bộ hồ sơ KHKT; chấm đáp án số gõ kèm đơn vị, tự lưu bài đang làm, khoá dự đoán ở bài được giao, nhắc lại dự đoán ở bước Quan sát, xuất bảng kết quả lớp ra Excel (có tuỳ chọn ẩn tên). *Số liệu thực nghiệm sư phạm chưa có: nhóm cần thu trên lớp học thật.*
 
 ---
 

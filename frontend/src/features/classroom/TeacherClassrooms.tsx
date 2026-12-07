@@ -110,6 +110,7 @@ function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Cla
                 assignment={assignment}
                 summary={data.summaries.find(({ assignmentId }) => assignmentId === assignment.id)}
                 students={data.students}
+                classroomName={name}
                 revision={revision}
                 onCancel={() => {
                   if (window.confirm('Huỷ giao bài này và xoá mọi bài đã nộp?')) {
@@ -129,12 +130,14 @@ function GivenAssignment({
   assignment: { id, title, dueAt },
   summary,
   students,
+  classroomName,
   revision,
   onCancel,
 }: {
   assignment: Assignment
   summary?: AssignmentSummary
   students: Student[]
+  classroomName: string
   revision: number
   onCancel: () => void
 }) {
@@ -164,7 +167,15 @@ function GivenAssignment({
           </button>
         </span>
       </div>
-      {open && <AssignmentReport assignmentId={id} students={students} revision={revision} />}
+      {open && (
+        <AssignmentReport
+          assignmentId={id}
+          assignmentTitle={title}
+          classroomName={classroomName}
+          students={students}
+          revision={revision}
+        />
+      )}
     </li>
   )
 }

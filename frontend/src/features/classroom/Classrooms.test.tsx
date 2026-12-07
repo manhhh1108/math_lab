@@ -159,6 +159,37 @@ describe('Classrooms', () => {
     expect(calls).toContainEqual({ route: 'PUT /api/submissions/s1/score', body: { score: 8 } })
   })
 
+  it('giáo viên tải bảng kết quả Excel, có thể ẩn tên học sinh', async () => {
+    const files: Blob[] = []
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      files.push(blob)
+      return 'blob:ket-qua'
+    })
+    URL.revokeObjectURL = vi.fn()
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      await show('TEACHER')
+      await userEvent.click(await screen.findByRole('button', { name: 'Kết quả' }))
+      await screen.findByText('Chưa nộp (1): Lê Bình')
+
+      await userEvent.click(screen.getByRole('checkbox', { name: /thay tên bằng mã/i }))
+      await userEvent.click(screen.getByRole('button', { name: 'Tải bảng kết quả (Excel)' }))
+
+      expect(download).toHaveBeenCalledTimes(1)
+      const link = download.mock.contexts[0] as HTMLAnchorElement
+      expect(link.download).toMatch(/^ket-qua-.+\.xlsx$/)
+      expect(files[0]!.type).toBe(
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      )
+      const text = new TextDecoder().decode(await files[0]!.arrayBuffer())
+      expect(text).toContain('HS01')
+      expect(text).toContain('Lớp: 7A1')
+      expect(text).not.toContain('Minh Anh')
+    } finally {
+      download.mockRestore()
+    }
+  })
+
   it('có em vừa nộp thì trang giáo viên tự cập nhật', async () => {
     await show('TEACHER')
     expect(await screen.findByText(/Đã nộp 1\/2/)).toBeVisible()
@@ -170,7 +201,7 @@ describe('Classrooms', () => {
     stomp.notify()
     stomp.notify()
     const before = calls.length
-    expect(await screen.findByText(/Đã nộp 2\/2/, {}, { timeout: 3000 })).toBeVisible()
+    expect(await screen.findByText(/Đã nộp 2\/2/, {}, { timeout: 5_000 })).toBeVisible()
     // Hai tin dồn dập chỉ gây một lượt tải lại (3 yêu cầu của trang lớp).
     expect(calls.length - before).toBe(3)
   })

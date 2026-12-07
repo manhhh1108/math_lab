@@ -140,6 +140,16 @@ describe('ExperimentRunner', () => {
       expect(runner.gate.value.open).toBe(true)
     })
 
+    it('giữ cổng đóng khi máy chưa đọc được đáp án số, để không nộp một câu chắc chắn bị chấm sai', () => {
+      runner.answer('observe', { type: 'numeric', raw: 'hai phẩy năm' })
+
+      expect(runner.gate.value.open).toBe(false)
+      expect(runner.gate.value.message).toMatch(/máy đọc được số/i)
+
+      runner.answer('observe', { type: 'numeric', raw: '2,5' })
+      expect(runner.gate.value.open).toBe(true)
+    })
+
     it('đi hết bốn bước thì chuyển sang trạng thái hoàn thành', () => {
       runner.answer('observe', { type: 'numeric', raw: '2,5' })
       runner.advance()
@@ -191,6 +201,112 @@ describe('ExperimentRunner', () => {
       expect(payload.experiment.parametersTouched).toEqual(['a', 'b'])
       expect(payload.experiment.parameterRanges.a).toEqual({ min: -2, max: 1 })
       expect(payload.experiment.finalParameters).toEqual({ a: -2, b: 2.5 })
+    })
+  })
+
+  describe('snapshot / restore (tự lưu bài đang làm)', () => {
+    function workedRunner(): ExperimentRunner {
+      const r = makeRunner()
+      r.answer('predict', { type: 'choice', optionId: 'up' })
+      r.explainPrediction('Vì a vẫn dương')
+      r.advance()
+      openExperimentGate(r)
+      r.recordTrial('thử a âm')
+      r.advance()
+      r.answer('observe', { type: 'numeric', raw: '2,5' })
+      return r
+    }
+
+    it('khôi phục đúng bước, câu trả lời, tham số và dấu vết thao tác', () => {
+      const saved = workedRunner().snapshot()
+      // Đi qua JSON như khi ghi vào bộ nhớ trình duyệt.
+      const restored = makeRunner()
+      expect(restored.restore(JSON.parse(JSON.stringify(saved)))).toBe(true)
+
+      expect(restored.step.value).toBe('observe')
+      expect(restored.answerOf('predict').value).toEqual({ type: 'choice', optionId: 'up' })
+      expect(restored.answerOf('observe').value).toEqual({ type: 'numeric', raw: '2,5' })
+      expect(restored.predictionReason.value).toBe('Vì a vẫn dương')
+      expect(restored.parameter('a').value).toBe(-2)
+      expect(restored.trials.value).toHaveLength(1)
+      expect(restored.interactionCount.value).toBe(1)
+      expect(restored.gate.value.open).toBe(true)
+
+      restored.advance()
+      restored.answer('conclude', { type: 'text', text: 'a là hệ số góc.' })
+      restored.advance()
+      const payload = restored.buildAnswerPayload()
+      expect(payload.experiment.parametersTouched).toEqual(['a'])
+      expect(payload.experiment.parameterRanges.a).toEqual({ min: -2, max: 1 })
+    })
+
+    it('tính thời gian làm bài từ lúc bắt đầu thật, không phải lúc mở lại', () => {
+      vi.useFakeTimers()
+      try {
+        vi.setSystemTime(new Date('2026-12-07T08:00:00Z'))
+        const saved = workedRunner().snapshot()
+        vi.setSystemTime(new Date('2026-12-07T08:10:00Z'))
+        const restored = makeRunner()
+        restored.restore(saved)
+        restored.advance()
+        restored.answer('conclude', { type: 'text', text: 'x' })
+        restored.advance()
+        expect(restored.buildAnswerPayload().experiment.durationMs).toBe(10 * 60_000)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('bỏ qua bản lưu hỏng hoặc không khớp đề, giữ nguyên bài mới', () => {
+      const r = makeRunner()
+      expect(r.restore({ step: 'bay' })).toBe(false)
+      expect(r.restore(null)).toBe(false)
+      const saved = workedRunner().snapshot()
+      expect(r.restore({ ...saved, parameters: { khongCo: 1 } })).toBe(false)
+      expect(r.step.value).toBe('predict')
+    })
+
+    it('báo mỗi lần bài làm đổi để biết lúc cần lưu', () => {
+      const r = makeRunner()
+      const changed = vi.fn()
+      const stop = r.onChange(changed)
+      r.answer('predict', { type: 'choice', optionId: 'up' })
+      r.advance()
+      r.setParameter('a', 3)
+      expect(changed.mock.calls.length).toBeGreaterThanOrEqual(3)
+      stop()
+      r.setParameter('a', 4)
+      const calls = changed.mock.calls.length
+      r.setParameter('a', 5)
+      expect(changed.mock.calls.length).toBe(calls)
+    })
+  })
+
+  describe('reset giữ dự đoán (bài được giao)', () => {
+    it('chỉ đưa mô phỏng về ban đầu, dự đoán đã chốt vẫn giữ nguyên để không đoán lại sau khi biết kết quả', () => {
+      runner.answer('predict', { type: 'choice', optionId: 'up' })
+      runner.explainPrediction('Vì a vẫn dương')
+      runner.advance()
+      openExperimentGate(runner)
+      runner.advance()
+      runner.answer('observe', { type: 'numeric', raw: '2,5' })
+
+      runner.reset({ keepPrediction: true })
+
+      expect(runner.step.value).toBe('experiment')
+      expect(runner.answerOf('predict').value).toEqual({ type: 'choice', optionId: 'up' })
+      expect(runner.predictionReason.value).toBe('Vì a vẫn dương')
+      expect(runner.answerOf('observe').value).toBeNull()
+      expect(runner.parameter('a').value).toBe(1)
+      expect(runner.interactionCount.value).toBe(0)
+      expect(runner.gate.value.open).toBe(false)
+    })
+
+    it('chưa chốt dự đoán thì đặt lại như bình thường', () => {
+      runner.answer('predict', { type: 'choice', optionId: 'up' })
+      runner.reset({ keepPrediction: true })
+      expect(runner.step.value).toBe('predict')
+      expect(runner.answerOf('predict').value).toBeNull()
     })
   })
 

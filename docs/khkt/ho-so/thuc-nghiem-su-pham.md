@@ -60,6 +60,14 @@ Câu hỏi mở: Điều gì khó dùng nhất? Em đã dự đoán sai ở đâ
 
 Từ phần mềm (trang lớp học của giáo viên): tỉ lệ dự đoán đúng, số em dự đoán sai nhưng kết luận đúng.
 
+Không cần chép tay: ở trang "Kết quả" của bài đã giao, bấm **"Tải bảng kết quả (Excel)"**. File có mỗi em một dòng: dự đoán và đúng/sai, quan sát, kết luận, điểm, thời điểm nộp, số thao tác, thời gian làm. Em chưa nộp vẫn có dòng. Đánh dấu ô **"Thay tên bằng mã HS01, HS02…"** trước khi tải nếu file sẽ đưa vào báo cáo hay gửi cho người ngoài nhóm.
+
+Ba điều phần mềm đã làm để số liệu này đáng tin:
+
+- Ở bài được giao, nút "Đặt lại thí nghiệm" **không cho dự đoán lại**: học sinh không thể xem kết quả rồi mới "đoán".
+- Học sinh gõ "9 cm" thay vì "9" vẫn được chấm đúng; gõ thứ máy không đọc được thì máy nhắc sửa trước khi cho nộp.
+- Bài đang làm được tự lưu trên máy, nên tải lại trang không làm mất bài hay phải làm lại từ đầu.
+
 ## 7. Cách xử lý
 
 - So sánh **mức tiến bộ** của hai lớp, không so điểm sau: hai lớp có thể xuất phát khác nhau.
@@ -76,5 +84,5 @@ Từ phần mềm (trang lớp học của giáo viên): tỉ lệ dự đoán �
 
 - Xin phép Ban giám hiệu và giáo viên bộ môn; thông báo cho phụ huynh.
 - Kết quả kiểm tra không tính vào điểm của học sinh.
-- Khi báo cáo, thay tên học sinh bằng mã số.
+- Khi báo cáo, thay tên học sinh bằng mã số (tuỳ chọn có sẵn khi tải bảng kết quả Excel).
 - Sau thực nghiệm, lớp đối chứng cũng được học bài trên MathLab VN.

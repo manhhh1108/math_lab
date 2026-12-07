@@ -66,6 +66,6 @@ export function groupIntoBins(
 export function parseData(text: string): number[] | null {
   const parts = text.split(/[;\s]+/).filter(Boolean)
   if (parts.length === 0 || parts.length > MAX_VALUES) return null
-  const values = parts.map(parseNumericAnswer)
+  const values = parts.map((text) => parseNumericAnswer(text))
   return values.every((value) => value !== null) ? values : null
 }

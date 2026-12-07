@@ -1,4 +1,5 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { buildXlsx, XLSX_MIME } from '../../core/export/xlsx.ts'
 import { buttonClass, inputClass } from '../ui.ts'
 import { useRemote } from '../useRemote.ts'
 import {
@@ -8,16 +9,21 @@ import {
   type SubmissionResult,
 } from './classroomApi.ts'
 import { scoreLabel } from './labels.ts'
+import { resultFileName, resultSheet } from './resultSheet.ts'
 import { SubmissionDetails } from './SubmissionDetails.tsx'
 import { thinkingSigns } from './thinking.ts'
 
 /** Kết quả một bài đã giao: cả lớp trước, từng em sau. */
 export function AssignmentReport({
   assignmentId,
+  assignmentTitle,
+  classroomName,
   students,
   revision,
 }: {
   assignmentId: string
+  assignmentTitle: string
+  classroomName: string
   /** Tăng lên mỗi khi có bài mới nộp, để tải lại. */
   revision: number
   students: Student[]
@@ -34,6 +40,7 @@ export function AssignmentReport({
     if (revision > 0) reload()
   }, [revision, reload])
 
+  const [anonymize, setAnonymize] = useState(false)
   const missing = students.filter(({ id }) => data?.report.missingStudentIds.includes(id))
   return (
     <div className="mt-4 flex flex-col gap-5">
@@ -45,6 +52,38 @@ export function AssignmentReport({
       {!data && !error && <p role="status">Đang tải…</p>}
       {data && (
         <>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const exportedAt = new Date()
+                const sheet = resultSheet({
+                  assignmentTitle,
+                  classroomName,
+                  exportedAt,
+                  students,
+                  submissions: data.submissions,
+                  anonymize,
+                })
+                downloadFile(
+                  buildXlsx(sheet),
+                  XLSX_MIME,
+                  resultFileName(assignmentTitle, exportedAt),
+                )
+              }}
+              className={buttonClass}
+            >
+              Tải bảng kết quả (Excel)
+            </button>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={anonymize}
+                onChange={(event) => setAnonymize(event.target.checked)}
+              />
+              Thay tên bằng mã HS01, HS02… (để đưa vào báo cáo)
+            </label>
+          </div>
           <p>
             {missing.length === 0
               ? 'Cả lớp đã nộp.'
@@ -155,4 +194,15 @@ function ScoreForm({
       </button>
     </form>
   )
+}
+
+/** Cho trình duyệt tải một file tạo ngay trên máy, không cần gọi máy chủ. */
+function downloadFile(bytes: Uint8Array, type: string, fileName: string): void {
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  // Trả bộ nhớ sau khi trình duyệt đã bắt đầu tải.
+  setTimeout(() => URL.revokeObjectURL(url), 1_000)
 }

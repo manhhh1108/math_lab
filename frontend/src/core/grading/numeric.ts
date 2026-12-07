@@ -31,8 +31,11 @@ const THOUSAND_GROUPS = /^[1-9]\d{0,2}(?:\.\d{3})+$/
  * - Chỉ có `.`: là phân nhóm hàng nghìn nếu khớp đúng mẫu `1.000` / `12.345.678`,
  *   còn lại là dấu thập phân (`3.5` → 3,5; `0.125` → 0,125).
  */
-export function parseNumericAnswer(raw: string): number | null {
-  const normalized = raw.replace(MINUS_SIGNS, '-').replace(/\s/g, '')
+export function parseNumericAnswer(raw: string, unit?: string): number | null {
+  const normalized = stripUnit(
+    raw.replace(MINUS_SIGNS, '-').replace(/\s/g, ''),
+    unit,
+  )
   if (normalized.length === 0) return null
 
   const parts = normalized.split('/')
@@ -50,6 +53,37 @@ export function parseNumericAnswer(raw: string): number | null {
 }
 
 /**
+ * Bỏ đơn vị học sinh gõ kèm ở cuối đáp án, **chỉ khi đó đúng là đơn vị của câu
+ * hỏi**.
+ *
+ * Học sinh quen viết "9 cm" như trong vở. Nếu máy chỉ nhận "9" thì em làm đúng
+ * mà bị chấm sai – số liệu thực nghiệm cũng sai theo. Nhưng không bỏ mọi chữ
+ * cái: "9 m" ở câu hỏi đơn vị cm là sai thật, không được đoán hộ.
+ *
+ * So sánh trên dạng đã chuẩn hoá để các cách gõ tương đương đều khớp:
+ * chữ hoa/thường, `cm²`/`cm2`/`cm^2`, `°`/`độ`, và chữ có dấu gõ liền hay
+ * tách rời (NFC).
+ */
+function stripUnit(answer: string, unit?: string): string {
+  if (!unit) return answer
+  const wanted = canonicalUnit(unit)
+  const typed = canonicalUnit(answer)
+  if (wanted.length === 0 || !typed.endsWith(wanted)) return answer
+  return typed.slice(0, typed.length - wanted.length)
+}
+
+function canonicalUnit(text: string): string {
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/\s/g, '')
+    .replace(/\^/g, '')
+    .replace(/²/g, '2')
+    .replace(/³/g, '3')
+    .replace(/độ/g, '°')
+}
+
+/**
  * Chấm một đáp án số với sai số cho phép.
  *
  * `tolerance` mặc định rất nhỏ nhưng khác 0, vừa đủ để bỏ qua sai số dấu phẩy
@@ -59,11 +93,12 @@ export function isNumericAnswerCorrect(
   raw: string,
   expected: number,
   tolerance = 1e-9,
+  unit?: string,
 ): boolean {
   if (!(tolerance >= 0)) {
     throw new Error('[grading] tolerance phải là số không âm.')
   }
-  const parsed = parseNumericAnswer(raw)
+  const parsed = parseNumericAnswer(raw, unit)
   if (parsed === null) return false
   // 3.6 - 3.5 trên máy tính lớn hơn 0.1 một chút; không để học sinh mất điểm vì thế.
   return Math.abs(parsed - expected) <= tolerance + 1e-9

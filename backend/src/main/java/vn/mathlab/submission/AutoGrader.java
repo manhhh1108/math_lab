@@ -76,9 +76,12 @@ final class AutoGrader {
 			}
 			case "numeric/numeric" -> {
 				String raw = value.path("raw").asString();
-				shown = (raw + " " + question.path("unit").asString("")).strip();
+				String unit = question.path("unit").asString(null);
+				// Em đã gõ kèm đơn vị ("3,5 cm") thì không ghép thêm lần nữa thành "3,5 cm cm".
+				boolean typedUnit = NumericAnswers.parse(raw, null) == null;
+				shown = typedUnit || unit == null ? raw.strip() : raw.strip() + " " + unit;
 				if (!expected.isMissingNode()) {
-					Double parsed = NumericAnswers.parse(raw);
+					Double parsed = NumericAnswers.parse(raw, unit);
 					correct = parsed != null && Math.abs(parsed - expected.path("value").asDouble())
 							<= expected.path("tolerance").asDouble() + ROUNDING_ERROR;
 				}
