@@ -117,3 +117,23 @@
     16px 16px,
     16px 16px;
 }
+
+/*
+ * In phiếu đăng nhập: khi trên trang có phiếu thì chỉ in phiếu, ẩn menu, danh sách lớp…
+ * Dùng `visibility` (không phải `display`) để phiếu nằm sâu trong cây vẫn hiện được.
+ * `:has()` giới hạn quy tắc vào lúc có phiếu; in trang khác vẫn như bình thường.
+ */
+@media print {
+  body:has(.phieu-dang-nhap) * {
+    visibility: hidden;
+  }
+  body:has(.phieu-dang-nhap) .phieu-dang-nhap,
+  body:has(.phieu-dang-nhap) .phieu-dang-nhap * {
+    visibility: visible;
+  }
+  body:has(.phieu-dang-nhap) .phieu-dang-nhap {
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+  }
+}

@@ -151,7 +151,7 @@ function RunnerBody({
             aria-live="polite"
             className={`${panelClass} relative pl-10 before:absolute before:inset-y-0 before:left-5 before:w-0.5 before:bg-margin/70`}
           >
-            <StepPanel runner={runner} step={step} />
+            <StepPanel runner={runner} step={step} submitted={Boolean(assignmentId)} />
             {step === 'done' && assignmentId && (
               <SubmissionPanel
                 runner={runner}
@@ -213,14 +213,21 @@ function RunnerBody({
 function StepPanel({
   runner,
   step,
+  submitted,
 }: {
   runner: ExperimentRunner
   step: string
+  /** Bài được giao: điểm hiện ngay bên dưới, nên tiêu đề không được "chúc mừng" trước. */
+  submitted: boolean
 }) {
   if (step === 'done') {
     return (
       <div className="flex flex-col gap-2">
-        <h2 className="text-2xl font-bold text-ok">Hoàn thành!</h2>
+        {submitted ? (
+          <h2 className="text-2xl font-bold">Em đã nộp bài</h2>
+        ) : (
+          <h2 className="text-2xl font-bold text-ok">Hoàn thành!</h2>
+        )}
         {runner.spec.steps.conclude.explanation && (
           <p className="leading-relaxed">
             {runner.spec.steps.conclude.explanation}

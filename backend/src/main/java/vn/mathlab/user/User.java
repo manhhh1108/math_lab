@@ -25,8 +25,17 @@ class User {
 	@Id
 	private UUID id;
 
-	@Column(nullable = false, unique = true)
+	/** Trống với tài khoản do giáo viên tạo (xem Flyway V4). */
+	@Column(unique = true)
 	private String email;
+
+	/** Tên đăng nhập của tài khoản do giáo viên tạo; trống nếu em tự đăng ký bằng email. */
+	@Column(unique = true, length = 64)
+	private String username;
+
+	/** Giáo viên đã tạo tài khoản – người duy nhất được cấp lại mật khẩu. */
+	@Column(name = "created_by")
+	private UUID createdBy;
 
 	@Column(name = "password_hash", nullable = false)
 	private String passwordHash;
@@ -60,6 +69,18 @@ class User {
 		this.active = true;
 	}
 
+	/** Tài khoản học sinh do giáo viên tạo: đăng nhập bằng tên đăng nhập, không có email. */
+	static User managedStudent(String username, String passwordHash, String fullName, UUID teacherId) {
+		User user = new User(null, passwordHash, fullName, UserRole.STUDENT);
+		user.username = username;
+		user.createdBy = teacherId;
+		return user;
+	}
+
+	void changePasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 	@PrePersist
 	void onCreate() {
 		Instant now = Instant.now();
@@ -73,7 +94,7 @@ class User {
 	}
 
 	UserAccount toAccount() {
-		return new UserAccount(id, email, fullName, role, active);
+		return new UserAccount(id, email, username, fullName, role, active);
 	}
 
 	UUID getId() {
@@ -82,6 +103,10 @@ class User {
 
 	String getPasswordHash() {
 		return passwordHash;
+	}
+
+	UUID getCreatedBy() {
+		return createdBy;
 	}
 
 	boolean isActive() {

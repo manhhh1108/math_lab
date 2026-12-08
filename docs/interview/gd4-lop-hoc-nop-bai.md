@@ -51,6 +51,18 @@ Repository là package-private, nên module khác không nhìn thấy. `submissi
 
 Dữ liệu từ trình duyệt có thể bị sửa. Máy chủ chỉ nhận **câu trả lời**, không nhận điểm. Đề gửi cho học sinh đã bị bỏ trường `expectedAnswer`.
 
+### Câu 10: Giáo viên cấp lại mật khẩu thì sao học sinh bị đăng xuất, khi module `user` không được gọi sang `auth`?
+
+`UserService.resetManagedPassword()` đổi chuỗi băm rồi phát `PasswordResetEvent`. `PasswordResetListener` bên module `auth` nghe sự kiện và thu hồi mọi refresh token của em đó. Chiều phụ thuộc giữ nguyên: `auth` biết `user`, còn `user` không biết `auth`. `ModularityTests` kiểm điều này.
+
+Listener dùng `@EventListener` thường, chạy ngay trong cùng giao dịch, chứ không dùng `@ApplicationModuleListener` (chạy sau khi giao dịch đã commit). Nếu thu hồi chạy sau thì giữa hai bước có một khoảng hở: mật khẩu đã đổi mà phiên cũ vẫn làm mới được. Còn nếu thu hồi lỗi, cả lần đổi mật khẩu bị hủy theo.
+
+Access token (JWT) đã phát vẫn dùng được tới khi hết hạn sau vài phút, vì máy chủ không lưu trạng thái của nó. Muốn chặn ngay thì phải có danh sách token bị cấm, và đổi lại mỗi yêu cầu phải tra thêm một lần.
+
+### Câu 11: Vì sao giáo viên chỉ cấp lại được mật khẩu cho tài khoản do chính mình tạo?
+
+Cột `created_by` ghi người tạo. Tài khoản học sinh tự đăng ký bằng email thuộc về em đó. Nếu giáo viên nào có em trong lớp cũng đổi được mật khẩu, thì chỉ cần tạo một lớp và xin mã vào lớp là chiếm được tài khoản. Máy chủ kiểm tra ở `UserService`, không dựa vào việc giao diện ẩn nút. Test `khongCapLaiDuocTaiKhoanKhongDoMinhTao` kiểm cả trường hợp giáo viên lớp khác, tài khoản tự đăng ký, và học sinh không ở trong lớp.
+
 ## 3. Hai câu hỏi bẫy
 
 ### Bẫy 1: "Trong `submit()` đã bắt `DataIntegrityViolationException`. Vậy trong `catch` có thể đọc bài cũ lên rồi trả về cho học sinh không?"

@@ -27,8 +27,9 @@ const result = {
   predictionCorrect: false,
   status: 'GRADED',
   answers: [
-    { step: 'predict', prompt: 'Gấp mấy lần?', answer: 'Gấp 2 lần', correct: false },
-    { step: 'observe', prompt: 'Diện tích?', answer: '4 lần', correct: true },
+    { step: 'predict', prompt: 'Gấp mấy lần?', answer: 'Gấp 2 lần', correct: false, expected: 'Gấp 8 lần' },
+    { step: 'observe', prompt: 'Diện tích?', answer: '4 lần', correct: true, expected: '4 lần' },
+    { step: 'conclude', prompt: 'Cạnh gấp 3?', answer: '9 lần', correct: false, expected: '27 lần' },
   ],
 }
 
@@ -110,7 +111,19 @@ describe('Classrooms', () => {
     await doExperiment()
 
     expect(await screen.findByText('5 điểm')).toBeInTheDocument()
-    expect(screen.getByText(/✗ Chưa đúng/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Em đã nộp bài' })).toBeInTheDocument()
+    expect(screen.queryByText('Hoàn thành!')).toBeNull()
+
+    // Dự đoán: giọng trung tính, không đánh dấu đỏ như bị trừ điểm.
+    const prediction = screen.getByText(/Dự đoán ban đầu \(không tính điểm\)/).closest('li')!
+    expect(prediction).toHaveTextContent('Khác với kết quả thí nghiệm: Gấp 8 lần')
+    expect(prediction).not.toHaveTextContent('✗')
+
+    // Câu chấm điểm làm sai: biết ngay đáp án đúng.
+    const conclusion = screen.getByText('Cạnh gấp 3?').closest('li')!
+    expect(conclusion).toHaveTextContent('✗ Chưa đúng. Đáp án: 27 lần')
+    // Câu làm đúng không cần nhắc lại đáp án.
+    expect(screen.getByText('Diện tích?').closest('li')!).toHaveTextContent(/✓ Đúng$/)
     const sent = calls.find(({ route }) => route === 'POST /api/submissions')!.body
     expect(sent).toMatchObject({
       assignmentId: 'a1',
@@ -188,6 +201,59 @@ describe('Classrooms', () => {
     } finally {
       download.mockRestore()
     }
+  })
+
+  it('giáo viên tạo tài khoản cho cả lớp từ danh sách họ tên và in phiếu đăng nhập', async () => {
+    routes['POST /api/classrooms/c1/students'] = [
+      { id: 'h3', fullName: 'Nguyễn Minh Khôi', username: 'khoi.k7mp2q', password: 'ab3kq7mz' },
+      { id: 'h4', fullName: 'Trần Khôi', username: 'khoi2.k7mp2q', password: 'p9xw4hte' },
+    ]
+    const print = vi.fn()
+    vi.stubGlobal('print', print)
+    await show('TEACHER')
+
+    await userEvent.click(await screen.findByText('Tạo tài khoản cho học sinh (không cần email)'))
+    await userEvent.click(screen.getByLabelText(/Họ tên học sinh, mỗi dòng một em/))
+    await userEvent.paste('  Nguyễn Minh Khôi \n\nTrần Khôi\n')
+    await userEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+
+    expect(calls).toContainEqual({
+      route: 'POST /api/classrooms/c1/students',
+      body: { names: ['Nguyễn Minh Khôi', 'Trần Khôi'] },
+    })
+    const slips = await screen.findByRole('list', { name: 'Phiếu đăng nhập' })
+    const khoi = within(slips).getAllByRole('listitem')[0]!
+    expect(khoi).toHaveTextContent('Nguyễn Minh Khôi')
+    expect(khoi).toHaveTextContent('Lớp: 7A1')
+    expect(khoi).toHaveTextContent('khoi.k7mp2q')
+    expect(khoi).toHaveTextContent('ab3kq7mz')
+    expect(screen.getByText(/mật khẩu chỉ hiện lần này/i)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'In phiếu' }))
+    expect(print).toHaveBeenCalledTimes(1)
+  })
+
+  it('giáo viên cấp lại mật khẩu cho em quên, chỉ với tài khoản do mình tạo', async () => {
+    routes['GET /api/classrooms/c1/students'] = [
+      { id: 'h1', fullName: 'Minh Anh', username: 'anh.k7mp2q' },
+      { id: 'h2', fullName: 'Lê Bình' },
+    ]
+    routes['POST /api/classrooms/c1/students/h1/password'] = { password: 'n3wpa55x' }
+    vi.stubGlobal('confirm', () => true)
+    await show('TEACHER')
+
+    await userEvent.click(await screen.findByText('2 học sinh'))
+    const anh = screen.getByText('Minh Anh').closest('li')!
+    expect(within(anh).getByText('anh.k7mp2q')).toBeInTheDocument()
+    // Em tự đăng ký bằng email: tài khoản của em, giáo viên không có nút cấp lại.
+    const binh = screen.getByText('Lê Bình').closest('li')!
+    expect(within(binh).queryByRole('button', { name: /Cấp lại mật khẩu/ })).toBeNull()
+
+    await userEvent.click(within(anh).getByRole('button', { name: 'Cấp lại mật khẩu cho Minh Anh' }))
+    expect(calls).toContainEqual({ route: 'POST /api/classrooms/c1/students/h1/password', body: null })
+    const slip = await screen.findByRole('list', { name: 'Phiếu đăng nhập' })
+    expect(slip).toHaveTextContent('anh.k7mp2q')
+    expect(slip).toHaveTextContent('n3wpa55x')
   })
 
   it('có em vừa nộp thì trang giáo viên tự cập nhật', async () => {

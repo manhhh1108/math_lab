@@ -12,7 +12,10 @@ export type UserRole = 'TEACHER' | 'STUDENT' | 'ADMIN'
 
 export interface UserSummary {
   id: string
-  email: string
+  /** Trống với tài khoản học sinh do giáo viên tạo. */
+  email?: string
+  /** Tên đăng nhập trên phiếu; trống nếu em tự đăng ký bằng email. */
+  username?: string
   fullName: string
   role: UserRole
 }
@@ -25,7 +28,8 @@ export interface AuthState {
   /** `loading` chỉ xuất hiện lúc mở trang, khi đang thử phục hồi phiên cũ. */
   status: 'loading' | 'authenticated' | 'anonymous'
   user: UserSummary | null
-  login: (email: string, password: string) => Promise<void>
+  /** @param login email hoặc tên đăng nhập */
+  login: (login: string, password: string) => Promise<void>
   register: (input: {
     email: string
     password: string

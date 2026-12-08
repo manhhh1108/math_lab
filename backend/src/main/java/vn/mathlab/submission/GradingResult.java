@@ -11,7 +11,12 @@ import java.util.List;
 record GradingResult(BigDecimal score, Boolean predictionCorrect, boolean needsTeacher,
 		List<GradedAnswer> answers) {
 
-	/** @param correct {@code null} nếu câu này không chấm tự động */
-	record GradedAnswer(String step, String prompt, String answer, Boolean correct) {
+	/**
+	 * @param correct  {@code null} nếu câu này không chấm tự động
+	 * @param expected đáp án viết cho người đọc ("3,5 cm", nhãn phương án đúng); {@code null}
+	 *                 nếu không chấm tự động. Chỉ trả về sau khi đã nộp, nên không lộ đề trước.
+	 *                 Bài nộp trước khi có trường này cũng là {@code null}.
+	 */
+	record GradedAnswer(String step, String prompt, String answer, Boolean correct, String expected) {
 	}
 }

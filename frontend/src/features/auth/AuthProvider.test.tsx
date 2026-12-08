@@ -123,7 +123,7 @@ describe('AuthProvider', () => {
       expect(screen.getByTestId('probe')).toHaveTextContent('anonymous'),
     )
 
-    await user.type(screen.getByLabelText('Email'), 'co.lan@thcs.edu.vn')
+    await user.type(screen.getByLabelText('Email hoặc tên đăng nhập'), 'co.lan@thcs.edu.vn')
     await user.type(screen.getByLabelText('Mật khẩu'), 'matkhau123')
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
 
@@ -131,6 +131,33 @@ describe('AuthProvider', () => {
       expect(screen.getByTestId('probe')).toHaveTextContent('authenticated'),
     )
     expect(tokenStore.getRefreshToken()).toBe('refresh-1')
+  })
+
+  it('học sinh không có email đăng nhập bằng tên đăng nhập trên phiếu', async () => {
+    const user = userEvent.setup()
+    fetchMock.mockResolvedValue(json(tokenResponse()))
+    render(
+      <AuthProvider>
+        <Probe />
+        <AuthPanel />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('anonymous'))
+
+    const login = screen.getByLabelText('Email hoặc tên đăng nhập')
+    // Ô kiểu "email" sẽ chặn "khoi.k7mp2q" vì thiếu @.
+    expect(login).toHaveAttribute('type', 'text')
+    await user.type(login, 'khoi.k7mp2q')
+    await user.type(screen.getByLabelText('Mật khẩu'), 'ab3kq7mz')
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
+
+    await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('authenticated'))
+    const [url, init] = fetchMock.mock.calls.find(([called]) => called === '/api/auth/login')!
+    expect(url).toBe('/api/auth/login')
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({
+      login: 'khoi.k7mp2q',
+      password: 'ab3kq7mz',
+    })
   })
 
   it('hiện lỗi của Backend đúng vào ô nhập tương ứng', async () => {
@@ -187,7 +214,7 @@ describe('AuthProvider', () => {
     await waitFor(() =>
       expect(screen.getByTestId('probe')).toHaveTextContent('anonymous'),
     )
-    await user.type(screen.getByLabelText('Email'), 'co.lan@thcs.edu.vn')
+    await user.type(screen.getByLabelText('Email hoặc tên đăng nhập'), 'co.lan@thcs.edu.vn')
     await user.type(screen.getByLabelText('Mật khẩu'), 'matkhau123')
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
     await waitFor(() =>

@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import vn.mathlab.classroom.ClassroomDtos.CreateRequest;
+import vn.mathlab.classroom.ClassroomDtos.CreateStudentsRequest;
+import vn.mathlab.classroom.ClassroomDtos.CreatedStudent;
+import vn.mathlab.classroom.ClassroomDtos.NewPassword;
 import vn.mathlab.classroom.ClassroomDtos.JoinRequest;
 import vn.mathlab.classroom.ClassroomDtos.Student;
 import vn.mathlab.classroom.ClassroomDtos.Summary;
@@ -56,5 +59,23 @@ class ClassroomController {
 	@Operation(summary = "Danh sách học sinh, xếp theo tên")
 	List<Student> students(@PathVariable UUID id) {
 		return service.students(id);
+	}
+
+	@PostMapping("/{id}/students")
+	@ResponseStatus(HttpStatus.CREATED)
+	@PreAuthorize("@classroomAccess.canManage(#id)")
+	@Operation(summary = "Tạo tài khoản (không cần email) cho học sinh và xếp vào lớp",
+			description = "Mật khẩu gốc chỉ trả về đúng một lần để giáo viên in phiếu.")
+	List<CreatedStudent> createStudents(@PathVariable UUID id,
+			@Valid @RequestBody CreateStudentsRequest request) {
+		return service.createStudents(id, request.names());
+	}
+
+	@PostMapping("/{id}/students/{studentId}/password")
+	@PreAuthorize("@classroomAccess.canManage(#id)")
+	@Operation(summary = "Cấp lại mật khẩu cho học sinh quên mật khẩu",
+			description = "Chỉ với tài khoản do chính giáo viên này tạo. Học sinh bị đăng xuất khỏi mọi máy.")
+	NewPassword resetPassword(@PathVariable UUID id, @PathVariable UUID studentId) {
+		return new NewPassword(service.resetPassword(id, studentId));
 	}
 }

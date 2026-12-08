@@ -16,7 +16,7 @@
 3. **Hình học không gian (`solid3d`)**: 7 khối chuẩn Toán 6–9 (hộp chữ nhật, lập phương, lăng trụ đứng, chóp đều, trụ, nón, cầu), tính diện tích/thể tích và **hoạt ảnh trải hình phẳng (net)**.
 4. **Mô phỏng thực nghiệm (`statistics` & `probability` & đại số)**: Hằng đẳng thức diện tích, cân phương trình, ghép hình Pythagore, tung xu/xúc xắc 1–10.000 lần (PRNG có seed), biểu đồ và số đặc trưng thống kê chuẩn SGK Việt Nam.
 5. **Trình tạo bài không cần code (`ExperimentBuilder`)**: Giáo viên/học sinh dựng hình, khóa/mở đối tượng, soạn câu hỏi 4 bước, quản lý lịch sử phiên bản, khôi phục và `Fork`.
-6. **Lớp học trực tuyến**: Vào lớp bằng mã `joinCode`, giao bài, nộp bài, chấm tự động và phân tích thống kê sai lầm dự đoán của cả lớp.
+6. **Lớp học trực tuyến**: Vào lớp bằng mã `joinCode` hoặc dùng tài khoản do giáo viên tạo (không cần email), giao bài, nộp bài, chấm tự động và phân tích thống kê sai lầm dự đoán của cả lớp.
 7. **Chế độ trình chiếu đồng bộ (`WebSocket`)**: Giáo viên kéo thanh trượt trên máy giảng viên, màn hình học sinh đồng bộ tức thì.
 
 ---
@@ -57,7 +57,7 @@ MathLab/
 - [x] **GĐ4 – Hình không gian + Lớp học**: `Solid3DAdapter` + trải hình 3D; Classroom, Enrollment, Assignment, Submission chấm tự động `@Transactional`.
 - [x] **GĐ5 – Thống kê, Xác suất, Đại số + Phân tích**: `StatisticsAdapter`, `ProbabilityAdapter` (PRNG có seed), `AlgebraAdapter`; nhật ký thử nghiệm; Analytics, Redis Cache-aside, tối ưu N+1 & Index.
 - [x] **GĐ6 – Trình tạo bài + Trình chiếu**: `ExperimentBuilder`, chế độ trình chiếu realtime; WebSocket STOMP, Rate limit, Testcontainers, CI.
-- [x] **GĐ7 – Hoàn thiện & Thực nghiệm sư phạm**: 23 bài mẫu Toán 6–9, phát lại cách dựng hình, tối ưu di động, hướng dẫn triển khai và bộ hồ sơ KHKT; chấm đáp án số gõ kèm đơn vị, tự lưu bài đang làm, khoá dự đoán ở bài được giao, nhắc lại dự đoán ở bước Quan sát, xuất bảng kết quả lớp ra Excel (có tuỳ chọn ẩn tên). *Số liệu thực nghiệm sư phạm chưa có: nhóm cần thu trên lớp học thật.*
+- [x] **GĐ7 – Hoàn thiện & Thực nghiệm sư phạm**: 23 bài mẫu Toán 6–9, phát lại cách dựng hình, tối ưu di động, hướng dẫn triển khai và bộ hồ sơ KHKT; chấm đáp án số gõ kèm đơn vị, tự lưu bài đang làm, khoá dự đoán ở bài được giao, nhắc lại dự đoán ở bước Quan sát, xuất bảng kết quả lớp ra Excel (có tuỳ chọn ẩn tên); giáo viên tạo tài khoản không cần email cho cả lớp, in phiếu đăng nhập và cấp lại mật khẩu; màn kết quả ghi dự đoán bằng giọng trung tính và hiện đáp án đúng. *Số liệu thực nghiệm sư phạm chưa có: nhóm cần thu trên lớp học thật.*
 
 ---
 

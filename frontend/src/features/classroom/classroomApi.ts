@@ -13,6 +13,15 @@ export interface Classroom {
 export interface Student {
   id: string
   fullName: string
+  /** Tên đăng nhập nếu tài khoản do giáo viên tạo; trống nếu em tự đăng ký bằng email. */
+  username?: string
+}
+
+/** Tài khoản vừa tạo hoặc vừa cấp lại: mật khẩu gốc chỉ có ở đây, đúng một lần. */
+export interface LoginSlip {
+  fullName: string
+  username: string
+  password: string
 }
 
 export interface Assignment {
@@ -34,7 +43,8 @@ export interface SubmissionResult {
   /** Lý do học sinh đưa ra khi dự đoán. */
   predictionReason?: string
   experiment?: Pick<InteractionTrace, 'interactionCount' | 'durationMs' | 'trials'>
-  answers: { step: string; prompt: string; answer: string; correct?: boolean }[]
+  /** `expected`: đáp án đúng, máy chủ chỉ gửi sau khi đã nộp; trống nếu câu không chấm tự động. */
+  answers: { step: string; prompt: string; answer: string; correct?: boolean; expected?: string }[]
 }
 
 export interface AssignmentSummary {
@@ -63,6 +73,13 @@ export const classroomApi = {
     apiFetch<Classroom>('/api/classrooms', post({ name, grade })),
   join: (joinCode: string) => apiFetch<Classroom>('/api/classrooms/join', post({ joinCode })),
   students: (id: string) => apiFetch<Student[]>(`/api/classrooms/${id}/students`),
+  createStudents: (id: string, names: string[]) =>
+    apiFetch<(LoginSlip & { id: string })[]>(`/api/classrooms/${id}/students`, post({ names })),
+  resetPassword: (classroomId: string, studentId: string) =>
+    apiFetch<{ password: string }>(
+      `/api/classrooms/${classroomId}/students/${studentId}/password`,
+      { method: 'POST' },
+    ),
 
   assignments: (classroomId: string) =>
     apiFetch<Assignment[]>(`/api/assignments?classroomId=${classroomId}`),

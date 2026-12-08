@@ -61,3 +61,19 @@ File .xlsx thực chất là một file nén zip chứa vài file văn bản XML
 Chúng em chọn .xlsx thay vì CSV vì Excel trên máy cài tiếng Việt hiểu dấu phẩy là dấu thập phân: mở file CSV thì các cột bị dồn vào một, còn điểm "6.67" biến thành chữ. Trong file .xlsx, điểm luôn là số nên tính trung bình được ngay.
 
 *Minh chứng:* [`xlsx.ts`](../../frontend/src/core/export/xlsx.ts).
+
+## Câu 10: Học sinh lớp 6 chưa có email thì đăng nhập thế nào?
+
+Giáo viên dán danh sách họ tên của lớp vào trang lớp học. Máy tạo cho mỗi em một tên đăng nhập và một mật khẩu, rồi in thành phiếu cắt rời để phát.
+- Tên đăng nhập lấy theo tên gọi không dấu cộng mã lớp, ví dụ "khoi.k7mp2q", để em dễ nhớ và không trùng với lớp khác.
+- Mật khẩu là 8 ký tự ngẫu nhiên, bỏ các ký tự dễ nhầm như số 0 với chữ o.
+
+Em nào quên mật khẩu thì giáo viên bấm "Cấp lại mật khẩu". Mật khẩu cũ hết tác dụng, và em bị đăng xuất khỏi mọi máy đang dùng.
+
+Máy chủ chỉ lưu mật khẩu dưới dạng đã băm nên không xem lại được mật khẩu cũ, vì vậy phiếu chỉ in được một lần. Giáo viên cũng chỉ cấp lại được cho tài khoản do mình tạo, để không ai chiếm được tài khoản em tự đăng ký bằng email.
+
+## Câu 11: Đoán sai có bị trừ điểm không? Học sinh biết điều đó bằng cách nào?
+
+Không. Điểm chỉ tính ở bước Quan sát và Kết luận. Màn kết quả ghi rõ "Dự đoán ban đầu (không tính điểm)" và viết bằng giọng trung tính, ví dụ "Khác với kết quả thí nghiệm: Một hình chữ nhật", không gạch đỏ như câu làm sai. Nếu đoán sai mà bị gạch đỏ, lần sau học sinh sẽ ngại nói thật suy nghĩ của mình, và giáo viên mất đúng thông tin cần nhất.
+
+Câu nào làm sai ở bước Quan sát hay Kết luận thì màn kết quả hiện luôn đáp án đúng, để em biết mình sai ở đâu ngay lúc còn nhớ bài.

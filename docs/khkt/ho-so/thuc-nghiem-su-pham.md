@@ -47,6 +47,17 @@ Thang 1–5 (1: hoàn toàn không đồng ý, 5: hoàn toàn đồng ý).
 
 Câu hỏi mở: Điều gì khó dùng nhất? Em đã dự đoán sai ở đâu, và điều gì làm em đổi ý?
 
+## Chuẩn bị tài khoản cho lớp thực nghiệm
+
+Học sinh không cần email. Trước buổi học một ngày, giáo viên làm như sau:
+
+1. Tạo lớp trên MathLab VN.
+2. Mở "Tạo tài khoản cho học sinh (không cần email)" và dán danh sách họ tên của lớp, mỗi dòng một em.
+3. Bấm "In phiếu" ngay, vì mật khẩu chỉ hiện một lần.
+4. Đầu giờ học, phát phiếu cho từng em.
+
+Em nào quên mật khẩu thì giáo viên bấm "Cấp lại mật khẩu" cạnh tên em đó.
+
 ## 6. Số liệu cần ghi
 
 | Chỉ số | Lớp thực nghiệm | Lớp đối chứng |

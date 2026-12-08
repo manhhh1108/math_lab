@@ -1,5 +1,6 @@
 package vn.mathlab.auth;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -48,11 +49,14 @@ final class AuthDtos {
 	}
 
 	/**
-	 * @param email    email đăng nhập
+	 * @param login    email, hoặc tên đăng nhập của tài khoản do giáo viên tạo. Vẫn nhận tên
+	 *                 trường cũ {@code email} để các kịch bản và bản cài đặt cũ không hỏng.
 	 * @param password mật khẩu
 	 */
 	record LoginRequest(
-			@NotBlank(message = "Vui lòng nhập email.") String email,
+			@JsonAlias("email")
+			@Schema(description = "Email hoặc tên đăng nhập")
+			@NotBlank(message = "Vui lòng nhập email hoặc tên đăng nhập.") String login,
 			@NotBlank(message = "Vui lòng nhập mật khẩu.") String password) {
 	}
 
@@ -77,10 +81,11 @@ final class AuthDtos {
 
 	/**
 	 * @param id       định danh người dùng
-	 * @param email    email đăng nhập
+	 * @param email    email đăng nhập; trống với tài khoản do giáo viên tạo
+	 * @param username tên đăng nhập; trống nếu em tự đăng ký bằng email
 	 * @param fullName họ tên hiển thị
 	 * @param role     vai trò
 	 */
-	record UserSummary(UUID id, String email, String fullName, UserRole role) {
+	record UserSummary(UUID id, String email, String username, String fullName, UserRole role) {
 	}
 }

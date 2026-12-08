@@ -45,7 +45,8 @@ class AccessTokenService {
 				.issuedAt(now)
 				.expiresAt(expiresAt)
 				.subject(account.id().toString())
-				.claim("email", account.email())
+				// Không ghi email vào token: tài khoản do giáo viên tạo không có email, và
+				// token đi qua nhiều nơi nên càng ít thông tin cá nhân càng tốt.
 				.claim("name", account.fullName())
 				.claim(ROLE_CLAIM, account.role().name())
 				.build();

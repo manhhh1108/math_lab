@@ -65,11 +65,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (login: string, password: string) => {
       accept(
         await apiFetch<TokenResponse>('/api/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ login, password }),
           allowRefresh: false,
         }),
       )

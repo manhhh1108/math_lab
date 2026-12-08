@@ -74,14 +74,17 @@ export function AuthPanel() {
         />
       )}
 
+      {/* Đăng nhập nhận cả tên đăng nhập trên phiếu giáo viên phát (học sinh chưa có
+          email), nên ô này là chữ thường chứ không phải kiểu "email" – kiểu "email" sẽ
+          chặn "khoi.k7mp2q" vì thiếu @. */}
       <Field
         id="email"
-        label="Email"
-        type="email"
+        label={mode === 'login' ? 'Email hoặc tên đăng nhập' : 'Email'}
+        type={mode === 'login' ? 'text' : 'email'}
         value={email}
         onChange={setEmail}
-        error={loiTruong.email}
-        autoComplete="email"
+        error={mode === 'login' ? loiTruong.login : loiTruong.email}
+        autoComplete={mode === 'login' ? 'username' : 'email'}
       />
 
       <Field

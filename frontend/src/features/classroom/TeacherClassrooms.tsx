@@ -1,6 +1,7 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { buttonClass, inputClass, panelClass, primaryButtonClass } from '../ui.ts'
 import { useRemote } from '../useRemote.ts'
+import { CreateStudents, ResetPassword } from './StudentAccounts.tsx'
 import { AssignmentReport } from './AssignmentReport.tsx'
 import {
   classroomApi,
@@ -92,12 +93,19 @@ function TaughtClassroom({ classroom: { id, name, joinCode } }: { classroom: Cla
         <>
           <details className="mt-2">
             <summary className="cursor-pointer">{data.students.length} học sinh</summary>
-            <ol className="mt-2 list-decimal pl-8">
+            <ol className="mt-2 flex list-decimal flex-col gap-1 pl-8">
               {data.students.map((student) => (
-                <li key={student.id}>{student.fullName}</li>
+                <li key={student.id}>
+                  {student.fullName}
+                  {student.username && (
+                    <span className="ml-2 font-mono text-sm text-muted">{student.username}</span>
+                  )}
+                  <ResetPassword classroomId={id} classroomName={name} student={student} />
+                </li>
               ))}
             </ol>
           </details>
+          <CreateStudents classroomId={id} classroomName={name} onCreated={reload} />
           {data.assignments.length === 0 && (
             <p className="mt-3 text-muted">
               Chưa giao bài nào. Mở một bài trong "Bài của tôi" rồi chọn "Giao cho lớp".

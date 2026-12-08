@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 import org.springframework.http.HttpStatus;
 import tools.jackson.databind.JsonNode;
@@ -65,13 +66,13 @@ final class AutoGrader {
 		JsonNode expected = question.path("expectedAnswer");
 		String shown;
 		Boolean correct = null;
+		String answerKey = null;
 		switch (question.path("type").asString() + "/" + value.path("type").asString()) {
 			case "multipleChoice/choice" -> {
-				shown = StreamSupport.stream(question.path("options").spliterator(), false)
-						.filter(option -> option.path("id").equals(value.path("optionId")))
-						.findFirst().orElseThrow(() -> invalid(step)).path("label").asString();
+				shown = optionLabel(question, value.path("optionId")).orElseThrow(() -> invalid(step));
 				if (!expected.isMissingNode()) {
 					correct = expected.equals(value.path("optionId"));
+					answerKey = optionLabel(question, expected).orElse(null);
 				}
 			}
 			case "numeric/numeric" -> {
@@ -84,12 +85,25 @@ final class AutoGrader {
 					Double parsed = NumericAnswers.parse(raw, unit);
 					correct = parsed != null && Math.abs(parsed - expected.path("value").asDouble())
 							<= expected.path("tolerance").asDouble() + ROUNDING_ERROR;
+					answerKey = vietnameseNumber(expected.path("value").asDouble())
+							+ (unit == null ? "" : " " + unit);
 				}
 			}
 			case "text/text" -> shown = value.path("text").asString();
 			default -> throw invalid(step);
 		}
-		return new GradedAnswer(step, question.path("prompt").asString(), shown, correct);
+		return new GradedAnswer(step, question.path("prompt").asString(), shown, correct, answerKey);
+	}
+
+	private static Optional<String> optionLabel(JsonNode question, JsonNode optionId) {
+		return StreamSupport.stream(question.path("options").spliterator(), false)
+				.filter(option -> option.path("id").equals(optionId))
+				.findFirst().map(option -> option.path("label").asString());
+	}
+
+	/** 3.5 → "3,5"; 120.0 → "120": viết như trong sách giáo khoa Việt Nam. */
+	private static String vietnameseNumber(double value) {
+		return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',');
 	}
 
 	private static ApiException invalid(String step) {

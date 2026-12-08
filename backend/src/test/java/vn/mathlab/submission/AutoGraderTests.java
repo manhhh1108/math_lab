@@ -68,6 +68,23 @@ class AutoGraderTests {
 	}
 
 	@Test
+	void kemDapAnDeHocSinhBietDungLaGiSauKhiNop() {
+		String spec = SPEC.formatted(",\"expectedAnswer\":\"b\"", "", NUMBER);
+		GradingResult result = grade(spec, "{\"type\":\"numeric\",\"raw\":\"3\"}");
+		// Dự đoán: nhãn của phương án đúng, không phải mã "b".
+		assertThat(result.answers().getFirst().expected()).isEqualTo("B");
+		// Số viết kiểu Việt Nam, kèm đơn vị.
+		assertThat(result.answers().getLast().expected()).isEqualTo("3,5 cm");
+	}
+
+	@Test
+	void cauKhongChamTuDongThiKhongCoDapAn() {
+		String spec = SPEC.formatted("", "", "{\"id\":\"c\",\"type\":\"text\",\"prompt\":\"C\",\"maxLength\":50}");
+		GradingResult result = grade(spec, "{\"type\":\"text\",\"text\":\"vì sao\"}");
+		assertThat(result.answers()).allSatisfy(answer -> assertThat(answer.expected()).isNull());
+	}
+
+	@Test
 	void cauKhongCoDapAnThiKhongTinhDiem() {
 		String spec = SPEC.formatted("", "", "{\"id\":\"c\",\"type\":\"numeric\",\"prompt\":\"C\"}");
 		GradingResult result = grade(spec, "{\"type\":\"numeric\",\"raw\":\"1\"}");

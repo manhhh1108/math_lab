@@ -65,12 +65,12 @@ class AuthService {
 
 	@Transactional
 	TokenResponse login(LoginRequest request, String device) {
-		UserAccount account = userService.verifyCredentials(request.email(), request.password())
+		UserAccount account = userService.verifyCredentials(request.login(), request.password())
 				.orElseThrow(() -> new ApiException(ApiErrorType.INVALID_CREDENTIALS,
 						HttpStatus.UNAUTHORIZED,
 						// Cố ý không nói rõ sai email hay sai mật khẩu, để không
 						// giúp kẻ tấn công dò ra email nào có thật.
-						"Email hoặc mật khẩu không đúng."));
+						"Tên đăng nhập hoặc mật khẩu không đúng."));
 
 		if (!account.active()) {
 			throw new ApiException(ApiErrorType.ACCOUNT_DISABLED, HttpStatus.FORBIDDEN,
@@ -129,6 +129,7 @@ class AuthService {
 	}
 
 	private static UserSummary summarize(UserAccount account) {
-		return new UserSummary(account.id(), account.email(), account.fullName(), account.role());
+		return new UserSummary(account.id(), account.email(), account.username(), account.fullName(),
+				account.role());
 	}
 }
