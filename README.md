@@ -92,7 +92,7 @@ cd frontend && npm install && npm run dev
 | <http://localhost:8080/api/openapi.json> | Đặc tả OpenAPI để sinh client TypeScript |
 | <http://localhost:8080/actuator/modulith> | Cấu trúc 9 module nghiệp vụ đọc từ mã nguồn thật |
 
-Đăng ký tài khoản **giáo viên** cần mã, mặc định là `giao-vien`. Khi triển khai thật, hãy đổi mã bằng biến môi trường `MATHLAB_TEACHER_CODE`; để trống thì không ai tự đăng ký làm giáo viên được.
+Giáo viên nhập tên trường khi đăng ký. Quản trị viên duyệt yêu cầu trên trang chủ. Xem [cách cấp tài khoản quản trị](docs/trien-khai.md#quản-trị-viên-đầu-tiên).
 
 Redis chỉ giúp mở bài nhanh hơn. Nếu Redis ngừng, web vẫn chạy nhưng mỗi lần mở bài chậm thêm khoảng 0,3 giây.
 

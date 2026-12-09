@@ -22,17 +22,16 @@ git clone https://github.com/manhhh1108/math_lab.git
 cd math_lab
 cp deploy/env.production.example .env
 openssl rand -base64 48        # chép kết quả vào MATHLAB_JWT_SECRET
-nano .env                      # điền bốn giá trị
+nano .env                      # điền ba giá trị
 ```
 
-Bốn giá trị trong `.env`:
+Ba giá trị trong `.env`:
 
 | Biến | Ý nghĩa |
 |---|---|
 | `MATHLAB_SITE` | Địa chỉ đầy đủ của trang, ví dụ `https://toan.truong.edu.vn` |
 | `MATHLAB_JWT_SECRET` | Khoá ký phiên đăng nhập. Ai có khoá này thì giả được mọi tài khoản |
 | `MATHLAB_DB_PASSWORD` | Mật khẩu database. Đặt xong lần đầu thì đừng đổi trong `.env` nữa |
-| `MATHLAB_TEACHER_CODE` | Mã thầy cô nhập khi đăng ký. Để trống là tắt đăng ký giáo viên |
 
 Khởi động:
 
@@ -94,7 +93,7 @@ Thay đổi cấu trúc database được Flyway tự chạy khi backend khởi 
 ## 7. Kiểm tra sau khi cài
 
 1. Mở trang bằng `https://`, trình duyệt hiện ổ khoá.
-2. Đăng ký một tài khoản giáo viên bằng mã đã đặt. Mã `giao-vien` phải bị từ chối.
+2. Đăng ký giáo viên bằng tên trường, kiểm tra trạng thái chờ duyệt, rồi dùng tài khoản quản trị để duyệt và tải lại trang của giáo viên.
 3. Lưu một bài mẫu, bấm "Trình chiếu", mở link trên điện thoại: kéo thanh trượt thì điện thoại đổi theo.
 4. Từ một máy khác, `http://<máy chủ>:8080` và cổng 5432 phải không vào được.
 
@@ -104,3 +103,17 @@ Thay đổi cấu trúc database được Flyway tự chạy khi backend khởi 
 - Đáp án của 23 bài mẫu nằm trong mã trang web. Khi lấy điểm, hãy giao bài tự soạn hoặc đã đổi số.
 - Phiên trình chiếu lưu trong bộ nhớ của một máy chủ: khởi động lại backend là các phiên đang mở bị đóng.
 - Chỉ chạy được một bản backend, chưa hỗ trợ nhiều máy chủ sau bộ cân bằng tải.
+
+## Quản trị viên đầu tiên
+
+Chủ VPS tự đăng ký một tài khoản học sinh bằng email và mật khẩu riêng. Kiểm tra bằng cách đăng nhập rồi chạy trên VPS:
+
+    docker exec -it mathlab-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+
+Trong psql, thay email bằng tài khoản vừa tạo:
+
+    UPDATE users SET role = 'ADMIN', updated_at = now()
+    WHERE email = 'dia-chi-cua-ban@example.com' AND role = 'STUDENT' AND active
+    RETURNING id, email, role;
+
+Khi nhận UPDATE 1, đăng nhập lại và mở trang chủ để duyệt hoặc từ chối. Người đăng ký giáo viên có thể tải lại trang để nhận kết quả và quyền mới.

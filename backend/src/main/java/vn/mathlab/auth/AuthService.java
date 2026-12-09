@@ -1,8 +1,5 @@
 package vn.mathlab.auth;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,7 +12,7 @@ import vn.mathlab.auth.AuthDtos.UserSummary;
 import vn.mathlab.auth.RefreshTokenService.RotatedToken;
 import vn.mathlab.common.ApiErrorType;
 import vn.mathlab.common.ApiException;
-import vn.mathlab.common.FieldError;
+import vn.mathlab.user.TeacherRequests;
 import vn.mathlab.user.RegisterUserCommand;
 import vn.mathlab.user.UserAccount;
 import vn.mathlab.user.UserRole;
@@ -33,14 +30,14 @@ class AuthService {
 	private final UserService userService;
 	private final AccessTokenService accessTokenService;
 	private final RefreshTokenService refreshTokenService;
-	private final AuthProperties properties;
+	private final TeacherRequests requests;
 
 	AuthService(UserService userService, AccessTokenService accessTokenService,
-			RefreshTokenService refreshTokenService, AuthProperties properties) {
+			RefreshTokenService refreshTokenService, TeacherRequests requests) {
 		this.userService = userService;
 		this.accessTokenService = accessTokenService;
 		this.refreshTokenService = refreshTokenService;
-		this.properties = properties;
+		this.requests = requests;
 	}
 
 	@Transactional
@@ -51,15 +48,11 @@ class AuthService {
 			throw new ApiException(ApiErrorType.ACCESS_DENIED, HttpStatus.FORBIDDEN,
 					"Không thể tự đăng ký tài khoản quản trị viên.");
 		}
-		// Giáo viên xem được đáp án, nên học sinh không được tự phong mình làm giáo viên.
-		if (role == UserRole.TEACHER && !isTeacherCode(request.teacherCode())) {
-			throw new ApiException(ApiErrorType.VALIDATION_FAILED, HttpStatus.BAD_REQUEST,
-					"Mã giáo viên không đúng.",
-					List.of(new FieldError("teacherCode", "Hãy hỏi nhà trường để lấy mã.")));
-		}
-
 		UserAccount account = userService.register(new RegisterUserCommand(
-				request.email(), request.password(), request.fullName(), role));
+				request.email(), request.password(), request.fullName(), UserRole.STUDENT));
+		if (role == UserRole.TEACHER) {
+			requests.submit(account.id(), request.school());
+		}
 		return issueSession(account, device);
 	}
 
@@ -113,14 +106,6 @@ class AuthService {
 		return summarize(userService.getById(userId));
 	}
 
-	/** So sánh mất thời gian như nhau dù đúng hay sai, để không dò được từng ký tự. */
-	private boolean isTeacherCode(String given) {
-		String expected = properties.teacherCode();
-		return given != null && expected != null && !expected.isBlank()
-				&& MessageDigest.isEqual(given.strip().getBytes(StandardCharsets.UTF_8),
-						expected.getBytes(StandardCharsets.UTF_8));
-	}
-
 	private TokenResponse issueSession(UserAccount account, String device) {
 		IssuedAccessToken accessToken = accessTokenService.issue(account);
 		String refreshToken = refreshTokenService.issue(account.id(), device);
@@ -128,8 +113,8 @@ class AuthService {
 				summarize(account));
 	}
 
-	private static UserSummary summarize(UserAccount account) {
+	private UserSummary summarize(UserAccount account) {
 		return new UserSummary(account.id(), account.email(), account.username(), account.fullName(),
-				account.role());
+				account.role(), requests.find(account.id()));
 	}
 }

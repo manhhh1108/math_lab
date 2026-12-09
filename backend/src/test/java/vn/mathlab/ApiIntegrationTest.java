@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
  * Nền cho test API chạy qua chuỗi bảo mật thật và PostgreSQL, Redis thật. Spring giữ lại
  * ngữ cảnh giữa các lớp con, nên cả bộ test chỉ khởi động một container.
  */
-@SpringBootTest(properties = "mathlab.auth.teacher-code=ma-giao-vien-thu")
+@SpringBootTest
 @AutoConfigureMockMvc
 public abstract class ApiIntegrationTest {
 

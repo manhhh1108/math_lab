@@ -10,11 +10,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param issuer          giá trị claim {@code iss}
  * @param accessTokenTtl  tuổi thọ access token — ngắn vì không thu hồi được
  * @param refreshTokenTtl tuổi thọ refresh token
- * @param teacherCode     mã phải nhập khi đăng ký giáo viên; để trống là tắt đăng ký giáo viên
  */
 @ConfigurationProperties(prefix = "mathlab.auth")
 public record AuthProperties(String jwtSecret, String issuer, Duration accessTokenTtl,
-		Duration refreshTokenTtl, String teacherCode) {
+		Duration refreshTokenTtl) {
 
 	/** Độ dài tối thiểu của khoá HS256 theo RFC 7518 §3.2 (256 bit). */
 	private static final int MIN_SECRET_LENGTH = 32;

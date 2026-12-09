@@ -117,12 +117,18 @@ function DangNhap($nguoi, [string]$vaiTro) {
         return (Goi POST '/api/auth/login' @{ email = $nguoi.email; password = $matKhau }).accessToken
     } catch {
         $dangKy = @{ email = $nguoi.email; password = $matKhau; fullName = $nguoi.fullName; role = $vaiTro }
-        if ($vaiTro -eq 'TEACHER') { $dangKy.teacherCode = 'giao-vien-trinh-dien' }
+        if ($vaiTro -eq 'TEACHER') { $dangKy.school = 'Trường trình diễn' }
         return (Goi POST '/api/auth/register' $dangKy).accessToken
     }
 }
 
 $tokenGv = DangNhap $giaoVien 'TEACHER'
+if ((Goi GET '/api/auth/me' $null $tokenGv).role -eq 'STUDENT') {
+    # Tài khoản mẫu đã xác thực trên bản offline. Cấp quyền trong database của gói demo.
+    $sql = "BEGIN; UPDATE users SET role = 'TEACHER' WHERE email = 'giaovien@demo.mathlab.vn' AND role = 'STUDENT'; DELETE FROM teacher_requests WHERE user_id = (SELECT id FROM users WHERE email = 'giaovien@demo.mathlab.vn'); COMMIT;"
+    Chay (@('compose') + $compose + @('exec', '-T', 'db', 'psql', '-U', 'mathlab', '-d', 'mathlab', '-v', 'ON_ERROR_STOP=1', '-c', $sql))
+    $tokenGv = DangNhap $giaoVien 'TEACHER'
+}
 $lop = @(Goi GET '/api/classrooms' $null $tokenGv) | Where-Object { $_.name -eq $tenLop } | Select-Object -First 1
 if (-not $lop) { $lop = Goi POST '/api/classrooms' @{ name = $tenLop; grade = 8 } $tokenGv }
 

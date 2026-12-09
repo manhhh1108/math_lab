@@ -19,7 +19,7 @@ export function AuthPanel() {
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<UserRole>('STUDENT')
-  const [teacherCode, setTeacherCode] = useState('')
+  const [school, setSchool] = useState('')
   const [dangGui, setDangGui] = useState(false)
   const [loiChung, setLoiChung] = useState<string | null>(null)
   const [loiTruong, setLoiTruong] = useState<Record<string, string>>({})
@@ -38,7 +38,7 @@ export function AuthPanel() {
           password,
           fullName,
           role,
-          ...(role === 'TEACHER' ? { teacherCode } : {}),
+          ...(role === 'TEACHER' ? { school } : {}),
         })
       }
     } catch (error) {
@@ -115,13 +115,16 @@ export function AuthPanel() {
       )}
 
       {mode === 'register' && role === 'TEACHER' && (
-        <Field
-          id="teacherCode"
-          label="Mã giáo viên do nhà trường cấp"
-          value={teacherCode}
-          onChange={setTeacherCode}
-          error={loiTruong.teacherCode}
-        />
+        <>
+          <Field
+            id="school"
+            label="Tên trường"
+            value={school}
+            onChange={setSchool}
+            error={loiTruong.school}
+          />
+          <p className="text-sm text-muted">Quản trị viên sẽ duyệt yêu cầu trước khi bạn có thể tạo lớp.</p>
+        </>
       )}
 
       {loiChung && (

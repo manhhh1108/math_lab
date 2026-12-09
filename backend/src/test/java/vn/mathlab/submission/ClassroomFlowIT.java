@@ -308,16 +308,30 @@ class ClassroomFlowIT extends ApiIntegrationTest {
 	}
 
 	@Test
-	void dangKyGiaoVienPhaiCoMa() throws Exception {
+	void adminDuyetYeuCauGiaoVien() throws Exception {
 		String body = """
-				{"email":"%s@test.vn","password":"matkhau-123","fullName":"Người lạ","role":"%s"%s}""";
-		perform(post("/api/auth/register"), outsider, body.formatted("a", "TEACHER", ""))
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.errors[0].field").value("teacherCode"));
-		perform(post("/api/auth/register"), outsider, body.formatted("b", "STUDENT", ""))
-				.andExpect(status().isCreated());
-		perform(post("/api/auth/register"), outsider,
-				body.formatted("c", "TEACHER", ",\"teacherCode\":\"ma-giao-vien-thu\""))
-				.andExpect(status().isCreated());
+				{"email":"gv@test.vn","password":"matkhau-123","fullName":"Giáo viên","role":"TEACHER",
+				 "teacherCode":"ma-giao-vien-thu","school":"Trường THCS"}""";
+		JsonNode registration = send(post("/api/auth/register"), outsider, body);
+		assertThat(registration.at("/user/role").asString()).isEqualTo("STUDENT");
+		assertThat(registration.at("/user/teacherRequest/status").asString()).isEqualTo("PENDING");
+		String queue = "/api/admin/teacher-requests";
+		String decision = queue + "/" + registration.at("/user/id").asString();
+		perform(post(decision), teacher, "{\"approve\":true}").andExpect(status().isForbidden());
+		var admin = account("ADMIN");
+		assertThat(send(get(queue), admin, null).get(0).get("school").asString()).isEqualTo("Trường THCS");
+		send(post(decision), admin, "{\"approve\":true}");
+		perform(post(decision), admin, "{\"approve\":false,\"reason\":\"Trùng\"}").andExpect(status().isConflict());
+		JsonNode login = send(post("/api/auth/login"), outsider, """
+				{"login":"gv@test.vn","password":"matkhau-123"}""");
+		assertThat(login.at("/user/role").asString()).isEqualTo("TEACHER");
+		JsonNode another = send(post("/api/auth/register"), outsider, body.replace("gv@test", "gv2@test"));
+		String second = queue + "/" + another.at("/user/id").asString();
+		perform(post(second), admin, "{\"approve\":false}").andExpect(status().isBadRequest());
+		send(post(second), admin, "{\"approve\":false,\"reason\":\"Chưa xác minh\"}");
+		JsonNode rejected = send(post("/api/auth/login"), outsider, """
+				{"login":"gv2@test.vn","password":"matkhau-123"}""");
+		assertThat(rejected.at("/user/role").asString()).isEqualTo("STUDENT");
+		assertThat(rejected.at("/user/teacherRequest/reason").asString()).isEqualTo("Chưa xác minh");
 	}
 }

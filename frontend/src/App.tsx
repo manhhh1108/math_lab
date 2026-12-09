@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { TeacherReviewPanel } from './features/auth/TeacherReviewPanel.tsx'
 import { AuthPanel } from './features/auth/AuthPanel.tsx'
 import { AuthProvider } from './features/auth/AuthProvider.tsx'
 import { AuthContext, useAuth, type AuthState } from './features/auth/authContext.ts'
@@ -79,7 +80,7 @@ function TopBar() {
             <span>
               {user.fullName}
               <span className="ml-1 text-muted">
-                ({user.role === 'STUDENT' ? 'Học sinh' : 'Giáo viên'})
+                ({{ STUDENT: 'Học sinh', TEACHER: 'Giáo viên', ADMIN: 'Quản trị viên' }[user.role]})
               </span>
             </span>
             <button type="button" onClick={() => void logout()} className={buttonClass}>
@@ -88,6 +89,12 @@ function TopBar() {
           </span>
         )}
       </div>
+      {user?.teacherRequest?.status === 'PENDING' && (
+        <p role="status" className="mx-auto max-w-6xl px-4 pb-2">Yêu cầu giáo viên đang chờ duyệt. Tải lại trang để cập nhật.</p>
+      )}
+      {user?.teacherRequest?.status === 'REJECTED' && (
+        <p className="mx-auto max-w-6xl px-4 pb-2">Yêu cầu giáo viên đã bị từ chối. Lý do: {user.teacherRequest.reason}</p>
+      )}
     </header>
   )
 }
@@ -123,7 +130,7 @@ function SignedIn({ reason, children }: { reason: string; children: ReactNode })
 }
 
 function Home() {
-  const { status } = useAuth()
+  const { status, user } = useAuth()
 
   if (status === 'loading') {
     return (
@@ -148,5 +155,5 @@ function Home() {
     )
   }
 
-  return <Library />
+  return user?.role === 'ADMIN' ? <TeacherReviewPanel /> : <Library />
 }

@@ -52,7 +52,6 @@ services:
       MATHLAB_DB_USER: ${MATHLAB_DB_USER:-mathlab}
       MATHLAB_DB_PASSWORD: ${MATHLAB_DB_PASSWORD:-mathlab}
       MATHLAB_REDIS_HOST: redis
-      MATHLAB_TEACHER_CODE: ${MATHLAB_TEACHER_CODE:-giao-vien}
       # Thiếu dòng này thì backend trong Docker luôn dùng khoá JWT mặc định.
       MATHLAB_JWT_SECRET: ${MATHLAB_JWT_SECRET:-doi-khoa-nay-truoc-khi-trien-khai-that-32ky-tu}
       MATHLAB_PRODUCTION: ${MATHLAB_PRODUCTION:-false}

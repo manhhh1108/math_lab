@@ -25,7 +25,7 @@ final class AuthDtos {
 	 * @param password    mật khẩu, tối thiểu 8 ký tự
 	 * @param fullName    họ tên hiển thị
 	 * @param role        vai trò đăng ký
-	 * @param teacherCode bắt buộc khi đăng ký giáo viên
+	 * @param school bắt buộc khi đăng ký giáo viên
 	 */
 	record RegisterRequest(
 			@NotBlank(message = "Vui lòng nhập email.")
@@ -45,7 +45,7 @@ final class AuthDtos {
 			@Schema(description = "TEACHER hoặc STUDENT")
 			UserRole role,
 
-			String teacherCode) {
+			@Size(max = 255) String school) {
 	}
 
 	/**
@@ -86,6 +86,7 @@ final class AuthDtos {
 	 * @param fullName họ tên hiển thị
 	 * @param role     vai trò
 	 */
-	record UserSummary(UUID id, String email, String username, String fullName, UserRole role) {
+	record UserSummary(UUID id, String email, String username, String fullName, UserRole role,
+			vn.mathlab.user.TeacherRequests.Review teacherRequest) {
 	}
 }

@@ -121,7 +121,7 @@ public class UserService {
 
 		User user = new User(email, passwordEncoder.encode(command.rawPassword()),
 				command.fullName().trim(), command.role());
-		return repository.save(user).toAccount();
+		return repository.saveAndFlush(user).toAccount();
 	}
 
 	/**

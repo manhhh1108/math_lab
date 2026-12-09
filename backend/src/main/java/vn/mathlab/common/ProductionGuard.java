@@ -34,9 +34,6 @@ class ProductionGuard {
 		if (DEFAULT_JWT_SECRET.equals(environment.getProperty("mathlab.auth.jwt-secret"))) {
 			problems.add("MATHLAB_JWT_SECRET còn là khoá mặc định. Hãy đặt một chuỗi ngẫu nhiên dài ít nhất 32 ký tự.");
 		}
-		if ("giao-vien".equals(environment.getProperty("mathlab.auth.teacher-code"))) {
-			problems.add("MATHLAB_TEACHER_CODE còn là mã mặc định. Hãy đổi mã, hoặc để trống để tắt đăng ký giáo viên.");
-		}
 		if ("mathlab".equals(environment.getProperty("spring.datasource.password"))) {
 			problems.add("MATHLAB_DB_PASSWORD còn là mật khẩu mặc định.");
 		}

@@ -23,7 +23,6 @@ services:
       MATHLAB_PRODUCTION: "true"
       MATHLAB_DB_PASSWORD: ${MATHLAB_DB_PASSWORD:?Hãy đặt MATHLAB_DB_PASSWORD trong file .env}
       MATHLAB_JWT_SECRET: ${MATHLAB_JWT_SECRET:?Hãy đặt MATHLAB_JWT_SECRET trong file .env}
-      MATHLAB_TEACHER_CODE: ${MATHLAB_TEACHER_CODE?Hãy đặt MATHLAB_TEACHER_CODE trong file .env (để trống là tắt đăng ký giáo viên)}
       MATHLAB_ALLOWED_ORIGINS: ${MATHLAB_SITE:?Hãy đặt MATHLAB_SITE trong file .env, ví dụ https://toan.truong.edu.vn}
 
   frontend:

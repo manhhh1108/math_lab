@@ -18,6 +18,7 @@ export interface UserSummary {
   username?: string
   fullName: string
   role: UserRole
+  teacherRequest?: { status: 'PENDING' | 'APPROVED' | 'REJECTED'; reason?: string } | null
 }
 
 export interface TokenResponse extends Session {
@@ -36,7 +37,7 @@ export interface AuthState {
     fullName: string
     role: UserRole
     /** Bắt buộc khi đăng ký làm giáo viên. */
-    teacherCode?: string
+    school?: string
   }) => Promise<void>
   logout: () => Promise<void>
 }
