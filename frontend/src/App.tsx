@@ -50,7 +50,11 @@ export default function App() {
     <AuthProvider>
       <div className="paper-grid min-h-svh">
         <TopBar />
-        {SHARE_TOKEN ? (
+        {/^\/admin\/?$/.test(window.location.pathname) ? (
+          <SignedIn reason="Đăng nhập bằng tài khoản quản trị viên để duyệt yêu cầu giáo viên.">
+            <AdminPage />
+          </SignedIn>
+        ) : SHARE_TOKEN ? (
           <SharedExperiment token={SHARE_TOKEN} />
         ) : PRESENT_CODE !== undefined ? (
           <SignedIn reason="Em đăng nhập để vào xem thầy cô trình chiếu.">
@@ -83,6 +87,7 @@ function TopBar() {
                 ({{ STUDENT: 'Học sinh', TEACHER: 'Giáo viên', ADMIN: 'Quản trị viên' }[user.role]})
               </span>
             </span>
+            {user.role === 'ADMIN' && <a href="/admin" className={buttonClass}>Quản trị</a>}
             <button type="button" onClick={() => void logout()} className={buttonClass}>
               Đăng xuất
             </button>
@@ -127,6 +132,17 @@ function SignedIn({ reason, children }: { reason: string; children: ReactNode })
     )
   }
   return children
+}
+
+function AdminPage() {
+  const { user } = useAuth()
+  if (user?.role === 'ADMIN') return <TeacherReviewPanel />
+  return (
+    <main className="mx-auto max-w-xl px-4 py-10">
+      <p>Trang này yêu cầu tài khoản quản trị viên.</p>
+      <a href="/" className="underline">Về trang chủ</a>
+    </main>
+  )
 }
 
 function Home() {
