@@ -29,3 +29,9 @@ backups/
 # Gói ảnh Docker cho buổi trình diễn (vài trăm MB, chép bằng USB)
 deploy/demo/*.tar
 dist-dung-thu/
+
+# Hồ sơ dự thi và bản đóng gói cục bộ
+/Hồ sơ/
+/Đã nộp/
+/Hồ sơ đăng ký MathLab VN/
+/Hồ sơ đăng ký MathLab VN.zip
